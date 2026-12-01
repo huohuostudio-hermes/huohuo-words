@@ -7297,7 +7297,8 @@ window.WORDS = [
     "contextZh": "自动追踪并清理 Hermes 会话期间产生的临时文件（测试脚本、临时输出、定时任务日志）。通过插件钩子运行——无需代理操作。",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 538
+    "id": 538,
+    "audioFile": "5e509a8b02fc7d0b"
   },
   {
     "word": "clean up",
@@ -9750,8 +9751,7 @@ window.WORDS = [
     "contextZh": "",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 720,
-    "audioFile": "15221dffef3b20ec"
+    "id": 720
   },
   {
     "word": "Pro-C 2",
@@ -9832,8 +9832,7 @@ window.WORDS = [
     "contextZh": "",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 726,
-    "audioFile": "10b1062bbf42822e"
+    "id": 726
   },
   {
     "word": "ValhallaVi",
@@ -9928,8 +9927,7 @@ window.WORDS = [
     "contextZh": "",
     "category": "插件操作",
     "source": "小赫转存",
-    "id": 733,
-    "audioFile": "49e180fce7f7bf1c"
+    "id": 733
   },
   {
     "word": "Stereo Out",
