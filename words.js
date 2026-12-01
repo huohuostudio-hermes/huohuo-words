@@ -114,7 +114,8 @@ window.WORDS = [
     "contextZh": "",
     "category": "音乐词汇",
     "source": "小赫转存",
-    "id": 9
+    "id": 9,
+    "audioFile": "e4c78fb51106eadd"
   },
   {
     "word": "Guitar Melody",
@@ -9130,8 +9131,7 @@ window.WORDS = [
     "contextZh": "",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 674,
-    "audioFile": "fc458d436ca189c7"
+    "id": 674
   },
   {
     "word": "Monophonic",
@@ -11078,8 +11078,7 @@ window.WORDS = [
     "contextZh": "推子选择范围",
     "category": "插件操作",
     "source": "小赫转存",
-    "id": 818,
-    "audioFile": "c6f4524354ac56f1"
+    "id": 818
   },
   {
     "word": "SEL",
@@ -11457,8 +11456,7 @@ window.WORDS = [
     "contextZh": "",
     "category": "乐器们",
     "source": "2026-09-19",
-    "id": 846,
-    "audioFile": "861dec5c44928ea8"
+    "id": 846
   },
   {
     "word": "Screams",
