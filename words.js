@@ -327,8 +327,7 @@ window.WORDS = [
     "contextZh": "",
     "category": "音乐词汇",
     "source": "小赫转存",
-    "id": 25,
-    "audioFile": "0594401b5b006bb4"
+    "id": 25
   },
   {
     "word": "Reverse",
@@ -1813,8 +1812,7 @@ window.WORDS = [
     "contextZh": "氛围",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 135,
-    "audioFile": "227980c20ada8087"
+    "id": 135
   },
   {
     "word": "Industry",
@@ -3689,7 +3687,8 @@ window.WORDS = [
     "contextZh": "将两个略有不同的沙锤分别完全偏左和完全偏右做声像定位，可以营造出宽得多的立体声像。",
     "category": "插件操作",
     "source": "小赫转存",
-    "id": 275
+    "id": 275,
+    "audioFile": "aaa41cee789a4f2a"
   },
   {
     "word": "Slightly different",
@@ -6251,8 +6250,7 @@ window.WORDS = [
     "contextZh": "将原声钢琴与电键盘音色叠加，能创造出一种丰满的混合质感，非常适合新灵魂乐或未来车库风格。",
     "category": "音乐词汇",
     "source": "小赫转存",
-    "id": 462,
-    "audioFile": "15e9c6a52c89aeae"
+    "id": 462
   },
   {
     "word": "Future Garage",
@@ -8836,8 +8834,7 @@ window.WORDS = [
     "contextZh": "hdivtil 创建",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 652,
-    "audioFile": "ff382efd63dcc79a"
+    "id": 652
   },
   {
     "word": "Crash",
@@ -9832,7 +9829,8 @@ window.WORDS = [
     "contextZh": "",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 726
+    "id": 726,
+    "audioFile": "10b1062bbf42822e"
   },
   {
     "word": "ValhallaVi",
@@ -10022,7 +10020,8 @@ window.WORDS = [
     "contextZh": "",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 740
+    "id": 740,
+    "audioFile": "e9543a0726e53197"
   },
   {
     "word": "GLOBAL",
@@ -10524,7 +10523,8 @@ window.WORDS = [
     "contextZh": "",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 777
+    "id": 777,
+    "audioFile": "1c3ebe8153662f5d"
   },
   {
     "word": "重做LOL Ping反向信号",
@@ -11267,7 +11267,8 @@ window.WORDS = [
     "contextZh": "",
     "category": "乐器们",
     "source": "2026-09-19",
-    "id": 832
+    "id": 832,
+    "audioFile": "bcdf033e226f5292"
   },
   {
     "word": "Djembe",
@@ -11333,7 +11334,8 @@ window.WORDS = [
     "contextZh": "",
     "category": "乐器们",
     "source": "2026-09-19",
-    "id": 837
+    "id": 837,
+    "audioFile": "cafdb11b145b2ca8"
   },
   {
     "word": "Keys",
