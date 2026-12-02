@@ -1891,7 +1891,8 @@ window.WORDS = [
     "contextZh": "动物 农场 昆虫 大的 鸟类 狗",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 141
+    "id": 141,
+    "audioFile": "19647db2fbfa1430"
   },
   {
     "word": "Farm",
@@ -1943,7 +1944,8 @@ window.WORDS = [
     "contextZh": "动物 农场 昆虫 大的 鸟类 狗",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 145
+    "id": 145,
+    "audioFile": "abe7e510fcad31b6"
   },
   {
     "word": "Dogs",
@@ -2823,7 +2825,8 @@ window.WORDS = [
     "contextZh": "",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 212
+    "id": 212,
+    "audioFile": "0751273beb9b8350"
   },
   {
     "word": "Cissy",
@@ -3001,7 +3004,8 @@ window.WORDS = [
     "contextZh": "",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 225
+    "id": 225,
+    "audioFile": "9c7e05e5868afcf3"
   },
   {
     "word": "going camping",
@@ -3825,7 +3829,8 @@ window.WORDS = [
     "contextZh": "在 SSL UF1 上实时操控主唱人声的音量推子，能确保人声完美地浮在器乐混音之上。",
     "category": "插件操作",
     "source": "小赫转存",
-    "id": 285
+    "id": 285,
+    "audioFile": "4b647aad06971f49"
   },
   {
     "word": "volume fader",
@@ -5966,7 +5971,8 @@ window.WORDS = [
     "contextZh": "在 Logic Pro 中编写逼真的小提琴连奏，需要仔细操控 MIDI CC11 和 CC1，以模拟真实的运弓压力。",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 441
+    "id": 441,
+    "audioFile": "3cc2517ce13581e7"
   },
   {
     "word": "physical",
@@ -6418,7 +6424,8 @@ window.WORDS = [
     "contextZh": "许多制作人偏爱模拟延迟那种不可预测的、温暖的瑕疵，胜过完全同步的数字回声。",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 474
+    "id": 474,
+    "audioFile": "866e90dff0f0b0fb"
   },
   {
     "word": "unpredictable",
@@ -6861,7 +6868,8 @@ window.WORDS = [
     "contextZh": "削减丰满铺底音色的极低频，可以防止它们与超低音发生冲突。",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 506
+    "id": 506,
+    "audioFile": "caa56e68ed4be716"
   },
   {
     "word": "Clashing",
@@ -7529,7 +7537,8 @@ window.WORDS = [
     "contextZh": "摩涅莫绪涅仪表盘",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 555
+    "id": 555,
+    "audioFile": "f90453ec712ce450"
   },
   {
     "word": "Local-only",
@@ -8084,7 +8093,8 @@ window.WORDS = [
     "contextZh": "",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 596
+    "id": 596,
+    "audioFile": "71ab8b6afb1bae3d"
   },
   {
     "word": "Naturalize",
@@ -8329,7 +8339,8 @@ window.WORDS = [
     "contextZh": "",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 614
+    "id": 614,
+    "audioFile": "b3b54ea8fff8877e"
   },
   {
     "word": "Catgirl",
@@ -9563,7 +9574,8 @@ window.WORDS = [
     "contextZh": "",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 706
+    "id": 706,
+    "audioFile": "5d3988eeb6042fbd"
   },
   {
     "word": "Pre-delay",
@@ -9695,7 +9707,8 @@ window.WORDS = [
     "contextZh": "获取失败。",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 716
+    "id": 716,
+    "audioFile": "5f5f8758f5f22d52"
   },
   {
     "word": "to fetch",
@@ -10809,7 +10822,8 @@ window.WORDS = [
     "contextZh": "",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 798
+    "id": 798,
+    "audioFile": "5dbc716c4600097b"
   },
   {
     "word": "Latest videos",
@@ -11351,7 +11365,8 @@ window.WORDS = [
     "contextZh": "",
     "category": "乐器们",
     "source": "2026-09-19",
-    "id": 838
+    "id": 838,
+    "audioFile": "5944ae25418ceabc"
   },
   {
     "word": "Wurlitzer",
