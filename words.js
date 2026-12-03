@@ -1418,7 +1418,8 @@ window.WORDS = [
     "contextZh": "",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 106
+    "id": 106,
+    "audioFile": "e9711657b066fc86"
   },
   {
     "word": "Scrapes",
@@ -1799,7 +1800,8 @@ window.WORDS = [
     "contextZh": "氛围",
     "category": "音乐词汇",
     "source": "小赫转存",
-    "id": 134
+    "id": 134,
+    "audioFile": "c9c89717cd069f5e"
   },
   {
     "word": "Indoor",
@@ -2823,7 +2825,8 @@ window.WORDS = [
     "contextZh": "",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 212
+    "id": 212,
+    "audioFile": "0751273beb9b8350"
   },
   {
     "word": "Cissy",
@@ -4225,7 +4228,8 @@ window.WORDS = [
     "contextZh": "在混制电影感或氛围音乐时，把管弦乐元素发送到一个专用编组，会让自动化控制变得容易管理得多。",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 314
+    "id": 314,
+    "audioFile": "6884ece877ecc469"
   },
   {
     "word": "sine wave",
@@ -5504,7 +5508,8 @@ window.WORDS = [
     "contextZh": "给人声加一点比特破碎效果，会让乐句带有粗粝的低保真质感，从而在密集的混音中脱颖而出。",
     "category": "声音描述",
     "source": "小赫转存",
-    "id": 407
+    "id": 407,
+    "audioFile": "c82842d5b2de72d9"
   },
   {
     "word": "lo-fi",
@@ -8044,7 +8049,8 @@ window.WORDS = [
     "contextZh": "按提供商配额与速率限制，显示在桌面面板和状态栏中。",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 593
+    "id": 593,
+    "audioFile": "0c3f3289bb966755"
   },
   {
     "word": "Optional",
