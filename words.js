@@ -1101,8 +1101,7 @@ window.WORDS = [
     "contextZh": "",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 82,
-    "audioFile": "dbd79b319f5c1e5d"
+    "id": 82
   },
   {
     "word": "Ctrl",
@@ -1750,8 +1749,7 @@ window.WORDS = [
     "contextZh": "每天与吉他相处一小时，能培养出轻松自如表达所需的肌肉记忆。",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 130,
-    "audioFile": "9def514bb0742000"
+    "id": 130
   },
   {
     "word": "effortless",
@@ -2761,8 +2759,7 @@ window.WORDS = [
     "contextZh": "要检查调音是否准确，请用清音吉他音色扫几个基本和弦。",
     "category": "音乐词汇",
     "source": "小赫转存",
-    "id": 207,
-    "audioFile": "636f0799e2df1f4e"
+    "id": 207
   },
   {
     "word": "basic chords",
@@ -4271,8 +4268,7 @@ window.WORDS = [
     "contextZh": "你可以在合成器里使用正弦波振荡器，在主贝斯下面生成一层干净、结实有力的超低频。",
     "category": "乐器们",
     "source": "小赫转存",
-    "id": 317,
-    "audioFile": "721efe1f13ded541"
+    "id": 317
   },
   {
     "word": "punchy",
@@ -6051,8 +6047,7 @@ window.WORDS = [
     "contextZh": "明亮且经过压缩的钢琴音色，往往是 House 曲目中主键盘声部背后的驱动力。",
     "category": "乐器们",
     "source": "小赫转存",
-    "id": 447,
-    "audioFile": "5c07d1e47b9d6194"
+    "id": 447
   },
   {
     "word": "driving force",
@@ -7632,8 +7627,7 @@ window.WORDS = [
     "contextZh": "仅本地运行的网页仪表板，用于浏览和可视化 Mnemosyne 记忆、三元组、统计数据以及整合历史。",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 562,
-    "audioFile": "e350d5ce0153f3e2"
+    "id": 562
   },
   {
     "word": "consolidation history",
@@ -8258,8 +8252,7 @@ window.WORDS = [
     "contextZh": "点击以更新固件。更新固件。",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 608,
-    "audioFile": "b93ec56608fb302f"
+    "id": 608
   },
   {
     "word": "Update Firmware",
@@ -9465,8 +9458,7 @@ window.WORDS = [
     "contextZh": "",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 698,
-    "audioFile": "6a20d919ef6203f8"
+    "id": 698
   },
   {
     "word": "Tight",
