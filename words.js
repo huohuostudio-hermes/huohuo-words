@@ -10,7 +10,8 @@ window.WORDS = [
     "contextZh": "",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 1
+    "id": 1,
+    "audioFile": "64634fd298c2d743"
   },
   {
     "word": "Electric",
@@ -36,7 +37,8 @@ window.WORDS = [
     "contextZh": "",
     "category": "声音描述",
     "source": "小赫转存",
-    "id": 3
+    "id": 3,
+    "audioFile": "6a1cec45eaf37b34"
   },
   {
     "word": "Synth",
@@ -49,7 +51,8 @@ window.WORDS = [
     "contextZh": "",
     "category": "乐器们",
     "source": "小赫转存",
-    "id": 4
+    "id": 4,
+    "audioFile": "959db8be3f214537"
   },
   {
     "word": "Leads",
@@ -155,7 +158,8 @@ window.WORDS = [
     "contextZh": "",
     "category": "音乐词汇",
     "source": "小赫转存",
-    "id": 12
+    "id": 12,
+    "audioFile": "3b9753df9ecd532a"
   },
   {
     "word": "Saw",
@@ -168,7 +172,8 @@ window.WORDS = [
     "contextZh": "",
     "category": "音乐词汇",
     "source": "小赫转存",
-    "id": 13
+    "id": 13,
+    "audioFile": "29596a43a2ef2bbf"
   },
   {
     "word": "Wobble",
@@ -234,7 +239,8 @@ window.WORDS = [
     "contextZh": "",
     "category": "声音描述",
     "source": "小赫转存",
-    "id": 18
+    "id": 18,
+    "audioFile": "9424ac79de34c97c"
   },
   {
     "word": "Downers",
@@ -407,7 +413,8 @@ window.WORDS = [
     "contextZh": "",
     "category": "乐器们",
     "source": "小赫转存",
-    "id": 31
+    "id": 31,
+    "audioFile": "af48b81a5313eddc"
   },
   {
     "word": "Trumpet",
@@ -692,7 +699,8 @@ window.WORDS = [
     "contextZh": "",
     "category": "音乐词汇",
     "source": "小赫转存",
-    "id": 52
+    "id": 52,
+    "audioFile": "16b23c500d54837f"
   },
   {
     "word": "S2 Tables Spectral Vowel",
@@ -826,7 +834,8 @@ window.WORDS = [
     "contextZh": "",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 62
+    "id": 62,
+    "audioFile": "2936c1a08885fccd"
   },
   {
     "word": "Polling Rate",
@@ -1245,7 +1254,8 @@ window.WORDS = [
     "contextZh": "",
     "category": "音乐词汇",
     "source": "小赫转存",
-    "id": 93
+    "id": 93,
+    "audioFile": "a81f4df459f0c960"
   },
   {
     "word": "Rock",
@@ -1545,7 +1555,8 @@ window.WORDS = [
     "contextZh": "",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 115
+    "id": 115,
+    "audioFile": "3a79eef16ad0114f"
   },
   {
     "word": "actually",
@@ -1775,7 +1786,8 @@ window.WORDS = [
     "contextZh": "每天与吉他相处一小时，能培养出轻松自如表达所需的肌肉记忆。",
     "category": "音乐词汇",
     "source": "小赫转存",
-    "id": 132
+    "id": 132,
+    "audioFile": "ec9814396ba26fa0"
   },
   {
     "word": "Brass and Woodwinds",
@@ -1894,7 +1906,8 @@ window.WORDS = [
     "contextZh": "动物 农场 昆虫 大的 鸟类 狗",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 141
+    "id": 141,
+    "audioFile": "19647db2fbfa1430"
   },
   {
     "word": "Farm",
@@ -2063,7 +2076,8 @@ window.WORDS = [
     "contextZh": "家庭 / 门 / 厨房 / 清洁 / 浴室 / 用餐 / 休闲",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 154
+    "id": 154,
+    "audioFile": "6a7855ea93f15ed3"
   },
   {
     "word": "Doors",
@@ -3485,7 +3499,8 @@ window.WORDS = [
     "contextZh": "调节共振峰控制会改变合成语音的特性，而不会……",
     "category": "插件操作",
     "source": "小赫转存",
-    "id": 260
+    "id": 260,
+    "audioFile": "22a7567030ecc5fb"
   },
   {
     "word": "formant control",
@@ -3966,7 +3981,8 @@ window.WORDS = [
     "contextZh": "在 Splice 上寻找旋律灵感时，搜索“analog leads”可以得到温暖且富有个性的合成器循环片段。",
     "category": "声音描述",
     "source": "小赫转存",
-    "id": 295
+    "id": 295,
+    "audioFile": "d83fc386ba33f5d5"
   },
   {
     "word": "character-rich",
@@ -7097,7 +7113,8 @@ window.WORDS = [
     "contextZh": "在一次更新之后，不要再为一个失效后端上的记录等待 45 秒。",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 523
+    "id": 523,
+    "audioFile": "275a700078f03f25"
   },
   {
     "word": "after an update",
