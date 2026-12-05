@@ -23,7 +23,8 @@ window.WORDS = [
     "contextZh": "",
     "category": "乐器们",
     "source": "小赫转存",
-    "id": 2
+    "id": 2,
+    "audioFile": "22d362f033d9bd28"
   },
   {
     "word": "Clean",
@@ -394,7 +395,8 @@ window.WORDS = [
     "contextZh": "",
     "category": "音乐词汇",
     "source": "小赫转存",
-    "id": 30
+    "id": 30,
+    "audioFile": "56040ec464d8db38"
   },
   {
     "word": "Pads",
@@ -487,7 +489,8 @@ window.WORDS = [
     "contextZh": "",
     "category": "乐器们",
     "source": "小赫转存",
-    "id": 37
+    "id": 37,
+    "audioFile": "2f9d8b5e27798bf5"
   },
   {
     "word": "Staccato",
@@ -826,7 +829,8 @@ window.WORDS = [
     "contextZh": "",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 62
+    "id": 62,
+    "audioFile": "2936c1a08885fccd"
   },
   {
     "word": "Polling Rate",
@@ -1854,7 +1858,8 @@ window.WORDS = [
     "contextZh": "氛围",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 138
+    "id": 138,
+    "audioFile": "c6e454d960df4845"
   },
   {
     "word": "Weather",
@@ -2102,7 +2107,8 @@ window.WORDS = [
     "contextZh": "家庭 / 门 / 厨房 / 清洁 / 浴室 / 用餐 / 休闲",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 157
+    "id": 157,
+    "audioFile": "0bca885fd17ea4e5"
   },
   {
     "word": "Bathroom",
@@ -2193,7 +2199,8 @@ window.WORDS = [
     "contextZh": "人类 人群 打斗 动作 查看全部 脚步声 血腥 电影级特效音 身体音效",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 164
+    "id": 164,
+    "audioFile": "b727a735e7c5ddd7"
   },
   {
     "word": "View all",
@@ -2509,7 +2516,8 @@ window.WORDS = [
     "contextZh": "战争、枪、剑、武器、刀、军事、子弹",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 188
+    "id": 188,
+    "audioFile": "ebebee19b34c4c0c"
   },
   {
     "word": "Sword",
@@ -2522,7 +2530,8 @@ window.WORDS = [
     "contextZh": "战争、枪、剑、武器、刀、军事、子弹",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 189
+    "id": 189,
+    "audioFile": "10b0b9bccbe9c755"
   },
   {
     "word": "Weapon",
@@ -2758,7 +2767,8 @@ window.WORDS = [
     "contextZh": "要检查调音是否准确，请用清音吉他音色扫几个基本和弦。",
     "category": "音乐词汇",
     "source": "小赫转存",
-    "id": 207
+    "id": 207,
+    "audioFile": "636f0799e2df1f4e"
   },
   {
     "word": "basic chords",
@@ -3169,7 +3179,8 @@ window.WORDS = [
     "contextZh": "在现代音乐制作与混音的复杂过程中，熟练地叠加氛围织体、将瞬态丰富的冲击声对齐到网格，以及自动化下坠音的频率衰减，是在主总线上保持声音清晰度与情绪动态的关键技术。",
     "category": "插件操作",
     "source": "小赫转存",
-    "id": 237
+    "id": 237,
+    "audioFile": "3187876867169db0"
   },
   {
     "word": "skillfully layering",
@@ -5753,7 +5764,8 @@ window.WORDS = [
     "contextZh": "在密集的合成器铺底之上叠加一把独奏小提琴，会在有机的声学织体与电子音景之间形成鲜明的对比。",
     "category": "插件操作",
     "source": "小赫转存",
-    "id": 425
+    "id": 425,
+    "audioFile": "f0fed7e493230291"
   },
   {
     "word": "dense synthesizer pad",
@@ -5780,7 +5792,8 @@ window.WORDS = [
     "contextZh": "在密集的合成器铺底之上叠加一把独奏小提琴，会在有机的声学织体与电子音景之间形成鲜明的对比。",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 427
+    "id": 427,
+    "audioFile": "22f0a27d79bfa68c"
   },
   {
     "word": "striking contrast",
@@ -7680,7 +7693,8 @@ window.WORDS = [
     "contextZh": "插件页面",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 566
+    "id": 566,
+    "audioFile": "767013ce0ee0f6d7"
   },
   {
     "word": "Repository",
@@ -9106,7 +9120,8 @@ window.WORDS = [
     "contextZh": "刮擦声、弦噪、嗡声与嘶声、释放噪音。",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 672
+    "id": 672,
+    "audioFile": "eec293de72e7c6e8"
   },
   {
     "word": "Mode",
@@ -9484,7 +9499,8 @@ window.WORDS = [
     "contextZh": "",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 700
+    "id": 700,
+    "audioFile": "60fbc9c597d12d32"
   },
   {
     "word": "Smooth Operator",
