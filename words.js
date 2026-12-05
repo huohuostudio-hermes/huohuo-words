@@ -23,7 +23,8 @@ window.WORDS = [
     "contextZh": "",
     "category": "乐器们",
     "source": "小赫转存",
-    "id": 2
+    "id": 2,
+    "audioFile": "22d362f033d9bd28"
   },
   {
     "word": "Clean",
@@ -75,7 +76,8 @@ window.WORDS = [
     "contextZh": "",
     "category": "音乐词汇",
     "source": "小赫转存",
-    "id": 6
+    "id": 6,
+    "audioFile": "c311f231221682f9"
   },
   {
     "word": "Acoustic",
@@ -407,7 +409,8 @@ window.WORDS = [
     "contextZh": "",
     "category": "乐器们",
     "source": "小赫转存",
-    "id": 31
+    "id": 31,
+    "audioFile": "af48b81a5313eddc"
   },
   {
     "word": "Trumpet",
@@ -420,7 +423,8 @@ window.WORDS = [
     "contextZh": "",
     "category": "乐器们",
     "source": "小赫转存",
-    "id": 32
+    "id": 32,
+    "audioFile": "562540cd391b44ef"
   },
   {
     "word": "Flute",
@@ -853,7 +857,8 @@ window.WORDS = [
     "contextZh": "",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 64
+    "id": 64,
+    "audioFile": "78f3a3d9d6e4d907"
   },
   {
     "word": "Scroll Wheel",
@@ -1075,7 +1080,8 @@ window.WORDS = [
     "contextZh": "",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 80
+    "id": 80,
+    "audioFile": "3674951ec264a721"
   },
   {
     "word": "Tab",
@@ -1907,7 +1913,8 @@ window.WORDS = [
     "contextZh": "动物 农场 昆虫 大的 鸟类 狗",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 142
+    "id": 142,
+    "audioFile": "36a3bbe0659d5cf5"
   },
   {
     "word": "Insects",
@@ -1998,7 +2005,8 @@ window.WORDS = [
     "contextZh": "",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 149
+    "id": 149,
+    "audioFile": "141a29d54db6d1d3"
   },
   {
     "word": "Concrete",
@@ -2615,7 +2623,8 @@ window.WORDS = [
     "contextZh": "5.1 环绕声 合成器 幻想 电的 环境氛围 环境",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 196
+    "id": 196,
+    "audioFile": "73a097c0d04857a5"
   },
   {
     "word": "clean guitar",
@@ -2655,7 +2664,8 @@ window.WORDS = [
     "contextZh": "清音吉他和弦为整个编曲提供了空间感十足的基础。",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 199
+    "id": 199,
+    "audioFile": "ec9624c80320be0e"
   },
   {
     "word": "arrangement",
@@ -3566,7 +3576,8 @@ window.WORDS = [
     "contextZh": "将原声沙锤与电子踩镲叠加，可以为节奏声部引入一种人性化的感觉。",
     "category": "插件操作",
     "source": "小赫转存",
-    "id": 266
+    "id": 266,
+    "audioFile": "52438e68a549a636"
   },
   {
     "word": "organic shakers",
@@ -4161,7 +4172,8 @@ window.WORDS = [
     "contextZh": "在混制电影感或氛围音乐时，把管弦乐元素发送到一个专用编组，会让自动化控制变得容易管理得多。",
     "category": "音乐词汇",
     "source": "小赫转存",
-    "id": 309
+    "id": 309,
+    "audioFile": "9f8bc859e5ba7f4f"
   },
   {
     "word": "routing",
@@ -4215,7 +4227,8 @@ window.WORDS = [
     "contextZh": "在混制电影感或氛围音乐时，把管弦乐元素发送到一个专用编组，会让自动化控制变得容易管理得多。",
     "category": "插件操作",
     "source": "小赫转存",
-    "id": 313
+    "id": 313,
+    "audioFile": "f415700d4d0ce1c8"
   },
   {
     "word": "manageable",
@@ -5065,7 +5078,8 @@ window.WORDS = [
     "contextZh": "对主唱男声的齿音消除器进行自动化处理，可以确保齿音仅在必要时被严格控制，同时保留自然的高频空气感。",
     "category": "声音描述",
     "source": "小赫转存",
-    "id": 375
+    "id": 375,
+    "audioFile": "364b8e92ad549f0f"
   },
   {
     "word": "tightly controlled",
@@ -5726,7 +5740,8 @@ window.WORDS = [
     "contextZh": "在混音原声小提琴时，通常需要用动态均衡器来抑制 2kHz 至 4kHz 附近刺耳的共振，以防止听觉疲劳。",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 423
+    "id": 423,
+    "audioFile": "1b2bf1cea7985b24"
   },
   {
     "word": "solo violin",
@@ -6008,7 +6023,8 @@ window.WORDS = [
     "contextZh": "在 Logic Pro 中编写逼真的小提琴连奏，需要仔细操控 MIDI CC11 和 CC1，以模拟真实的运弓压力。",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 444
+    "id": 444,
+    "audioFile": "3b4c0c6565e036a8"
   },
   {
     "word": "bright",
@@ -7533,7 +7549,8 @@ window.WORDS = [
     "contextZh": "摩涅莫绪涅仪表盘",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 555
+    "id": 555,
+    "audioFile": "f90453ec712ce450"
   },
   {
     "word": "Local-only",
@@ -7994,7 +8011,8 @@ window.WORDS = [
     "contextZh": "按提供商配额与速率限制，显示在桌面面板和状态栏中。",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 589
+    "id": 589,
+    "audioFile": "468da084e9953050"
   },
   {
     "word": "Anthropic",
@@ -9393,7 +9411,8 @@ window.WORDS = [
     "contextZh": "",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 693
+    "id": 693,
+    "audioFile": "f65997ec64701fb6"
   },
   {
     "word": "MASTER",
@@ -10280,7 +10299,8 @@ window.WORDS = [
     "contextZh": "",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 759
+    "id": 759,
+    "audioFile": "92005ecf3788faea"
   },
   {
     "word": "Fly studio",
@@ -10307,7 +10327,8 @@ window.WORDS = [
     "contextZh": "",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 761
+    "id": 761,
+    "audioFile": "0e76292794888d4f"
   },
   {
     "word": "Verse 1",
@@ -10458,7 +10479,8 @@ window.WORDS = [
     "contextZh": "",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 772
+    "id": 772,
+    "audioFile": "056f118278992da3"
   },
   {
     "word": "拖JSON",
@@ -10944,7 +10966,8 @@ window.WORDS = [
     "contextZh": "",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 808
+    "id": 808,
+    "audioFile": "fde5d8713007bb9f"
   },
   {
     "word": "Quick Key 1",
@@ -11025,7 +11048,8 @@ window.WORDS = [
     "contextZh": "DAW 命令 / 键盘宏 标签",
     "category": "乐器们",
     "source": "小赫转存",
-    "id": 814
+    "id": 814,
+    "audioFile": "384a8a9f6c477b7b"
   },
   {
     "word": "Label",
@@ -11038,7 +11062,8 @@ window.WORDS = [
     "contextZh": "DAW 命令 / 键盘宏 标签",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 815
+    "id": 815,
+    "audioFile": "64c65374dbab6fe3"
   },
   {
     "word": "This layer",
@@ -11297,7 +11322,8 @@ window.WORDS = [
     "contextZh": "",
     "category": "乐器们",
     "source": "2026-09-19",
-    "id": 834
+    "id": 834,
+    "audioFile": "8c0ee555e6078d0f"
   },
   {
     "word": "Cowbells",
