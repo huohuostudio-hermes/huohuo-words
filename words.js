@@ -420,8 +420,7 @@ window.WORDS = [
     "contextZh": "",
     "category": "乐器们",
     "source": "小赫转存",
-    "id": 32,
-    "audioFile": "562540cd391b44ef"
+    "id": 32
   },
   {
     "word": "Flute",
@@ -488,8 +487,7 @@ window.WORDS = [
     "contextZh": "",
     "category": "乐器们",
     "source": "小赫转存",
-    "id": 37,
-    "audioFile": "2f9d8b5e27798bf5"
+    "id": 37
   },
   {
     "word": "Staccato",
@@ -761,8 +759,7 @@ window.WORDS = [
     "contextZh": "",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 57,
-    "audioFile": "20032083a17999e8"
+    "id": 57
   },
   {
     "word": "Bookmark Bar",
@@ -1104,8 +1101,7 @@ window.WORDS = [
     "contextZh": "",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 82,
-    "audioFile": "dbd79b319f5c1e5d"
+    "id": 82
   },
   {
     "word": "Ctrl",
@@ -1183,8 +1179,7 @@ window.WORDS = [
     "contextZh": "",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 88,
-    "audioFile": "91ef0c1608b20c9c"
+    "id": 88
   },
   {
     "word": "Configuration",
@@ -1727,8 +1722,7 @@ window.WORDS = [
     "contextZh": "每天与吉他相处一小时，能培养出轻松自如表达所需的肌肉记忆。",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 128,
-    "audioFile": "3b6faa5c884bd313"
+    "id": 128
   },
   {
     "word": "muscle memory",
@@ -1873,8 +1867,7 @@ window.WORDS = [
     "contextZh": "氛围",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 139,
-    "audioFile": "f98669cc9b81fea7"
+    "id": 139
   },
   {
     "word": "Cinematic FX",
@@ -2005,8 +1998,7 @@ window.WORDS = [
     "contextZh": "",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 149,
-    "audioFile": "141a29d54db6d1d3"
+    "id": 149
   },
   {
     "word": "Concrete",
@@ -2321,8 +2313,7 @@ window.WORDS = [
     "contextZh": "科幻小说",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 173,
-    "audioFile": "103429847edcdb9f"
+    "id": 173
   },
   {
     "word": "Spaceship",
@@ -2440,8 +2431,7 @@ window.WORDS = [
     "contextZh": "交通",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 182,
-    "audioFile": "d9e7dc7f09854cc2"
+    "id": 182
   },
   {
     "word": "Watercraft",
@@ -2480,8 +2470,7 @@ window.WORDS = [
     "contextZh": "交通",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 185,
-    "audioFile": "fe7110fa2c82ee4f"
+    "id": 185
   },
   {
     "word": "Traffic",
@@ -2546,8 +2535,7 @@ window.WORDS = [
     "contextZh": "战争、枪、剑、武器、刀、军事、子弹",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 190,
-    "audioFile": "395d3b4c7bb341ea"
+    "id": 190
   },
   {
     "word": "Knife",
@@ -2744,8 +2732,7 @@ window.WORDS = [
     "contextZh": "他用清音吉他音色练习那些复杂的爵士和弦，以便听清每一个细微差别。",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 205,
-    "audioFile": "a959f8ba62ef93ff"
+    "id": 205
   },
   {
     "word": "tuning",
@@ -3525,8 +3512,7 @@ window.WORDS = [
     "contextZh": "调节共振峰控制会改变合成语音的特性，而不会……",
     "category": "插件操作",
     "source": "小赫转存",
-    "id": 262,
-    "audioFile": "736d58ea8a0e114d"
+    "id": 262
   },
   {
     "word": "character",
@@ -3579,8 +3565,7 @@ window.WORDS = [
     "contextZh": "将原声沙锤与电子踩镲叠加，可以为节奏声部引入一种人性化的感觉。",
     "category": "插件操作",
     "source": "小赫转存",
-    "id": 266,
-    "audioFile": "52438e68a549a636"
+    "id": 266
   },
   {
     "word": "organic shakers",
@@ -3788,8 +3773,7 @@ window.WORDS = [
     "contextZh": "将多个合成器主音叠加在一起，可以为副歌创造出宏大、颂歌般的旋律线。",
     "category": "声音描述",
     "source": "小赫转存",
-    "id": 281,
-    "audioFile": "6e04f08f8e336007"
+    "id": 281
   },
   {
     "word": "anthemic",
@@ -4283,8 +4267,7 @@ window.WORDS = [
     "contextZh": "你可以在合成器里使用正弦波振荡器，在主贝斯下面生成一层干净、结实有力的超低频。",
     "category": "乐器们",
     "source": "小赫转存",
-    "id": 317,
-    "audioFile": "721efe1f13ded541"
+    "id": 317
   },
   {
     "word": "punchy",
@@ -4972,8 +4955,7 @@ window.WORDS = [
     "contextZh": "对于厚实、宽广的副歌，将主唱男声进行双轨录制，并把它们稍微偏离中央放置，可以营造出宏大的立体声像。",
     "category": "声音描述",
     "source": "小赫转存",
-    "id": 367,
-    "audioFile": "414768af9d215e9c"
+    "id": 367
   },
   {
     "word": "choruses",
@@ -5537,8 +5519,7 @@ window.WORDS = [
     "contextZh": "给人声加一点比特破碎效果，会让乐句带有粗粝的低保真质感，从而在密集的混音中脱颖而出。",
     "category": "声音描述",
     "source": "小赫转存",
-    "id": 408,
-    "audioFile": "55f9b7ac950cda63"
+    "id": 408
   },
   {
     "word": "live violin",
@@ -5592,8 +5573,7 @@ window.WORDS = [
     "contextZh": "将现场小提琴信号经由 Focusrite ISA One 前置放大器处理，能在信号进入转换器之前为高频增添理想的模拟温暖感。",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 412,
-    "audioFile": "c930857df9cf6c31"
+    "id": 412
   },
   {
     "word": "analog warmth",
@@ -7171,8 +7151,7 @@ window.WORDS = [
     "contextZh": "",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 527,
-    "audioFile": "83aad6aef7e98dd8"
+    "id": 527
   },
   {
     "word": "Stacks",
@@ -7674,8 +7653,7 @@ window.WORDS = [
     "contextZh": "",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 564,
-    "audioFile": "86416ef3eeb4cc90"
+    "id": 564
   },
   {
     "word": "PINNED",
@@ -9505,8 +9483,7 @@ window.WORDS = [
     "contextZh": "",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 700,
-    "audioFile": "60fbc9c597d12d32"
+    "id": 700
   },
   {
     "word": "Smooth Operator",
@@ -9718,8 +9695,7 @@ window.WORDS = [
     "contextZh": "获取失败。",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 716,
-    "audioFile": "5f5f8758f5f22d52"
+    "id": 716
   },
   {
     "word": "to fetch",
@@ -9802,8 +9778,7 @@ window.WORDS = [
     "contextZh": "",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 722,
-    "audioFile": "326ed324dd4422d2"
+    "id": 722
   },
   {
     "word": "soothe2",
@@ -10048,8 +10023,7 @@ window.WORDS = [
     "contextZh": "",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 740,
-    "audioFile": "e9543a0726e53197"
+    "id": 740
   },
   {
     "word": "GLOBAL",
@@ -10930,8 +10904,7 @@ window.WORDS = [
     "contextZh": "次级运输",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 805,
-    "audioFile": "a8e6012e4ab8ed7b"
+    "id": 805
   },
   {
     "word": "Loop",
@@ -10957,8 +10930,7 @@ window.WORDS = [
     "contextZh": "",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 807,
-    "audioFile": "5d2432d4636d257e"
+    "id": 807
   },
   {
     "word": "Metronome",
