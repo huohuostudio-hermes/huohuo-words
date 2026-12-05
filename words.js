@@ -155,7 +155,8 @@ window.WORDS = [
     "contextZh": "",
     "category": "音乐词汇",
     "source": "小赫转存",
-    "id": 12
+    "id": 12,
+    "audioFile": "3b9753df9ecd532a"
   },
   {
     "word": "Saw",
@@ -181,7 +182,8 @@ window.WORDS = [
     "contextZh": "",
     "category": "音乐词汇",
     "source": "小赫转存",
-    "id": 14
+    "id": 14,
+    "audioFile": "25879169b1cd447a"
   },
   {
     "word": "Sub",
@@ -208,7 +210,8 @@ window.WORDS = [
     "contextZh": "",
     "category": "音乐词汇",
     "source": "小赫转存",
-    "id": 16
+    "id": 16,
+    "audioFile": "434b0a6daa530638"
   },
   {
     "word": "Pulse",
@@ -234,7 +237,8 @@ window.WORDS = [
     "contextZh": "",
     "category": "声音描述",
     "source": "小赫转存",
-    "id": 18
+    "id": 18,
+    "audioFile": "9424ac79de34c97c"
   },
   {
     "word": "Downers",
@@ -1061,7 +1065,8 @@ window.WORDS = [
     "contextZh": "",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 79
+    "id": 79,
+    "audioFile": "4930eb3f60df3a6a"
   },
   {
     "word": "Enter",
@@ -1087,7 +1092,8 @@ window.WORDS = [
     "contextZh": "",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 81
+    "id": 81,
+    "audioFile": "e974602114f14fbf"
   },
   {
     "word": "Shift",
@@ -1126,7 +1132,8 @@ window.WORDS = [
     "contextZh": "",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 84
+    "id": 84,
+    "audioFile": "325562c769da3f80"
   },
   {
     "word": "Win",
@@ -1393,7 +1400,8 @@ window.WORDS = [
     "contextZh": "",
     "category": "音乐词汇",
     "source": "小赫转存",
-    "id": 104
+    "id": 104,
+    "audioFile": "c38ad78f4410fc5c"
   },
   {
     "word": "Definition",
@@ -1530,7 +1538,8 @@ window.WORDS = [
     "contextZh": "",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 114
+    "id": 114,
+    "audioFile": "0ffe6c3e1f43f953"
   },
   {
     "word": "insane",
@@ -1638,7 +1647,8 @@ window.WORDS = [
     "contextZh": "我不知道他为什么忘了买牛奶。",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 122
+    "id": 122,
+    "audioFile": "cf5dbf0ec57dff5d"
   },
   {
     "word": "Do you know",
@@ -1720,7 +1730,8 @@ window.WORDS = [
     "contextZh": "每天与吉他相处一小时，能培养出轻松自如表达所需的肌肉记忆。",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 128
+    "id": 128,
+    "audioFile": "3b6faa5c884bd313"
   },
   {
     "word": "muscle memory",
@@ -2022,7 +2033,8 @@ window.WORDS = [
     "contextZh": "",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 151
+    "id": 151,
+    "audioFile": "e8002c169040af08"
   },
   {
     "word": "Metal",
@@ -2218,7 +2230,8 @@ window.WORDS = [
     "contextZh": "人类 人群 打斗 动作 查看全部 脚步声 血腥 电影级特效音 身体音效",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 166
+    "id": 166,
+    "audioFile": "8e9376ff69a57c9d"
   },
   {
     "word": "Gore",
@@ -2231,7 +2244,8 @@ window.WORDS = [
     "contextZh": "人类 人群 打斗 动作 查看全部 脚步声 血腥 电影级特效音 身体音效",
     "category": "音乐词汇",
     "source": "小赫转存",
-    "id": 167
+    "id": 167,
+    "audioFile": "cb19c571932ec5e2"
   },
   {
     "word": "Body Sounds",
@@ -2272,7 +2286,8 @@ window.WORDS = [
     "contextZh": "科幻小说",
     "category": "音乐词汇",
     "source": "小赫转存",
-    "id": 170
+    "id": 170,
+    "audioFile": "18e7501046bdbb52"
   },
   {
     "word": "Alien",
@@ -2403,7 +2418,8 @@ window.WORDS = [
     "contextZh": "",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 180
+    "id": 180,
+    "audioFile": "1ed41f53f6e46bae"
   },
   {
     "word": "Transportation",
@@ -2442,7 +2458,8 @@ window.WORDS = [
     "contextZh": "交通",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 183
+    "id": 183,
+    "audioFile": "f0ac1641d540bc5a"
   },
   {
     "word": "Car",
@@ -2520,7 +2537,8 @@ window.WORDS = [
     "contextZh": "战争、枪、剑、武器、刀、军事、子弹",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 189
+    "id": 189,
+    "audioFile": "10b0b9bccbe9c755"
   },
   {
     "word": "Weapon",
@@ -2546,7 +2564,8 @@ window.WORDS = [
     "contextZh": "战争、枪、剑、武器、刀、军事、子弹",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 191
+    "id": 191,
+    "audioFile": "6e32618ee300d43f"
   },
   {
     "word": "Military",
@@ -2639,7 +2658,8 @@ window.WORDS = [
     "contextZh": "清音吉他和弦为整个编曲提供了空间感十足的基础。",
     "category": "声音描述",
     "source": "小赫转存",
-    "id": 198
+    "id": 198,
+    "audioFile": "29715c182636b619"
   },
   {
     "word": "foundation",
@@ -2652,7 +2672,8 @@ window.WORDS = [
     "contextZh": "清音吉他和弦为整个编曲提供了空间感十足的基础。",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 199
+    "id": 199,
+    "audioFile": "ec9624c80320be0e"
   },
   {
     "word": "arrangement",
@@ -2824,7 +2845,8 @@ window.WORDS = [
     "contextZh": "",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 212
+    "id": 212,
+    "audioFile": "0751273beb9b8350"
   },
   {
     "word": "Cissy",
@@ -3249,7 +3271,8 @@ window.WORDS = [
     "contextZh": "在现代音乐制作与混音的复杂过程中，熟练地叠加氛围织体、将瞬态丰富的冲击声对齐到网格，以及自动化下坠音的频率衰减，是在主总线上保持声音清晰度与情绪动态的关键技术。",
     "category": "插件操作",
     "source": "小赫转存",
-    "id": 243
+    "id": 243,
+    "audioFile": "11aa926dfa98d4e2"
   },
   {
     "word": "frequency decay",
@@ -3523,7 +3546,8 @@ window.WORDS = [
     "contextZh": "调节共振峰控制会改变合成语音的特性，而不会……",
     "category": "声音描述",
     "source": "小赫转存",
-    "id": 263
+    "id": 263,
+    "audioFile": "f0db3fa401aea04b"
   },
   {
     "word": "synthetic voice",
@@ -3688,7 +3712,8 @@ window.WORDS = [
     "contextZh": "将两个略有不同的沙锤分别完全偏左和完全偏右做声像定位，可以营造出宽得多的立体声像。",
     "category": "插件操作",
     "source": "小赫转存",
-    "id": 275
+    "id": 275,
+    "audioFile": "aaa41cee789a4f2a"
   },
   {
     "word": "Slightly different",
@@ -3825,7 +3850,8 @@ window.WORDS = [
     "contextZh": "在 SSL UF1 上实时操控主唱人声的音量推子，能确保人声完美地浮在器乐混音之上。",
     "category": "插件操作",
     "source": "小赫转存",
-    "id": 285
+    "id": 285,
+    "audioFile": "4b647aad06971f49"
   },
   {
     "word": "volume fader",
@@ -4145,7 +4171,8 @@ window.WORDS = [
     "contextZh": "在混制电影感或氛围音乐时，把管弦乐元素发送到一个专用编组，会让自动化控制变得容易管理得多。",
     "category": "音乐词汇",
     "source": "小赫转存",
-    "id": 308
+    "id": 308,
+    "audioFile": "b85c60170eb35116"
   },
   {
     "word": "Ambient",
@@ -4345,7 +4372,8 @@ window.WORDS = [
     "contextZh": "你可以在合成器里使用正弦波振荡器，在主贝斯下面生成一层干净、结实有力的超低频。",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 323
+    "id": 323,
+    "audioFile": "9e59d42533de1328"
   },
   {
     "word": "sub frequencies",
@@ -4649,7 +4677,8 @@ window.WORDS = [
     "contextZh": "在 Splice 上搜索灵感时，像 \"math rock riffs\" 这样的关键词能够激发出完全出乎意料的编曲思路。",
     "category": "音乐词汇",
     "source": "小赫转存",
-    "id": 345
+    "id": 345,
+    "audioFile": "88fc09e54b17679b"
   },
   {
     "word": "math rock riffs",
@@ -4953,7 +4982,8 @@ window.WORDS = [
     "contextZh": "对于厚实、宽广的副歌，将主唱男声进行双轨录制，并把它们稍微偏离中央放置，可以营造出宏大的立体声像。",
     "category": "声音描述",
     "source": "小赫转存",
-    "id": 367
+    "id": 367,
+    "audioFile": "414768af9d215e9c"
   },
   {
     "word": "choruses",
@@ -5049,7 +5079,8 @@ window.WORDS = [
     "contextZh": "对主唱男声的齿音消除器进行自动化处理，可以确保齿音仅在必要时被严格控制，同时保留自然的高频空气感。",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 374
+    "id": 374,
+    "audioFile": "6d344ff62117f8a9"
   },
   {
     "word": "sibilance",
@@ -5103,7 +5134,8 @@ window.WORDS = [
     "contextZh": "对主唱男声的齿音消除器进行自动化处理，可以确保齿音仅在必要时被严格控制，同时保留自然的高频空气感。",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 378
+    "id": 378,
+    "audioFile": "84f8a75074cfdb10"
   },
   {
     "word": "natural high-frequency air",
@@ -5845,7 +5877,8 @@ window.WORDS = [
     "contextZh": "在 Logic Pro 中编写逼真的小提琴连奏，需要仔细操控 MIDI CC11 和 CC1，以模拟真实的运弓压力。",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 432
+    "id": 432,
+    "audioFile": "4dad68295a4cf502"
   },
   {
     "word": "legatos",
@@ -5899,7 +5932,8 @@ window.WORDS = [
     "contextZh": "在 Logic Pro 中编写逼真的小提琴连奏，需要仔细操控 MIDI CC11 和 CC1，以模拟真实的运弓压力。",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 436
+    "id": 436,
+    "audioFile": "7c41bee11e416b7a"
   },
   {
     "word": "manipulation",
@@ -5979,7 +6013,8 @@ window.WORDS = [
     "contextZh": "在 Logic Pro 中编写逼真的小提琴连奏，需要仔细操控 MIDI CC11 和 CC1，以模拟真实的运弓压力。",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 442
+    "id": 442,
+    "audioFile": "aa8d71087485ba45"
   },
   {
     "word": "bowing",
@@ -6005,7 +6040,8 @@ window.WORDS = [
     "contextZh": "在 Logic Pro 中编写逼真的小提琴连奏，需要仔细操控 MIDI CC11 和 CC1，以模拟真实的运弓压力。",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 444
+    "id": 444,
+    "audioFile": "3b4c0c6565e036a8"
   },
   {
     "word": "bright",
@@ -6031,7 +6067,8 @@ window.WORDS = [
     "contextZh": "明亮且经过压缩的钢琴音色，往往是 House 曲目中主键盘声部背后的驱动力。",
     "category": "插件操作",
     "source": "小赫转存",
-    "id": 446
+    "id": 446,
+    "audioFile": "55641d5d56bbb8cc"
   },
   {
     "word": "piano",
@@ -6099,7 +6136,8 @@ window.WORDS = [
     "contextZh": "",
     "category": "插件操作",
     "source": "小赫转存",
-    "id": 451
+    "id": 451,
+    "audioFile": "584950b32f600296"
   },
   {
     "word": "filter cutoff",
@@ -6210,7 +6248,8 @@ window.WORDS = [
     "contextZh": "将原声钢琴与电键盘音色叠加，能创造出一种丰满的混合质感，非常适合新灵魂乐或未来车库风格。",
     "category": "声音描述",
     "source": "小赫转存",
-    "id": 459
+    "id": 459,
+    "audioFile": "972a13cbbe5e845e"
   },
   {
     "word": "hybrid texture",
@@ -6431,7 +6470,8 @@ window.WORDS = [
     "contextZh": "许多制作人偏爱模拟延迟那种不可预测的、温暖的瑕疵，胜过完全同步的数字回声。",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 475
+    "id": 475,
+    "audioFile": "f4e08611303adb97"
   },
   {
     "word": "warm imperfections",
@@ -6681,7 +6721,8 @@ window.WORDS = [
     "contextZh": "在主编排之下叠加温暖的模拟铺底音色，能瞬间把整首曲子粘合成一个整体。",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 493
+    "id": 493,
+    "audioFile": "9034ff9e2b8f00b4"
   },
   {
     "word": "synthesizer pads",
@@ -6820,7 +6861,8 @@ window.WORDS = [
     "contextZh": "削减丰满铺底音色的极低频，可以防止它们与超低音发生冲突。",
     "category": "插件操作",
     "source": "小赫转存",
-    "id": 503
+    "id": 503,
+    "audioFile": "2fa40299ce89696c"
   },
   {
     "word": "Extreme low frequencies",
@@ -6861,7 +6903,8 @@ window.WORDS = [
     "contextZh": "削减丰满铺底音色的极低频，可以防止它们与超低音发生冲突。",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 506
+    "id": 506,
+    "audioFile": "caa56e68ed4be716"
   },
   {
     "word": "Clashing",
@@ -6916,7 +6959,8 @@ window.WORDS = [
     "contextZh": "将氛围铺底音色经过慢速移相器处理，会带来一种柔和、回旋的立体声移动感。",
     "category": "声音描述",
     "source": "小赫转存",
-    "id": 510
+    "id": 510,
+    "audioFile": "471908a238049466"
   },
   {
     "word": "Swirling",
@@ -7149,7 +7193,8 @@ window.WORDS = [
     "contextZh": "",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 527
+    "id": 527,
+    "audioFile": "83aad6aef7e98dd8"
   },
   {
     "word": "Stacks",
@@ -7244,7 +7289,8 @@ window.WORDS = [
     "contextZh": "最大模式 最大",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 534
+    "id": 534,
+    "audioFile": "0706025b2bbcec1e"
   },
   {
     "word": "Twinkly",
@@ -7611,7 +7657,8 @@ window.WORDS = [
     "contextZh": "仅本地运行的网页仪表板，用于浏览和可视化 Mnemosyne 记忆、三元组、统计数据以及整合历史。",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 561
+    "id": 561,
+    "audioFile": "2e80fe0c15cb0f2d"
   },
   {
     "word": "stats",
@@ -7937,7 +7984,8 @@ window.WORDS = [
     "contextZh": "按提供商配额与速率限制，显示在桌面面板和状态栏中。",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 585
+    "id": 585,
+    "audioFile": "9b794bcc23cd8b24"
   },
   {
     "word": "OpenAl Codex",
@@ -7978,7 +8026,8 @@ window.WORDS = [
     "contextZh": "按提供商配额与速率限制，显示在桌面面板和状态栏中。",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 588
+    "id": 588,
+    "audioFile": "739bd02962924373"
   },
   {
     "word": "Gemini",
@@ -8017,7 +8066,8 @@ window.WORDS = [
     "contextZh": "按提供商配额与速率限制，显示在桌面面板和状态栏中。",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 591
+    "id": 591,
+    "audioFile": "0b3377404f22e868"
   },
   {
     "word": "Nous Portal",
@@ -8083,7 +8133,8 @@ window.WORDS = [
     "contextZh": "",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 596
+    "id": 596,
+    "audioFile": "71ab8b6afb1bae3d"
   },
   {
     "word": "Naturalize",
@@ -8289,7 +8340,8 @@ window.WORDS = [
     "contextZh": "",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 611
+    "id": 611,
+    "audioFile": "60944e5702bdafb7"
   },
   {
     "word": "Creative",
@@ -8433,7 +8485,8 @@ window.WORDS = [
     "contextZh": "",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 622
+    "id": 622,
+    "audioFile": "d6c9b9e2c248ea61"
   },
   {
     "word": "open",
@@ -8473,7 +8526,8 @@ window.WORDS = [
     "contextZh": "",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 625
+    "id": 625,
+    "audioFile": "e6d307367af53829"
   },
   {
     "word": "house",
@@ -8617,7 +8671,8 @@ window.WORDS = [
     "contextZh": "",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 636
+    "id": 636,
+    "audioFile": "cda70f1d84c289cf"
   },
   {
     "word": "boom bap",
@@ -8780,7 +8835,8 @@ window.WORDS = [
     "contextZh": "",
     "category": "乐器们",
     "source": "小赫转存",
-    "id": 648
+    "id": 648,
+    "audioFile": "46713ab60b419848"
   },
   {
     "word": "toms",
@@ -8861,7 +8917,8 @@ window.WORDS = [
     "contextZh": "右侧强音镲",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 654
+    "id": 654,
+    "audioFile": "d27a1f1177120094"
   },
   {
     "word": "Ride",
@@ -9063,7 +9120,8 @@ window.WORDS = [
     "contextZh": "头戴式显示器乘坐表情",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 669
+    "id": 669,
+    "audioFile": "dfee87b739e7ca9a"
   },
   {
     "word": "Knee",
@@ -9115,7 +9173,8 @@ window.WORDS = [
     "contextZh": "语音模式",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 673
+    "id": 673,
+    "audioFile": "e78fe7049341b361"
   },
   {
     "word": "Polyphonic",
@@ -9376,7 +9435,8 @@ window.WORDS = [
     "contextZh": "",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 692
+    "id": 692,
+    "audioFile": "213758f71c3b4199"
   },
   {
     "word": "PRESENCE",
@@ -9402,7 +9462,8 @@ window.WORDS = [
     "contextZh": "",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 694
+    "id": 694,
+    "audioFile": "4f26aeafdb236762"
   },
   {
     "word": "OUTPUT",
@@ -9560,7 +9621,8 @@ window.WORDS = [
     "contextZh": "",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 706
+    "id": 706,
+    "audioFile": "5d3988eeb6042fbd"
   },
   {
     "word": "Pre-delay",
@@ -9587,7 +9649,8 @@ window.WORDS = [
     "contextZh": "",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 708
+    "id": 708,
+    "audioFile": "78844960f3ebdb07"
   },
   {
     "word": "Purge Mode",
@@ -9679,7 +9742,8 @@ window.WORDS = [
     "contextZh": "",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 715
+    "id": 715,
+    "audioFile": "986641af5eabfb40"
   },
   {
     "word": "Failed",
@@ -9884,7 +9948,8 @@ window.WORDS = [
     "contextZh": "",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 730
+    "id": 730,
+    "audioFile": "a7afddb68260a60f"
   },
   {
     "word": "Symphony E",
@@ -9980,7 +10045,8 @@ window.WORDS = [
     "contextZh": "无变化",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 737
+    "id": 737,
+    "audioFile": "a415ab5cc17c8c09"
   },
   {
     "word": "Random full cycle",
@@ -10020,7 +10086,8 @@ window.WORDS = [
     "contextZh": "",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 740
+    "id": 740,
+    "audioFile": "e9543a0726e53197"
   },
   {
     "word": "GLOBAL",
@@ -10564,7 +10631,8 @@ window.WORDS = [
     "contextZh": "",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 780
+    "id": 780,
+    "audioFile": "21c50805b553b7a4"
   },
   {
     "word": "authoring",
@@ -10577,7 +10645,8 @@ window.WORDS = [
     "contextZh": "在创作/编写里",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 781
+    "id": 781,
+    "audioFile": "19bd79d8b2628654"
   },
   {
     "word": "Wireless",
@@ -10590,7 +10659,8 @@ window.WORDS = [
     "contextZh": "无线游戏",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 782
+    "id": 782,
+    "audioFile": "9f56b812e82f09a3"
   },
   {
     "word": "Gaming",
@@ -10792,7 +10862,8 @@ window.WORDS = [
     "contextZh": "",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 797
+    "id": 797,
+    "audioFile": "486766b6ea4c4039"
   },
   {
     "word": "LOAD",
@@ -10901,7 +10972,8 @@ window.WORDS = [
     "contextZh": "次级运输",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 805
+    "id": 805,
+    "audioFile": "a8e6012e4ab8ed7b"
   },
   {
     "word": "Loop",
@@ -11008,7 +11080,8 @@ window.WORDS = [
     "contextZh": "DAW 命令 / 键盘宏 标签",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 813
+    "id": 813,
+    "audioFile": "1925f793093581c4"
   },
   {
     "word": "Keyboard",
@@ -11293,7 +11366,8 @@ window.WORDS = [
     "contextZh": "",
     "category": "乐器们",
     "source": "2026-09-19",
-    "id": 834
+    "id": 834,
+    "audioFile": "8c0ee555e6078d0f"
   },
   {
     "word": "Cowbells",
