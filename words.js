@@ -8617,7 +8617,8 @@ window.WORDS = [
     "contextZh": "",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 636
+    "id": 636,
+    "audioFile": "cda70f1d84c289cf"
   },
   {
     "word": "boom bap",
@@ -9376,7 +9377,8 @@ window.WORDS = [
     "contextZh": "",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 692
+    "id": 692,
+    "audioFile": "213758f71c3b4199"
   },
   {
     "word": "PRESENCE",
@@ -9389,7 +9391,8 @@ window.WORDS = [
     "contextZh": "",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 693
+    "id": 693,
+    "audioFile": "f65997ec64701fb6"
   },
   {
     "word": "MASTER",
