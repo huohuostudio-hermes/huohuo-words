@@ -1073,8 +1073,7 @@ window.WORDS = [
     "contextZh": "",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 80,
-    "audioFile": "3674951ec264a721"
+    "id": 80
   },
   {
     "word": "Tab",
@@ -1394,8 +1393,7 @@ window.WORDS = [
     "contextZh": "",
     "category": "音乐词汇",
     "source": "小赫转存",
-    "id": 104,
-    "audioFile": "c38ad78f4410fc5c"
+    "id": 104
   },
   {
     "word": "Definition",
@@ -2496,8 +2494,7 @@ window.WORDS = [
     "contextZh": "战争、枪、剑、武器、刀、军事、子弹",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 187,
-    "audioFile": "d607177690c26736"
+    "id": 187
   },
   {
     "word": "Gun",
@@ -2936,8 +2933,7 @@ window.WORDS = [
     "contextZh": "追逐太阳。一尘不染。挽歌主音。动态清音。表情面板。泡沫般的。谐波冲击力。长黑咖啡。我的女王。丝滑加奶油。",
     "category": "声音描述",
     "source": "小赫转存",
-    "id": 220,
-    "audioFile": "c39fed3cd317cde8"
+    "id": 220
   },
   {
     "word": "Harmonic Punch",
@@ -5996,8 +5992,7 @@ window.WORDS = [
     "contextZh": "在 Logic Pro 中编写逼真的小提琴连奏，需要仔细操控 MIDI CC11 和 CC1，以模拟真实的运弓压力。",
     "category": "音乐词汇",
     "source": "小赫转存",
-    "id": 443,
-    "audioFile": "00b6ed0b7e9678fa"
+    "id": 443
   },
   {
     "word": "pressure",
@@ -8438,8 +8433,7 @@ window.WORDS = [
     "contextZh": "",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 622,
-    "audioFile": "d6c9b9e2c248ea61"
+    "id": 622
   },
   {
     "word": "open",
@@ -10256,8 +10250,7 @@ window.WORDS = [
     "contextZh": "",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 757,
-    "audioFile": "1ec558a60b5dda24"
+    "id": 757
   },
   {
     "word": "Notes",
@@ -10310,8 +10303,7 @@ window.WORDS = [
     "contextZh": "",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 761,
-    "audioFile": "0e76292794888d4f"
+    "id": 761
   },
   {
     "word": "Verse 1",
@@ -11366,8 +11358,7 @@ window.WORDS = [
     "contextZh": "",
     "category": "乐器们",
     "source": "2026-09-19",
-    "id": 839,
-    "audioFile": "aee7933146af04e2"
+    "id": 839
   },
   {
     "word": "Electric Piano",
