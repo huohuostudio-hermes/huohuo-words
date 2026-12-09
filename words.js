@@ -314,8 +314,7 @@ window.WORDS = [
     "contextZh": "",
     "category": "插件操作",
     "source": "小赫转存",
-    "id": 24,
-    "audioFile": "c727e8c88cf61b10"
+    "id": 24
   },
   {
     "word": "Atmospheres",
@@ -408,8 +407,7 @@ window.WORDS = [
     "contextZh": "",
     "category": "乐器们",
     "source": "小赫转存",
-    "id": 31,
-    "audioFile": "af48b81a5313eddc"
+    "id": 31
   },
   {
     "word": "Trumpet",
@@ -1985,8 +1983,7 @@ window.WORDS = [
     "contextZh": "",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 148,
-    "audioFile": "950593b1f42de841"
+    "id": 148
   },
   {
     "word": "Plastic",
@@ -1999,8 +1996,7 @@ window.WORDS = [
     "contextZh": "",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 149,
-    "audioFile": "141a29d54db6d1d3"
+    "id": 149
   },
   {
     "word": "Concrete",
@@ -4324,8 +4320,7 @@ window.WORDS = [
     "contextZh": "你可以在合成器里使用正弦波振荡器，在主贝斯下面生成一层干净、结实有力的超低频。",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 321,
-    "audioFile": "09c4ac0dce93f286"
+    "id": 321
   },
   {
     "word": "main bass",
@@ -5932,8 +5927,7 @@ window.WORDS = [
     "contextZh": "在 Logic Pro 中编写逼真的小提琴连奏，需要仔细操控 MIDI CC11 和 CC1，以模拟真实的运弓压力。",
     "category": "音乐词汇",
     "source": "小赫转存",
-    "id": 438,
-    "audioFile": "8a25185f3c5523ef"
+    "id": 438
   },
   {
     "word": "CC11",
@@ -8546,8 +8540,7 @@ window.WORDS = [
     "contextZh": "",
     "category": "乐器们",
     "source": "小赫转存",
-    "id": 630,
-    "audioFile": "455b11a16eb7a21a"
+    "id": 630
   },
   {
     "word": "edm",
@@ -10016,8 +10009,7 @@ window.WORDS = [
     "contextZh": "无变化",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 739,
-    "audioFile": "b37299e1f1f93a4a"
+    "id": 739
   },
   {
     "word": "Thinning",
