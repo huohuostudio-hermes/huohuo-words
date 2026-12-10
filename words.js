@@ -5725,8 +5725,7 @@ window.WORDS = [
     "contextZh": "在混音原声小提琴时，通常需要用动态均衡器来抑制 2kHz 至 4kHz 附近刺耳的共振，以防止听觉疲劳。",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 423,
-    "audioFile": "1b2bf1cea7985b24"
+    "id": 423
   },
   {
     "word": "solo violin",
@@ -5902,8 +5901,7 @@ window.WORDS = [
     "contextZh": "在 Logic Pro 中编写逼真的小提琴连奏，需要仔细操控 MIDI CC11 和 CC1，以模拟真实的运弓压力。",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 436,
-    "audioFile": "7c41bee11e416b7a"
+    "id": 436
   },
   {
     "word": "manipulation",
@@ -6961,8 +6959,7 @@ window.WORDS = [
     "contextZh": "将氛围铺底音色经过慢速移相器处理，会带来一种柔和、回旋的立体声移动感。",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 513,
-    "audioFile": "fa32f507eb669f21"
+    "id": 513
   },
   {
     "word": "Your request",
@@ -7696,8 +7693,7 @@ window.WORDS = [
     "contextZh": "",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 567,
-    "audioFile": "7d98ad90ac8076d2"
+    "id": 567
   },
   {
     "word": "Documentation",
@@ -8691,8 +8687,7 @@ window.WORDS = [
     "contextZh": "",
     "category": "音乐词汇",
     "source": "小赫转存",
-    "id": 641,
-    "audioFile": "0867322e7c4223c8"
+    "id": 641
   },
   {
     "word": "drum and bass",
@@ -8894,8 +8889,7 @@ window.WORDS = [
     "contextZh": "骑行进入 / 乘车进入",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 656,
-    "audioFile": "af10ef20dd9060bb"
+    "id": 656
   },
   {
     "word": "Ride Edge",
@@ -10028,8 +10022,7 @@ window.WORDS = [
     "contextZh": "",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 740,
-    "audioFile": "e9543a0726e53197"
+    "id": 740
   },
   {
     "word": "GLOBAL",
@@ -10312,8 +10305,7 @@ window.WORDS = [
     "contextZh": "",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 761,
-    "audioFile": "0e76292794888d4f"
+    "id": 761
   },
   {
     "word": "Verse 1",
@@ -10640,8 +10632,7 @@ window.WORDS = [
     "contextZh": "立体声输出；手动；B；比较；拷贝；粘贴；驱动；撤销；重做；未连接；混合 100%；高频调整；过采样：无；SG - The One；输入增益；输入增益；驱动；高频调整；输出增益。",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 785,
-    "audioFile": "e9d71f5ee7c92d6d"
+    "id": 785
   },
   {
     "word": "DRIVE",
@@ -10789,8 +10780,7 @@ window.WORDS = [
     "contextZh": "sula 1他 2她 3它 4塔 5踏 6塌 7榻 8祂 9沓 ~ 加到「混音」下×",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 796,
-    "audioFile": "49fff476c7868c87"
+    "id": 796
   },
   {
     "word": "REVERT",
