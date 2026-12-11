@@ -1140,8 +1140,7 @@ window.WORDS = [
     "contextZh": "",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 85,
-    "audioFile": "c76ac2e9cd864417"
+    "id": 85
   },
   {
     "word": "Cmd",
@@ -1973,8 +1972,7 @@ window.WORDS = [
     "contextZh": "",
     "category": "音乐词汇",
     "source": "小赫转存",
-    "id": 147,
-    "audioFile": "0425ff3f8f7ff824"
+    "id": 147
   },
   {
     "word": "Paper",
@@ -4217,8 +4215,7 @@ window.WORDS = [
     "contextZh": "在混制电影感或氛围音乐时，把管弦乐元素发送到一个专用编组，会让自动化控制变得容易管理得多。",
     "category": "插件操作",
     "source": "小赫转存",
-    "id": 313,
-    "audioFile": "f415700d4d0ce1c8"
+    "id": 313
   },
   {
     "word": "manageable",
@@ -4258,8 +4255,7 @@ window.WORDS = [
     "contextZh": "你可以在合成器里使用正弦波振荡器，在主贝斯下面生成一层干净、结实有力的超低频。",
     "category": "音乐词汇",
     "source": "小赫转存",
-    "id": 316,
-    "audioFile": "688e6e9a620ef803"
+    "id": 316
   },
   {
     "word": "synthesizer",
@@ -5110,8 +5106,7 @@ window.WORDS = [
     "contextZh": "对主唱男声的齿音消除器进行自动化处理，可以确保齿音仅在必要时被严格控制，同时保留自然的高频空气感。",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 378,
-    "audioFile": "84f8a75074cfdb10"
+    "id": 378
   },
   {
     "word": "natural high-frequency air",
@@ -5933,8 +5928,7 @@ window.WORDS = [
     "contextZh": "在 Logic Pro 中编写逼真的小提琴连奏，需要仔细操控 MIDI CC11 和 CC1，以模拟真实的运弓压力。",
     "category": "音乐词汇",
     "source": "小赫转存",
-    "id": 438,
-    "audioFile": "8a25185f3c5523ef"
+    "id": 438
   },
   {
     "word": "CC11",
@@ -7514,8 +7508,7 @@ window.WORDS = [
     "contextZh": "插件目录",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 553,
-    "audioFile": "41dabae7b9269b28"
+    "id": 553
   },
   {
     "word": "Mnemosyne",
@@ -8392,8 +8385,7 @@ window.WORDS = [
     "contextZh": "",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 618,
-    "audioFile": "ce560bb434fe8158"
+    "id": 618
   },
   {
     "word": "Noir",
@@ -8419,8 +8411,7 @@ window.WORDS = [
     "contextZh": "",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 620,
-    "audioFile": "f46fab9f9f91073a"
+    "id": 620
   },
   {
     "word": "drums",
@@ -8446,8 +8437,7 @@ window.WORDS = [
     "contextZh": "",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 622,
-    "audioFile": "d6c9b9e2c248ea61"
+    "id": 622
   },
   {
     "word": "open",
@@ -8875,8 +8865,7 @@ window.WORDS = [
     "contextZh": "右侧强音镲",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 654,
-    "audioFile": "d27a1f1177120094"
+    "id": 654
   },
   {
     "word": "Ride",
@@ -9791,8 +9780,7 @@ window.WORDS = [
     "contextZh": "",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 722,
-    "audioFile": "326ed324dd4422d2"
+    "id": 722
   },
   {
     "word": "soothe2",
@@ -10037,8 +10025,7 @@ window.WORDS = [
     "contextZh": "",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 740,
-    "audioFile": "e9543a0726e53197"
+    "id": 740
   },
   {
     "word": "GLOBAL",
