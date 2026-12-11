@@ -1395,8 +1395,7 @@ window.WORDS = [
     "contextZh": "",
     "category": "音乐词汇",
     "source": "小赫转存",
-    "id": 104,
-    "audioFile": "c38ad78f4410fc5c"
+    "id": 104
   },
   {
     "word": "Definition",
@@ -1723,8 +1722,7 @@ window.WORDS = [
     "contextZh": "每天与吉他相处一小时，能培养出轻松自如表达所需的肌肉记忆。",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 128,
-    "audioFile": "3b6faa5c884bd313"
+    "id": 128
   },
   {
     "word": "muscle memory",
@@ -2447,8 +2445,7 @@ window.WORDS = [
     "contextZh": "交通",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 183,
-    "audioFile": "f0ac1641d540bc5a"
+    "id": 183
   },
   {
     "word": "Car",
