@@ -10,8 +10,7 @@ window.WORDS = [
     "contextZh": "",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 1,
-    "audioFile": "64634fd298c2d743"
+    "id": 1
   },
   {
     "word": "Electric",
@@ -24,8 +23,7 @@ window.WORDS = [
     "contextZh": "",
     "category": "乐器们",
     "source": "小赫转存",
-    "id": 2,
-    "audioFile": "22d362f033d9bd28"
+    "id": 2
   },
   {
     "word": "Clean",
@@ -65,8 +63,7 @@ window.WORDS = [
     "contextZh": "",
     "category": "乐器们",
     "source": "小赫转存",
-    "id": 5,
-    "audioFile": "68c165671716772b"
+    "id": 5
   },
   {
     "word": "Riffs",
@@ -79,8 +76,7 @@ window.WORDS = [
     "contextZh": "",
     "category": "音乐词汇",
     "source": "小赫转存",
-    "id": 6,
-    "audioFile": "c311f231221682f9"
+    "id": 6
   },
   {
     "word": "Acoustic",
@@ -93,8 +89,7 @@ window.WORDS = [
     "contextZh": "",
     "category": "声音描述",
     "source": "小赫转存",
-    "id": 7,
-    "audioFile": "64226efef06c2d6f"
+    "id": 7
   },
   {
     "word": "Distorted",
@@ -107,8 +102,7 @@ window.WORDS = [
     "contextZh": "",
     "category": "声音描述",
     "source": "小赫转存",
-    "id": 8,
-    "audioFile": "4d30056add07fc53"
+    "id": 8
   },
   {
     "word": "Chords",
@@ -162,8 +156,7 @@ window.WORDS = [
     "contextZh": "",
     "category": "音乐词汇",
     "source": "小赫转存",
-    "id": 12,
-    "audioFile": "3b9753df9ecd532a"
+    "id": 12
   },
   {
     "word": "Saw",
@@ -189,8 +182,7 @@ window.WORDS = [
     "contextZh": "",
     "category": "音乐词汇",
     "source": "小赫转存",
-    "id": 14,
-    "audioFile": "25879169b1cd447a"
+    "id": 14
   },
   {
     "word": "Sub",
@@ -203,8 +195,7 @@ window.WORDS = [
     "contextZh": "",
     "category": "乐器们",
     "source": "小赫转存",
-    "id": 15,
-    "audioFile": "5d85613a56c124e3"
+    "id": 15
   },
   {
     "word": "Acid",
@@ -243,8 +234,7 @@ window.WORDS = [
     "contextZh": "",
     "category": "声音描述",
     "source": "小赫转存",
-    "id": 18,
-    "audioFile": "9424ac79de34c97c"
+    "id": 18
   },
   {
     "word": "Downers",
@@ -285,8 +275,7 @@ window.WORDS = [
     "contextZh": "",
     "category": "声音描述",
     "source": "小赫转存",
-    "id": 21,
-    "audioFile": "d8e8a81bfaaf1d19"
+    "id": 21
   },
   {
     "word": "Field Recordings",
@@ -313,8 +302,7 @@ window.WORDS = [
     "contextZh": "",
     "category": "音乐词汇",
     "source": "小赫转存",
-    "id": 23,
-    "audioFile": "98463f4f3ff2c4e3"
+    "id": 23
   },
   {
     "word": "Sweeps",
@@ -354,8 +342,7 @@ window.WORDS = [
     "contextZh": "",
     "category": "音乐词汇",
     "source": "小赫转存",
-    "id": 26,
-    "audioFile": "75470a3076d8da06"
+    "id": 26
   },
   {
     "word": "FX Vocals",
@@ -395,8 +382,7 @@ window.WORDS = [
     "contextZh": "",
     "category": "乐器们",
     "source": "小赫转存",
-    "id": 29,
-    "audioFile": "a638cec0b479a5b7"
+    "id": 29
   },
   {
     "word": "Ensemble",
@@ -409,8 +395,7 @@ window.WORDS = [
     "contextZh": "",
     "category": "音乐词汇",
     "source": "小赫转存",
-    "id": 30,
-    "audioFile": "56040ec464d8db38"
+    "id": 30
   },
   {
     "word": "Pads",
@@ -449,8 +434,7 @@ window.WORDS = [
     "contextZh": "",
     "category": "乐器们",
     "source": "小赫转存",
-    "id": 33,
-    "audioFile": "ba6665281a6143c0"
+    "id": 33
   },
   {
     "word": "Stabs",
@@ -476,8 +460,7 @@ window.WORDS = [
     "contextZh": "",
     "category": "乐器们",
     "source": "小赫转存",
-    "id": 35,
-    "audioFile": "95991043db7b5407"
+    "id": 35
   },
   {
     "word": "Violin",
@@ -490,8 +473,7 @@ window.WORDS = [
     "contextZh": "",
     "category": "乐器们",
     "source": "小赫转存",
-    "id": 36,
-    "audioFile": "06384a70e1eb7eb2"
+    "id": 36
   },
   {
     "word": "Viola",
@@ -504,8 +486,7 @@ window.WORDS = [
     "contextZh": "",
     "category": "乐器们",
     "source": "小赫转存",
-    "id": 37,
-    "audioFile": "2f9d8b5e27798bf5"
+    "id": 37
   },
   {
     "word": "Staccato",
@@ -531,8 +512,7 @@ window.WORDS = [
     "contextZh": "",
     "category": "乐器们",
     "source": "小赫转存",
-    "id": 39,
-    "audioFile": "b7cf79ff9671395a"
+    "id": 39
   },
   {
     "word": "Bass",
@@ -765,8 +745,7 @@ window.WORDS = [
     "contextZh": "",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 56,
-    "audioFile": "9e05e6832caffca5"
+    "id": 56
   },
   {
     "word": "Bookmark",
@@ -779,8 +758,7 @@ window.WORDS = [
     "contextZh": "",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 57,
-    "audioFile": "20032083a17999e8"
+    "id": 57
   },
   {
     "word": "Bookmark Bar",
@@ -821,8 +799,7 @@ window.WORDS = [
     "contextZh": "",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 60,
-    "audioFile": "b8be9455817dcdab"
+    "id": 60
   },
   {
     "word": "Launcher",
@@ -1085,8 +1062,7 @@ window.WORDS = [
     "contextZh": "",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 79,
-    "audioFile": "4930eb3f60df3a6a"
+    "id": 79
   },
   {
     "word": "Enter",
@@ -1112,8 +1088,7 @@ window.WORDS = [
     "contextZh": "",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 81,
-    "audioFile": "e974602114f14fbf"
+    "id": 81
   },
   {
     "word": "Shift",
@@ -1126,8 +1101,7 @@ window.WORDS = [
     "contextZh": "",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 82,
-    "audioFile": "dbd79b319f5c1e5d"
+    "id": 82
   },
   {
     "word": "Ctrl",
@@ -1153,8 +1127,7 @@ window.WORDS = [
     "contextZh": "",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 84,
-    "audioFile": "325562c769da3f80"
+    "id": 84
   },
   {
     "word": "Win",
@@ -1312,8 +1285,7 @@ window.WORDS = [
     "contextZh": "",
     "category": "音乐词汇",
     "source": "小赫转存",
-    "id": 96,
-    "audioFile": "b09be85d514f805a"
+    "id": 96
   },
   {
     "word": "American Upright",
@@ -1437,8 +1409,7 @@ window.WORDS = [
     "contextZh": "",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 105,
-    "audioFile": "f3f1dd33eb2a8b38"
+    "id": 105
   },
   {
     "word": "Details",
@@ -1451,8 +1422,7 @@ window.WORDS = [
     "contextZh": "",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 106,
-    "audioFile": "e9711657b066fc86"
+    "id": 106
   },
   {
     "word": "Scrapes",
@@ -1576,8 +1546,7 @@ window.WORDS = [
     "contextZh": "",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 115,
-    "audioFile": "3a79eef16ad0114f"
+    "id": 115
   },
   {
     "word": "actually",
@@ -1794,8 +1763,7 @@ window.WORDS = [
     "contextZh": "每天与吉他相处一小时，能培养出轻松自如表达所需的肌肉记忆。",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 131,
-    "audioFile": "467edc9e78154737"
+    "id": 131
   },
   {
     "word": "expression",
@@ -1874,8 +1842,7 @@ window.WORDS = [
     "contextZh": "氛围",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 137,
-    "audioFile": "28ddbab039004f9e"
+    "id": 137
   },
   {
     "word": "Environment",
@@ -1928,8 +1895,7 @@ window.WORDS = [
     "contextZh": "动物 农场 昆虫 大的 鸟类 狗",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 141,
-    "audioFile": "19647db2fbfa1430"
+    "id": 141
   },
   {
     "word": "Farm",
