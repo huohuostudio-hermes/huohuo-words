@@ -88,8 +88,7 @@ window.WORDS = [
     "contextZh": "",
     "category": "声音描述",
     "source": "小赫转存",
-    "id": 7,
-    "audioFile": "64226efef06c2d6f"
+    "id": 7
   },
   {
     "word": "Distorted",
@@ -1140,8 +1139,7 @@ window.WORDS = [
     "contextZh": "",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 85,
-    "audioFile": "c76ac2e9cd864417"
+    "id": 85
   },
   {
     "word": "Cmd",
@@ -2026,8 +2024,7 @@ window.WORDS = [
     "contextZh": "",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 151,
-    "audioFile": "e8002c169040af08"
+    "id": 151
   },
   {
     "word": "Metal",
@@ -2131,8 +2128,7 @@ window.WORDS = [
     "contextZh": "家庭 / 门 / 厨房 / 清洁 / 浴室 / 用餐 / 休闲",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 159,
-    "audioFile": "d7aad2f25effe8a6"
+    "id": 159
   },
   {
     "word": "Leisure",
@@ -2145,8 +2141,7 @@ window.WORDS = [
     "contextZh": "家庭 / 门 / 厨房 / 清洁 / 浴室 / 用餐 / 休闲",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 160,
-    "audioFile": "6188ba09e66a2db7"
+    "id": 160
   },
   {
     "word": "Human",
@@ -2225,8 +2220,7 @@ window.WORDS = [
     "contextZh": "人类 人群 打斗 动作 查看全部 脚步声 血腥 电影级特效音 身体音效",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 166,
-    "audioFile": "8e9376ff69a57c9d"
+    "id": 166
   },
   {
     "word": "Gore",
@@ -2688,8 +2682,7 @@ window.WORDS = [
     "contextZh": "他用清音吉他音色练习那些复杂的爵士和弦，以便听清每一个细微差别。",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 201,
-    "audioFile": "21910e6320644b8c"
+    "id": 201
   },
   {
     "word": "complex",
@@ -2944,8 +2937,7 @@ window.WORDS = [
     "contextZh": "追逐太阳。一尘不染。挽歌主音。动态清音。表情面板。泡沫般的。谐波冲击力。长黑咖啡。我的女王。丝滑加奶油。",
     "category": "声音描述",
     "source": "小赫转存",
-    "id": 220,
-    "audioFile": "c39fed3cd317cde8"
+    "id": 220
   },
   {
     "word": "Harmonic Punch",
@@ -4184,8 +4176,7 @@ window.WORDS = [
     "contextZh": "在混制电影感或氛围音乐时，把管弦乐元素发送到一个专用编组，会让自动化控制变得容易管理得多。",
     "category": "插件操作",
     "source": "小赫转存",
-    "id": 310,
-    "audioFile": "ecf60a07c3cc3543"
+    "id": 310
   },
   {
     "word": "orchestral elements",
@@ -4332,8 +4323,7 @@ window.WORDS = [
     "contextZh": "你可以在合成器里使用正弦波振荡器，在主贝斯下面生成一层干净、结实有力的超低频。",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 321,
-    "audioFile": "09c4ac0dce93f286"
+    "id": 321
   },
   {
     "word": "main bass",
@@ -5077,8 +5067,7 @@ window.WORDS = [
     "contextZh": "对主唱男声的齿音消除器进行自动化处理，可以确保齿音仅在必要时被严格控制，同时保留自然的高频空气感。",
     "category": "声音描述",
     "source": "小赫转存",
-    "id": 375,
-    "audioFile": "364b8e92ad549f0f"
+    "id": 375
   },
   {
     "word": "tightly controlled",
@@ -7263,8 +7252,7 @@ window.WORDS = [
     "contextZh": "最大模式 最大",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 534,
-    "audioFile": "0706025b2bbcec1e"
+    "id": 534
   },
   {
     "word": "Twinkly",
@@ -8558,8 +8546,7 @@ window.WORDS = [
     "contextZh": "",
     "category": "乐器们",
     "source": "小赫转存",
-    "id": 630,
-    "audioFile": "455b11a16eb7a21a"
+    "id": 630
   },
   {
     "word": "edm",
@@ -8572,8 +8559,7 @@ window.WORDS = [
     "contextZh": "",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 631,
-    "audioFile": "47ff004327dbea56"
+    "id": 631
   },
   {
     "word": "closed",
@@ -9111,8 +9097,7 @@ window.WORDS = [
     "contextZh": "刮擦声、弦噪、嗡声与嘶声、释放噪音。",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 671,
-    "audioFile": "39c9940833ee06ca"
+    "id": 671
   },
   {
     "word": "Hiss",
@@ -9715,8 +9700,7 @@ window.WORDS = [
     "contextZh": "获取失败。",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 716,
-    "audioFile": "5f5f8758f5f22d52"
+    "id": 716
   },
   {
     "word": "to fetch",
@@ -9978,8 +9962,7 @@ window.WORDS = [
     "contextZh": "调制",
     "category": "插件操作",
     "source": "小赫转存",
-    "id": 735,
-    "audioFile": "c8e8d5a5e66521d4"
+    "id": 735
   },
   {
     "word": "No variation",
