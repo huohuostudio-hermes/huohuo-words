@@ -11458,8 +11458,7 @@ window.WORDS = [
     "contextZh": "",
     "category": "乐器们",
     "source": "2026-09-19",
-    "id": 846,
-    "audioFile": "861dec5c44928ea8"
+    "id": 846
   },
   {
     "word": "Screams",
