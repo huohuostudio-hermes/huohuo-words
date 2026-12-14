@@ -36,8 +36,7 @@ window.WORDS = [
     "contextZh": "",
     "category": "声音描述",
     "source": "小赫转存",
-    "id": 3,
-    "audioFile": "6a1cec45eaf37b34"
+    "id": 3
   },
   {
     "word": "Synth",
@@ -537,8 +536,7 @@ window.WORDS = [
     "contextZh": "",
     "category": "音乐词汇",
     "source": "小赫转存",
-    "id": 41,
-    "audioFile": "03c8ed27dffc3fcf"
+    "id": 41
   },
   {
     "word": "Strings Melody",
@@ -1087,8 +1085,7 @@ window.WORDS = [
     "contextZh": "",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 81,
-    "audioFile": "e974602114f14fbf"
+    "id": 81
   },
   {
     "word": "Shift",
@@ -1219,8 +1216,7 @@ window.WORDS = [
     "contextZh": "",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 91,
-    "audioFile": "7187dadeaa982505"
+    "id": 91
   },
   {
     "word": "Classic",
@@ -1804,8 +1800,7 @@ window.WORDS = [
     "contextZh": "氛围",
     "category": "音乐词汇",
     "source": "小赫转存",
-    "id": 134,
-    "audioFile": "c9c89717cd069f5e"
+    "id": 134
   },
   {
     "word": "Indoor",
@@ -2001,8 +1996,7 @@ window.WORDS = [
     "contextZh": "",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 149,
-    "audioFile": "141a29d54db6d1d3"
+    "id": 149
   },
   {
     "word": "Concrete",
@@ -2344,8 +2338,7 @@ window.WORDS = [
     "contextZh": "科幻小说",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 175,
-    "audioFile": "a17c9aaa61e80a1b"
+    "id": 175
   },
   {
     "word": "Machines and Devices",
@@ -2529,8 +2522,7 @@ window.WORDS = [
     "contextZh": "战争、枪、剑、武器、刀、军事、子弹",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 189,
-    "audioFile": "10b0b9bccbe9c755"
+    "id": 189
   },
   {
     "word": "Weapon",
@@ -2675,8 +2667,7 @@ window.WORDS = [
     "contextZh": "清音吉他和弦为整个编曲提供了空间感十足的基础。",
     "category": "音乐词汇",
     "source": "小赫转存",
-    "id": 200,
-    "audioFile": "b40e1a7ef3a0d714"
+    "id": 200
   },
   {
     "word": "practiced",
@@ -3178,8 +3169,7 @@ window.WORDS = [
     "contextZh": "在现代音乐制作与混音的复杂过程中，熟练地叠加氛围织体、将瞬态丰富的冲击声对齐到网格，以及自动化下坠音的频率衰减，是在主总线上保持声音清晰度与情绪动态的关键技术。",
     "category": "插件操作",
     "source": "小赫转存",
-    "id": 237,
-    "audioFile": "3187876867169db0"
+    "id": 237
   },
   {
     "word": "skillfully layering",
@@ -5143,8 +5133,7 @@ window.WORDS = [
     "contextZh": "将一个微妙的、严重失真的并联通道与干净的男声人声混合，可以引入具有攻击性的谐波，从而穿透厚重的吉他音墙。",
     "category": "插件操作",
     "source": "小赫转存",
-    "id": 380,
-    "audioFile": "ac954cd33a815a42"
+    "id": 380
   },
   {
     "word": "subtle",
@@ -8074,8 +8063,7 @@ window.WORDS = [
     "contextZh": "",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 594,
-    "audioFile": "48a7b8889e154265"
+    "id": 594
   },
   {
     "word": "Built-in",
@@ -8295,8 +8283,7 @@ window.WORDS = [
     "contextZh": "",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 610,
-    "audioFile": "f6059ac26400cd43"
+    "id": 610
   },
   {
     "word": "Technical",
@@ -8426,8 +8413,7 @@ window.WORDS = [
     "contextZh": "",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 620,
-    "audioFile": "f46fab9f9f91073a"
+    "id": 620
   },
   {
     "word": "drums",
@@ -9015,8 +9001,7 @@ window.WORDS = [
     "contextZh": "TS 保罗·马伯里 镲片 单次采样 22 英寸叮叮镲 自然音色 立体声 1",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 664,
-    "audioFile": "0b970f16e4163ba3"
+    "id": 664
   },
   {
     "word": "one shot",
@@ -9974,8 +9959,7 @@ window.WORDS = [
     "contextZh": "调制",
     "category": "插件操作",
     "source": "小赫转存",
-    "id": 735,
-    "audioFile": "c8e8d5a5e66521d4"
+    "id": 735
   },
   {
     "word": "No variation",
@@ -10179,8 +10163,7 @@ window.WORDS = [
     "contextZh": "警告！辅助功能未启用！请启用辅助功能。",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 750,
-    "audioFile": "383fd7bf84aa027b"
+    "id": 750
   },
   {
     "word": "Accessibility",
@@ -10247,8 +10230,7 @@ window.WORDS = [
     "contextZh": "",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 755,
-    "audioFile": "a1f13b3bc20a296e"
+    "id": 755
   },
   {
     "word": "View",
@@ -10478,8 +10460,7 @@ window.WORDS = [
     "contextZh": "",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 772,
-    "audioFile": "056f118278992da3"
+    "id": 772
   },
   {
     "word": "拖JSON",
@@ -10939,8 +10920,7 @@ window.WORDS = [
     "contextZh": "",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 806,
-    "audioFile": "1df823e482339eb6"
+    "id": 806
   },
   {
     "word": "Cycle",
@@ -11238,8 +11218,7 @@ window.WORDS = [
     "contextZh": "",
     "category": "乐器们",
     "source": "2026-09-19",
-    "id": 828,
-    "audioFile": "b83c35ab61159149"
+    "id": 828
   },
   {
     "word": "Conga",
@@ -11306,8 +11285,7 @@ window.WORDS = [
     "contextZh": "",
     "category": "乐器们",
     "source": "2026-09-19",
-    "id": 833,
-    "audioFile": "44ec526e71018427"
+    "id": 833
   },
   {
     "word": "Tambourine",
@@ -11347,8 +11325,7 @@ window.WORDS = [
     "contextZh": "",
     "category": "乐器们",
     "source": "2026-09-19",
-    "id": 836,
-    "audioFile": "48b104cb965b3fe3"
+    "id": 836
   },
   {
     "word": "Timbales",
