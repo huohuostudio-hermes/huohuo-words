@@ -5942,7 +5942,8 @@ window.WORDS = [
     "contextZh": "在 Logic Pro 中编写逼真的小提琴连奏，需要仔细操控 MIDI CC11 和 CC1，以模拟真实的运弓压力。",
     "category": "音乐词汇",
     "source": "小赫转存",
-    "id": 439
+    "id": 439,
+    "audioFile": "8f6cf282b7260f35"
   },
   {
     "word": "CC1",
@@ -5955,7 +5956,8 @@ window.WORDS = [
     "contextZh": "在 Logic Pro 中编写逼真的小提琴连奏，需要仔细操控 MIDI CC11 和 CC1，以模拟真实的运弓压力。",
     "category": "音乐词汇",
     "source": "小赫转存",
-    "id": 440
+    "id": 440,
+    "audioFile": "4a3a6312c1713eec"
   },
   {
     "word": "simulate",
@@ -7262,7 +7264,8 @@ window.WORDS = [
     "contextZh": "[晶莹闪烁的吉他连复段]",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 535
+    "id": 535,
+    "audioFile": "eb3b6d8303c7d429"
   },
   {
     "word": "Riff",
@@ -7301,7 +7304,8 @@ window.WORDS = [
     "contextZh": "自动追踪并清理 Hermes 会话期间产生的临时文件（测试脚本、临时输出、定时任务日志）。通过插件钩子运行——无需代理操作。",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 538
+    "id": 538,
+    "audioFile": "5e509a8b02fc7d0b"
   },
   {
     "word": "clean up",
