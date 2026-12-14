@@ -245,7 +245,8 @@ window.WORDS = [
     "contextZh": "",
     "category": "音乐词汇",
     "source": "小赫转存",
-    "id": 19
+    "id": 19,
+    "audioFile": "1421c12f858c68e7"
   },
   {
     "word": "Impacts",
@@ -258,7 +259,8 @@ window.WORDS = [
     "contextZh": "",
     "category": "音乐词汇",
     "source": "小赫转存",
-    "id": 20
+    "id": 20,
+    "audioFile": "fae2b8ba3f65e257"
   },
   {
     "word": "Textures",
@@ -324,7 +326,8 @@ window.WORDS = [
     "contextZh": "",
     "category": "音乐词汇",
     "source": "小赫转存",
-    "id": 25
+    "id": 25,
+    "audioFile": "0594401b5b006bb4"
   },
   {
     "word": "Reverse",
@@ -1147,7 +1150,8 @@ window.WORDS = [
     "contextZh": "",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 86
+    "id": 86,
+    "audioFile": "abac36149cf8b0e1"
   },
   {
     "word": "Option",
@@ -1238,7 +1242,8 @@ window.WORDS = [
     "contextZh": "",
     "category": "音乐词汇",
     "source": "小赫转存",
-    "id": 93
+    "id": 93,
+    "audioFile": "a81f4df459f0c960"
   },
   {
     "word": "Rock",
@@ -1427,7 +1432,8 @@ window.WORDS = [
     "contextZh": "",
     "category": "音乐词汇",
     "source": "小赫转存",
-    "id": 107
+    "id": 107,
+    "audioFile": "688f800d86c887b5"
   },
   {
     "word": "String Noise",
@@ -1510,7 +1516,8 @@ window.WORDS = [
     "contextZh": "",
     "category": "插件操作",
     "source": "小赫转存",
-    "id": 113
+    "id": 113,
+    "audioFile": "b80b5a88fd6490d4"
   },
   {
     "word": "Slack",
