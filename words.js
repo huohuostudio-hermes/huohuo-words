@@ -8898,7 +8898,8 @@ window.WORDS = [
     "contextZh": "骑行进入 / 乘车进入",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 656
+    "id": 656,
+    "audioFile": "af10ef20dd9060bb"
   },
   {
     "word": "Ride Edge",
@@ -9126,7 +9127,8 @@ window.WORDS = [
     "contextZh": "语音模式",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 673
+    "id": 673,
+    "audioFile": "e78fe7049341b361"
   },
   {
     "word": "Polyphonic",
@@ -10289,7 +10291,8 @@ window.WORDS = [
     "contextZh": "",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 759
+    "id": 759,
+    "audioFile": "92005ecf3788faea"
   },
   {
     "word": "Fly studio",
