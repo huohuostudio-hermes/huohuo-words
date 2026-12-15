@@ -1556,8 +1556,7 @@ window.WORDS = [
     "contextZh": "",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 116,
-    "audioFile": "d617b5ef5a36ed1c"
+    "id": 116
   },
   {
     "word": "I don't know",
@@ -4514,8 +4513,7 @@ window.WORDS = [
     "contextZh": "将 Fender Telecaster 的连复段直接通过 ISA One 录制，在进入音箱模拟器之前就能得到温暖而清晰干净的音色。",
     "category": "声音描述",
     "source": "小赫转存",
-    "id": 335,
-    "audioFile": "b7ae978b3c5a0c99"
+    "id": 335
   },
   {
     "word": "clean tone",
@@ -9439,8 +9437,7 @@ window.WORDS = [
     "contextZh": "",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 696,
-    "audioFile": "719e9a261aa5e765"
+    "id": 696
   },
   {
     "word": "POSITION",
@@ -11020,8 +11017,7 @@ window.WORDS = [
     "contextZh": "DAW 命令 / 键盘宏 标签",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 813,
-    "audioFile": "1925f793093581c4"
+    "id": 813
   },
   {
     "word": "Keyboard",
