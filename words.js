@@ -23,8 +23,7 @@ window.WORDS = [
     "contextZh": "",
     "category": "乐器们",
     "source": "小赫转存",
-    "id": 2,
-    "audioFile": "22d362f033d9bd28"
+    "id": 2
   },
   {
     "word": "Clean",
@@ -181,8 +180,7 @@ window.WORDS = [
     "contextZh": "",
     "category": "音乐词汇",
     "source": "小赫转存",
-    "id": 14,
-    "audioFile": "25879169b1cd447a"
+    "id": 14
   },
   {
     "word": "Sub",
@@ -408,8 +406,7 @@ window.WORDS = [
     "contextZh": "",
     "category": "乐器们",
     "source": "小赫转存",
-    "id": 31,
-    "audioFile": "af48b81a5313eddc"
+    "id": 31
   },
   {
     "word": "Trumpet",
@@ -1723,8 +1720,7 @@ window.WORDS = [
     "contextZh": "每天与吉他相处一小时，能培养出轻松自如表达所需的肌肉记忆。",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 128,
-    "audioFile": "3b6faa5c884bd313"
+    "id": 128
   },
   {
     "word": "muscle memory",
@@ -2856,8 +2852,7 @@ window.WORDS = [
     "contextZh": "干净却凶狠",
     "category": "声音描述",
     "source": "小赫转存",
-    "id": 214,
-    "audioFile": "f7a917bd20f9191a"
+    "id": 214
   },
   {
     "word": "Chase The Sun",
@@ -3256,8 +3251,7 @@ window.WORDS = [
     "contextZh": "在现代音乐制作与混音的复杂过程中，熟练地叠加氛围织体、将瞬态丰富的冲击声对齐到网格，以及自动化下坠音的频率衰减，是在主总线上保持声音清晰度与情绪动态的关键技术。",
     "category": "插件操作",
     "source": "小赫转存",
-    "id": 243,
-    "audioFile": "11aa926dfa98d4e2"
+    "id": 243
   },
   {
     "word": "frequency decay",
@@ -5989,8 +5983,7 @@ window.WORDS = [
     "contextZh": "在 Logic Pro 中编写逼真的小提琴连奏，需要仔细操控 MIDI CC11 和 CC1，以模拟真实的运弓压力。",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 442,
-    "audioFile": "aa8d71087485ba45"
+    "id": 442
   },
   {
     "word": "bowing",
@@ -8266,8 +8259,7 @@ window.WORDS = [
     "contextZh": "点击以更新固件。更新固件。",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 608,
-    "audioFile": "b93ec56608fb302f"
+    "id": 608
   },
   {
     "word": "Update Firmware",
@@ -8373,8 +8365,7 @@ window.WORDS = [
     "contextZh": "",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 616,
-    "audioFile": "466f24c901815ee2"
+    "id": 616
   },
   {
     "word": "Shakespeare",
@@ -9434,8 +9425,7 @@ window.WORDS = [
     "contextZh": "",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 695,
-    "audioFile": "1029d67644815d42"
+    "id": 695
   },
   {
     "word": "SOAR",
@@ -9448,8 +9438,7 @@ window.WORDS = [
     "contextZh": "",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 696,
-    "audioFile": "719e9a261aa5e765"
+    "id": 696
   },
   {
     "word": "POSITION",
@@ -11315,8 +11304,7 @@ window.WORDS = [
     "contextZh": "",
     "category": "乐器们",
     "source": "2026-09-19",
-    "id": 834,
-    "audioFile": "8c0ee555e6078d0f"
+    "id": 834
   },
   {
     "word": "Cowbells",
