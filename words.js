@@ -3170,8 +3170,7 @@ window.WORDS = [
     "contextZh": "在现代音乐制作与混音的复杂过程中，熟练地叠加氛围织体、将瞬态丰富的冲击声对齐到网格，以及自动化下坠音的频率衰减，是在主总线上保持声音清晰度与情绪动态的关键技术。",
     "category": "插件操作",
     "source": "小赫转存",
-    "id": 237,
-    "audioFile": "3187876867169db0"
+    "id": 237
   },
   {
     "word": "skillfully layering",
@@ -3487,8 +3486,7 @@ window.WORDS = [
     "contextZh": "调节共振峰控制会改变合成语音的特性，而不会……",
     "category": "插件操作",
     "source": "小赫转存",
-    "id": 260,
-    "audioFile": "22a7567030ecc5fb"
+    "id": 260
   },
   {
     "word": "formant control",
@@ -3528,8 +3526,7 @@ window.WORDS = [
     "contextZh": "调节共振峰控制会改变合成语音的特性，而不会……",
     "category": "声音描述",
     "source": "小赫转存",
-    "id": 263,
-    "audioFile": "f0db3fa401aea04b"
+    "id": 263
   },
   {
     "word": "synthetic voice",
@@ -7161,8 +7158,7 @@ window.WORDS = [
     "contextZh": "",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 527,
-    "audioFile": "83aad6aef7e98dd8"
+    "id": 527
   },
   {
     "word": "Stacks",
@@ -7216,8 +7212,7 @@ window.WORDS = [
     "contextZh": "",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 531,
-    "audioFile": "9b7c68a918b17eb0"
+    "id": 531
   },
   {
     "word": "3 credits",
@@ -7258,8 +7253,7 @@ window.WORDS = [
     "contextZh": "最大模式 最大",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 534,
-    "audioFile": "0706025b2bbcec1e"
+    "id": 534
   },
   {
     "word": "Twinkly",
@@ -8542,8 +8536,7 @@ window.WORDS = [
     "contextZh": "",
     "category": "音乐词汇",
     "source": "小赫转存",
-    "id": 629,
-    "audioFile": "e405fa83fe9cfe00"
+    "id": 629
   },
   {
     "word": "snares",
@@ -9633,8 +9626,7 @@ window.WORDS = [
     "contextZh": "",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 710,
-    "audioFile": "f1a915d3cbdb67e6"
+    "id": 710
   },
   {
     "word": "Standard",
@@ -10516,8 +10508,7 @@ window.WORDS = [
     "contextZh": "",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 775,
-    "audioFile": "a19e070e30616772"
+    "id": 775
   },
   {
     "word": "退出Mac模式",
@@ -10678,8 +10669,7 @@ window.WORDS = [
     "contextZh": "立体声输出；手动；B；比较；拷贝；粘贴；驱动；撤销；重做；未连接；混合 100%；高频调整；过采样：无；SG - The One；输入增益；输入增益；驱动；高频调整；输出增益。",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 787,
-    "audioFile": "2541a8919968bbcf"
+    "id": 787
   },
   {
     "word": "Blend",
@@ -11110,8 +11100,7 @@ window.WORDS = [
     "contextZh": "推子选择范围",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 819,
-    "audioFile": "c7c752379a2f5bcc"
+    "id": 819
   },
   {
     "word": "RANGE",
