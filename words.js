@@ -49,7 +49,8 @@ window.WORDS = [
     "contextZh": "",
     "category": "乐器们",
     "source": "小赫转存",
-    "id": 4
+    "id": 4,
+    "audioFile": "959db8be3f214537"
   },
   {
     "word": "Leads",
@@ -206,7 +207,8 @@ window.WORDS = [
     "contextZh": "",
     "category": "音乐词汇",
     "source": "小赫转存",
-    "id": 16
+    "id": 16,
+    "audioFile": "434b0a6daa530638"
   },
   {
     "word": "Pulse",
@@ -406,7 +408,8 @@ window.WORDS = [
     "contextZh": "",
     "category": "乐器们",
     "source": "小赫转存",
-    "id": 31
+    "id": 31,
+    "audioFile": "af48b81a5313eddc"
   },
   {
     "word": "Trumpet",
@@ -1406,7 +1409,8 @@ window.WORDS = [
     "contextZh": "",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 105
+    "id": 105,
+    "audioFile": "f3f1dd33eb2a8b38"
   },
   {
     "word": "Details",
@@ -2298,7 +2302,8 @@ window.WORDS = [
     "contextZh": "科幻小说",
     "category": "音乐词汇",
     "source": "小赫转存",
-    "id": 172
+    "id": 172,
+    "audioFile": "47ef65890ddbd7da"
   },
   {
     "word": "Lasers",
@@ -3472,7 +3477,8 @@ window.WORDS = [
     "contextZh": "你可以在 Splice 上通过搜索特定的人声标签来找到出色的人声切片。",
     "category": "音乐词汇",
     "source": "小赫转存",
-    "id": 259
+    "id": 259,
+    "audioFile": "b7baa4c262f38bec"
   },
   {
     "word": "Adjusting",
@@ -4281,7 +4287,8 @@ window.WORDS = [
     "contextZh": "你可以在合成器里使用正弦波振荡器，在主贝斯下面生成一层干净、结实有力的超低频。",
     "category": "声音描述",
     "source": "小赫转存",
-    "id": 318
+    "id": 318,
+    "audioFile": "f4e040676e10a6a4"
   },
   {
     "word": "sub frequency",
@@ -7511,7 +7518,8 @@ window.WORDS = [
     "contextZh": "插件目录",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 553
+    "id": 553,
+    "audioFile": "41dabae7b9269b28"
   },
   {
     "word": "Mnemosyne",
@@ -7710,7 +7718,8 @@ window.WORDS = [
     "contextZh": "",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 568
+    "id": 568,
+    "audioFile": "ba2a1650a795afc0"
   },
   {
     "word": "Hermes",
@@ -8692,7 +8701,8 @@ window.WORDS = [
     "contextZh": "",
     "category": "音乐词汇",
     "source": "小赫转存",
-    "id": 641
+    "id": 641,
+    "audioFile": "0867322e7c4223c8"
   },
   {
     "word": "drum and bass",
@@ -10244,7 +10254,8 @@ window.WORDS = [
     "contextZh": "",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 756
+    "id": 756,
+    "audioFile": "8f3a07543988e467"
   },
   {
     "word": "Go",
@@ -10663,7 +10674,8 @@ window.WORDS = [
     "contextZh": "立体声输出；手动；B；比较；拷贝；粘贴；驱动；撤销；重做；未连接；混合 100%；高频调整；过采样：无；SG - The One；输入增益；输入增益；驱动；高频调整；输出增益。",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 787
+    "id": 787,
+    "audioFile": "2541a8919968bbcf"
   },
   {
     "word": "Blend",
@@ -11026,7 +11038,8 @@ window.WORDS = [
     "contextZh": "DAW 命令 / 键盘宏 标签",
     "category": "乐器们",
     "source": "小赫转存",
-    "id": 814
+    "id": 814,
+    "audioFile": "384a8a9f6c477b7b"
   },
   {
     "word": "Label",
