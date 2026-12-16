@@ -2338,8 +2338,7 @@ window.WORDS = [
     "contextZh": "科幻小说",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 175,
-    "audioFile": "a17c9aaa61e80a1b"
+    "id": 175
   },
   {
     "word": "Machines and Devices",
@@ -8588,8 +8587,7 @@ window.WORDS = [
     "contextZh": "",
     "category": "音乐词汇",
     "source": "小赫转存",
-    "id": 633,
-    "audioFile": "f2792fa06d6949a8"
+    "id": 633
   },
   {
     "word": "pop",
@@ -9387,8 +9385,7 @@ window.WORDS = [
     "contextZh": "",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 692,
-    "audioFile": "213758f71c3b4199"
+    "id": 692
   },
   {
     "word": "PRESENCE",
@@ -10021,8 +10018,7 @@ window.WORDS = [
     "contextZh": "无变化",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 739,
-    "audioFile": "b37299e1f1f93a4a"
+    "id": 739
   },
   {
     "word": "Thinning",
@@ -10820,8 +10816,7 @@ window.WORDS = [
     "contextZh": "",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 798,
-    "audioFile": "5dbc716c4600097b"
+    "id": 798
   },
   {
     "word": "Latest videos",
