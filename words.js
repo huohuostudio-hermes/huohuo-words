@@ -392,7 +392,8 @@ window.WORDS = [
     "contextZh": "",
     "category": "音乐词汇",
     "source": "小赫转存",
-    "id": 30
+    "id": 30,
+    "audioFile": "56040ec464d8db38"
   },
   {
     "word": "Pads",
@@ -1542,7 +1543,8 @@ window.WORDS = [
     "contextZh": "",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 115
+    "id": 115,
+    "audioFile": "3a79eef16ad0114f"
   },
   {
     "word": "actually",
@@ -1943,7 +1945,8 @@ window.WORDS = [
     "contextZh": "动物 农场 昆虫 大的 鸟类 狗",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 145
+    "id": 145,
+    "audioFile": "abe7e510fcad31b6"
   },
   {
     "word": "Dogs",
@@ -2825,7 +2828,8 @@ window.WORDS = [
     "contextZh": "",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 212
+    "id": 212,
+    "audioFile": "0751273beb9b8350"
   },
   {
     "word": "Cissy",
@@ -3086,7 +3090,8 @@ window.WORDS = [
     "contextZh": "我喜欢露营，因为它帮助我脱离科技。",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 231
+    "id": 231,
+    "audioFile": "573bb1c8af168ed6"
   },
   {
     "word": "technology",
@@ -3099,7 +3104,8 @@ window.WORDS = [
     "contextZh": "我喜欢露营，因为它帮助我脱离科技。",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 232
+    "id": 232,
+    "audioFile": "30f7a16c51a35741"
   },
   {
     "word": "bug spray",
