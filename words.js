@@ -9125,8 +9125,7 @@ window.WORDS = [
     "contextZh": "语音模式",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 673,
-    "audioFile": "e78fe7049341b361"
+    "id": 673
   },
   {
     "word": "Polyphonic",
@@ -9427,8 +9426,7 @@ window.WORDS = [
     "contextZh": "",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 695,
-    "audioFile": "1029d67644815d42"
+    "id": 695
   },
   {
     "word": "SOAR",
@@ -10684,8 +10682,7 @@ window.WORDS = [
     "contextZh": "立体声输出；手动；B；比较；拷贝；粘贴；驱动；撤销；重做；未连接；混合 100%；高频调整；过采样：无；SG - The One；输入增益；输入增益；驱动；高频调整；输出增益。",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 788,
-    "audioFile": "f9b1cd1ec91a928e"
+    "id": 788
   },
   {
     "word": "HF-ADJUST",
@@ -10903,8 +10900,7 @@ window.WORDS = [
     "contextZh": "次级运输",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 804,
-    "audioFile": "e059fc6904f0a314"
+    "id": 804
   },
   {
     "word": "Transport",
