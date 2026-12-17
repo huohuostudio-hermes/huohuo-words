@@ -101,7 +101,8 @@ window.WORDS = [
     "contextZh": "",
     "category": "声音描述",
     "source": "小赫转存",
-    "id": 8
+    "id": 8,
+    "audioFile": "4d30056add07fc53"
   },
   {
     "word": "Chords",
@@ -1228,7 +1229,8 @@ window.WORDS = [
     "contextZh": "",
     "category": "音乐词汇",
     "source": "小赫转存",
-    "id": 92
+    "id": 92,
+    "audioFile": "290b75188d7c9a38"
   },
   {
     "word": "Sixties",
@@ -2034,7 +2036,8 @@ window.WORDS = [
     "contextZh": "",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 152
+    "id": 152,
+    "audioFile": "4963bb059132fa0c"
   },
   {
     "word": "Fire",
@@ -2099,7 +2102,8 @@ window.WORDS = [
     "contextZh": "家庭 / 门 / 厨房 / 清洁 / 浴室 / 用餐 / 休闲",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 157
+    "id": 157,
+    "audioFile": "0bca885fd17ea4e5"
   },
   {
     "word": "Bathroom",
@@ -2164,7 +2168,8 @@ window.WORDS = [
     "contextZh": "人类 人群 打斗 动作 查看全部 脚步声 血腥 电影级特效音 身体音效",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 162
+    "id": 162,
+    "audioFile": "c3bd87ad7652ee18"
   },
   {
     "word": "Fight",
@@ -2495,7 +2500,8 @@ window.WORDS = [
     "contextZh": "战争、枪、剑、武器、刀、军事、子弹",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 187
+    "id": 187,
+    "audioFile": "d607177690c26736"
   },
   {
     "word": "Gun",
@@ -2547,7 +2553,8 @@ window.WORDS = [
     "contextZh": "战争、枪、剑、武器、刀、军事、子弹",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 191
+    "id": 191,
+    "audioFile": "6e32618ee300d43f"
   },
   {
     "word": "Military",
@@ -2838,7 +2845,8 @@ window.WORDS = [
     "contextZh": "",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 213
+    "id": 213,
+    "audioFile": "64c0aaf57083c582"
   },
   {
     "word": "Nasty",
@@ -3347,7 +3355,8 @@ window.WORDS = [
     "contextZh": "这位主唱拥有强有力且辨识度极高的嗓音，能够穿透密集的混音。",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 250
+    "id": 250,
+    "audioFile": "0e1ce4b96457c05a"
   },
   {
     "word": "distinct",
@@ -3524,7 +3533,8 @@ window.WORDS = [
     "contextZh": "调节共振峰控制会改变合成语音的特性，而不会……",
     "category": "声音描述",
     "source": "小赫转存",
-    "id": 263
+    "id": 263,
+    "audioFile": "f0db3fa401aea04b"
   },
   {
     "word": "synthetic voice",
@@ -4348,7 +4358,8 @@ window.WORDS = [
     "contextZh": "你可以在合成器里使用正弦波振荡器，在主贝斯下面生成一层干净、结实有力的超低频。",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 323
+    "id": 323,
+    "audioFile": "9e59d42533de1328"
   },
   {
     "word": "sub frequencies",
@@ -4513,7 +4524,8 @@ window.WORDS = [
     "contextZh": "将 Fender Telecaster 的连复段直接通过 ISA One 录制，在进入音箱模拟器之前就能得到温暖而清晰干净的音色。",
     "category": "声音描述",
     "source": "小赫转存",
-    "id": 335
+    "id": 335,
+    "audioFile": "b7ae978b3c5a0c99"
   },
   {
     "word": "clean tone",
@@ -5561,7 +5573,8 @@ window.WORDS = [
     "contextZh": "将现场小提琴信号经由 Focusrite ISA One 前置放大器处理，能在信号进入转换器之前为高频增添理想的模拟温暖感。",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 411
+    "id": 411,
+    "audioFile": "034433e5abb22f61"
   },
   {
     "word": "desirable",
@@ -5574,7 +5587,8 @@ window.WORDS = [
     "contextZh": "将现场小提琴信号经由 Focusrite ISA One 前置放大器处理，能在信号进入转换器之前为高频增添理想的模拟温暖感。",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 412
+    "id": 412,
+    "audioFile": "c930857df9cf6c31"
   },
   {
     "word": "analog warmth",
@@ -5643,7 +5657,8 @@ window.WORDS = [
     "contextZh": "在混音原声小提琴时，通常需要用动态均衡器来抑制 2kHz 至 4kHz 附近刺耳的共振，以防止听觉疲劳。",
     "category": "插件操作",
     "source": "小赫转存",
-    "id": 417
+    "id": 417,
+    "audioFile": "8523fca48854ae4c"
   },
   {
     "word": "harsh resonances",
@@ -6047,7 +6062,8 @@ window.WORDS = [
     "contextZh": "明亮且经过压缩的钢琴音色，往往是 House 曲目中主键盘声部背后的驱动力。",
     "category": "乐器们",
     "source": "小赫转存",
-    "id": 447
+    "id": 447,
+    "audioFile": "5c07d1e47b9d6194"
   },
   {
     "word": "driving force",
@@ -8053,7 +8069,8 @@ window.WORDS = [
     "contextZh": "按提供商配额与速率限制，显示在桌面面板和状态栏中。",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 593
+    "id": 593,
+    "audioFile": "0c3f3289bb966755"
   },
   {
     "word": "Optional",
@@ -8106,7 +8123,8 @@ window.WORDS = [
     "contextZh": "",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 597
+    "id": 597,
+    "audioFile": "fe82ad228d8ee828"
   },
   {
     "word": "Pitch Variation",
@@ -8523,7 +8541,8 @@ window.WORDS = [
     "contextZh": "",
     "category": "乐器们",
     "source": "小赫转存",
-    "id": 628
+    "id": 628,
+    "audioFile": "3fa5e914b41ef32f"
   },
   {
     "word": "techno",
@@ -8737,7 +8756,8 @@ window.WORDS = [
     "contextZh": "",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 644
+    "id": 644,
+    "audioFile": "f924b9625d1a3b05"
   },
   {
     "word": "lo-fi hip hop",
@@ -8790,7 +8810,8 @@ window.WORDS = [
     "contextZh": "",
     "category": "乐器们",
     "source": "小赫转存",
-    "id": 648
+    "id": 648,
+    "audioFile": "46713ab60b419848"
   },
   {
     "word": "toms",
@@ -8979,7 +9000,8 @@ window.WORDS = [
     "contextZh": "TS 保罗·马伯里 镲片 单次采样 22 英寸叮叮镲 自然音色 立体声 1",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 662
+    "id": 662,
+    "audioFile": "4402abb98f9559cb"
   },
   {
     "word": "PAUL MABURY",
@@ -9625,7 +9647,8 @@ window.WORDS = [
     "contextZh": "",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 710
+    "id": 710,
+    "audioFile": "f1a915d3cbdb67e6"
   },
   {
     "word": "Standard",
@@ -9813,7 +9836,8 @@ window.WORDS = [
     "contextZh": "",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 724
+    "id": 724,
+    "audioFile": "0352a8acc949c7df"
   },
   {
     "word": "Pro-R 2",
@@ -10396,7 +10420,8 @@ window.WORDS = [
     "contextZh": "",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 767
+    "id": 767,
+    "audioFile": "e4ffacba5591440a"
   },
   {
     "word": "REBIND MAC SHORTCUTS ON",
@@ -10465,7 +10490,8 @@ window.WORDS = [
     "contextZh": "",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 772
+    "id": 772,
+    "audioFile": "056f118278992da3"
   },
   {
     "word": "拖JSON",
@@ -10777,7 +10803,8 @@ window.WORDS = [
     "contextZh": "自述文件（Markdown 格式）",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 795
+    "id": 795,
+    "audioFile": "240c4df7250227ef"
   },
   {
     "word": "sula",
@@ -10899,7 +10926,8 @@ window.WORDS = [
     "contextZh": "次级运输",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 804
+    "id": 804,
+    "audioFile": "e059fc6904f0a314"
   },
   {
     "word": "Transport",
@@ -11290,7 +11318,8 @@ window.WORDS = [
     "contextZh": "",
     "category": "乐器们",
     "source": "2026-09-19",
-    "id": 833
+    "id": 833,
+    "audioFile": "44ec526e71018427"
   },
   {
     "word": "Tambourine",
@@ -11438,7 +11467,8 @@ window.WORDS = [
     "contextZh": "",
     "category": "音乐词汇",
     "source": "2026-09-19",
-    "id": 844
+    "id": 844,
+    "audioFile": "4a19573b7e72b724"
   },
   {
     "word": "Female Vocals",
