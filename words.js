@@ -23,8 +23,7 @@ window.WORDS = [
     "contextZh": "",
     "category": "乐器们",
     "source": "小赫转存",
-    "id": 2,
-    "audioFile": "22d362f033d9bd28"
+    "id": 2
   },
   {
     "word": "Clean",
@@ -1707,8 +1706,7 @@ window.WORDS = [
     "contextZh": "每天与吉他相处一小时，能培养出轻松自如表达所需的肌肉记忆。",
     "category": "乐器们",
     "source": "小赫转存",
-    "id": 127,
-    "audioFile": "22942b7c5cdf7813"
+    "id": 127
   },
   {
     "word": "builds",
