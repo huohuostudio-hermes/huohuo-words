@@ -49,7 +49,8 @@ window.WORDS = [
     "contextZh": "",
     "category": "乐器们",
     "source": "小赫转存",
-    "id": 4
+    "id": 4,
+    "audioFile": "959db8be3f214537"
   },
   {
     "word": "Leads",
@@ -180,7 +181,8 @@ window.WORDS = [
     "contextZh": "",
     "category": "音乐词汇",
     "source": "小赫转存",
-    "id": 14
+    "id": 14,
+    "audioFile": "25879169b1cd447a"
   },
   {
     "word": "Sub",
@@ -259,7 +261,8 @@ window.WORDS = [
     "contextZh": "",
     "category": "音乐词汇",
     "source": "小赫转存",
-    "id": 20
+    "id": 20,
+    "audioFile": "fae2b8ba3f65e257"
   },
   {
     "word": "Textures",
@@ -1084,7 +1087,8 @@ window.WORDS = [
     "contextZh": "",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 81
+    "id": 81,
+    "audioFile": "e974602114f14fbf"
   },
   {
     "word": "Shift",
@@ -1719,7 +1723,8 @@ window.WORDS = [
     "contextZh": "每天与吉他相处一小时，能培养出轻松自如表达所需的肌肉记忆。",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 128
+    "id": 128,
+    "audioFile": "3b6faa5c884bd313"
   },
   {
     "word": "muscle memory",
@@ -2073,7 +2078,8 @@ window.WORDS = [
     "contextZh": "家庭 / 门 / 厨房 / 清洁 / 浴室 / 用餐 / 休闲",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 155
+    "id": 155,
+    "audioFile": "0183ec9633de1666"
   },
   {
     "word": "Kitchen",
@@ -2112,7 +2118,8 @@ window.WORDS = [
     "contextZh": "家庭 / 门 / 厨房 / 清洁 / 浴室 / 用餐 / 休闲",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 158
+    "id": 158,
+    "audioFile": "72bfb05496f96364"
   },
   {
     "word": "Dining",
@@ -4173,7 +4180,8 @@ window.WORDS = [
     "contextZh": "在混制电影感或氛围音乐时，把管弦乐元素发送到一个专用编组，会让自动化控制变得容易管理得多。",
     "category": "插件操作",
     "source": "小赫转存",
-    "id": 310
+    "id": 310,
+    "audioFile": "ecf60a07c3cc3543"
   },
   {
     "word": "orchestral elements",
@@ -4307,7 +4315,8 @@ window.WORDS = [
     "contextZh": "你可以在合成器里使用正弦波振荡器，在主贝斯下面生成一层干净、结实有力的超低频。",
     "category": "插件操作",
     "source": "小赫转存",
-    "id": 320
+    "id": 320,
+    "audioFile": "d54c2aa2f6160302"
   },
   {
     "word": "beneath",
@@ -6380,7 +6389,8 @@ window.WORDS = [
     "contextZh": "将数字合成器通过模拟求和混音器处理，会为主总线带来微妙的谐波丰富度与深度。",
     "category": "声音描述",
     "source": "小赫转存",
-    "id": 471
+    "id": 471,
+    "audioFile": "f82a8e8dd311d353"
   },
   {
     "word": "master bus",
@@ -7250,7 +7260,8 @@ window.WORDS = [
     "contextZh": "最大模式 最大",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 534
+    "id": 534,
+    "audioFile": "0706025b2bbcec1e"
   },
   {
     "word": "Twinkly",
