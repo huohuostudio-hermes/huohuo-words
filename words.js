@@ -180,8 +180,7 @@ window.WORDS = [
     "contextZh": "",
     "category": "音乐词汇",
     "source": "小赫转存",
-    "id": 14,
-    "audioFile": "25879169b1cd447a"
+    "id": 14
   },
   {
     "word": "Sub",
@@ -194,8 +193,7 @@ window.WORDS = [
     "contextZh": "",
     "category": "乐器们",
     "source": "小赫转存",
-    "id": 15,
-    "audioFile": "5d85613a56c124e3"
+    "id": 15
   },
   {
     "word": "Acid",
@@ -1421,8 +1419,7 @@ window.WORDS = [
     "contextZh": "",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 106,
-    "audioFile": "e9711657b066fc86"
+    "id": 106
   },
   {
     "word": "Scrapes",
@@ -1723,8 +1720,7 @@ window.WORDS = [
     "contextZh": "每天与吉他相处一小时，能培养出轻松自如表达所需的肌肉记忆。",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 128,
-    "audioFile": "3b6faa5c884bd313"
+    "id": 128
   },
   {
     "word": "muscle memory",
@@ -2276,8 +2272,7 @@ window.WORDS = [
     "contextZh": "科幻小说",
     "category": "音乐词汇",
     "source": "小赫转存",
-    "id": 170,
-    "audioFile": "18e7501046bdbb52"
+    "id": 170
   },
   {
     "word": "Alien",
@@ -3833,8 +3828,7 @@ window.WORDS = [
     "contextZh": "在 SSL UF1 上实时操控主唱人声的音量推子，能确保人声完美地浮在器乐混音之上。",
     "category": "插件操作",
     "source": "小赫转存",
-    "id": 285,
-    "audioFile": "4b647aad06971f49"
+    "id": 285
   },
   {
     "word": "volume fader",
@@ -6040,8 +6034,7 @@ window.WORDS = [
     "contextZh": "明亮且经过压缩的钢琴音色，往往是 House 曲目中主键盘声部背后的驱动力。",
     "category": "插件操作",
     "source": "小赫转存",
-    "id": 446,
-    "audioFile": "55641d5d56bbb8cc"
+    "id": 446
   },
   {
     "word": "piano",
@@ -10279,8 +10272,7 @@ window.WORDS = [
     "contextZh": "",
     "category": "音乐词汇",
     "source": "小赫转存",
-    "id": 758,
-    "audioFile": "3add7b9612102f2a"
+    "id": 758
   },
   {
     "word": "Help",
