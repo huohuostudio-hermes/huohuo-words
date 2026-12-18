@@ -88,7 +88,8 @@ window.WORDS = [
     "contextZh": "",
     "category": "声音描述",
     "source": "小赫转存",
-    "id": 7
+    "id": 7,
+    "audioFile": "64226efef06c2d6f"
   },
   {
     "word": "Distorted",
@@ -272,7 +273,8 @@ window.WORDS = [
     "contextZh": "",
     "category": "声音描述",
     "source": "小赫转存",
-    "id": 21
+    "id": 21,
+    "audioFile": "d8e8a81bfaaf1d19"
   },
   {
     "word": "Field Recordings",
@@ -457,7 +459,8 @@ window.WORDS = [
     "contextZh": "",
     "category": "乐器们",
     "source": "小赫转存",
-    "id": 35
+    "id": 35,
+    "audioFile": "95991043db7b5407"
   },
   {
     "word": "Violin",
@@ -1085,7 +1088,8 @@ window.WORDS = [
     "contextZh": "",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 81
+    "id": 81,
+    "audioFile": "e974602114f14fbf"
   },
   {
     "word": "Shift",
@@ -1393,7 +1397,8 @@ window.WORDS = [
     "contextZh": "",
     "category": "音乐词汇",
     "source": "小赫转存",
-    "id": 104
+    "id": 104,
+    "audioFile": "c38ad78f4410fc5c"
   },
   {
     "word": "Definition",
@@ -1543,7 +1548,8 @@ window.WORDS = [
     "contextZh": "",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 115
+    "id": 115,
+    "audioFile": "3a79eef16ad0114f"
   },
   {
     "word": "actually",
@@ -1931,7 +1937,8 @@ window.WORDS = [
     "contextZh": "动物 农场 昆虫 大的 鸟类 狗",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 144
+    "id": 144,
+    "audioFile": "5296d5cced2aa1cf"
   },
   {
     "word": "Birds",
@@ -2152,7 +2159,8 @@ window.WORDS = [
     "contextZh": "人类 人群 打斗 动作 查看全部 脚步声 血腥 电影级特效音 身体音效",
     "category": "音乐词汇",
     "source": "小赫转存",
-    "id": 161
+    "id": 161,
+    "audioFile": "d787f56b080945c1"
   },
   {
     "word": "Crowd",
@@ -7428,7 +7436,8 @@ window.WORDS = [
     "contextZh": "",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 547
+    "id": 547,
+    "audioFile": "d8428953fdd7537c"
   },
   {
     "word": "Managed apps",
@@ -7535,7 +7544,8 @@ window.WORDS = [
     "contextZh": "摩涅莫绪涅仪表盘",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 555
+    "id": 555,
+    "audioFile": "f90453ec712ce450"
   },
   {
     "word": "Local-only",
@@ -7684,7 +7694,8 @@ window.WORDS = [
     "contextZh": "插件页面",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 566
+    "id": 566,
+    "audioFile": "767013ce0ee0f6d7"
   },
   {
     "word": "Repository",
@@ -7710,7 +7721,8 @@ window.WORDS = [
     "contextZh": "",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 568
+    "id": 568,
+    "audioFile": "ba2a1650a795afc0"
   },
   {
     "word": "Hermes",
@@ -7875,7 +7887,8 @@ window.WORDS = [
     "contextZh": "爱马仕配额",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 580
+    "id": 580,
+    "audioFile": "a4b811f8e48de158"
   },
   {
     "word": "Per-provider quota",
@@ -8508,7 +8521,8 @@ window.WORDS = [
     "contextZh": "",
     "category": "音乐词汇",
     "source": "小赫转存",
-    "id": 627
+    "id": 627,
+    "audioFile": "06967d8e4a36243a"
   },
   {
     "word": "percussion",
@@ -9372,7 +9386,8 @@ window.WORDS = [
     "contextZh": "",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 691
+    "id": 691,
+    "audioFile": "85c274929bc0e28e"
   },
   {
     "word": "TREBLE",
@@ -9385,7 +9400,8 @@ window.WORDS = [
     "contextZh": "",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 692
+    "id": 692,
+    "audioFile": "213758f71c3b4199"
   },
   {
     "word": "PRESENCE",
@@ -9689,7 +9705,8 @@ window.WORDS = [
     "contextZh": "",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 715
+    "id": 715,
+    "audioFile": "986641af5eabfb40"
   },
   {
     "word": "Failed",
@@ -10680,7 +10697,8 @@ window.WORDS = [
     "contextZh": "立体声输出；手动；B；比较；拷贝；粘贴；驱动；撤销；重做；未连接；混合 100%；高频调整；过采样：无；SG - The One；输入增益；输入增益；驱动；高频调整；输出增益。",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 788
+    "id": 788,
+    "audioFile": "f9b1cd1ec91a928e"
   },
   {
     "word": "HF-ADJUST",
