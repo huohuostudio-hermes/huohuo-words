@@ -101,8 +101,7 @@ window.WORDS = [
     "contextZh": "",
     "category": "声音描述",
     "source": "小赫转存",
-    "id": 8,
-    "audioFile": "4d30056add07fc53"
+    "id": 8
   },
   {
     "word": "Chords",
@@ -1907,8 +1906,7 @@ window.WORDS = [
     "contextZh": "动物 农场 昆虫 大的 鸟类 狗",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 142,
-    "audioFile": "36a3bbe0659d5cf5"
+    "id": 142
   },
   {
     "word": "Insects",
@@ -2576,8 +2574,7 @@ window.WORDS = [
     "contextZh": "战争、枪、剑、武器、刀、军事、子弹",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 193,
-    "audioFile": "472da2b94e9fa87b"
+    "id": 193
   },
   {
     "word": "5.1 Surround",
@@ -7620,8 +7617,7 @@ window.WORDS = [
     "contextZh": "仅本地运行的网页仪表板，用于浏览和可视化 Mnemosyne 记忆、三元组、统计数据以及整合历史。",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 561,
-    "audioFile": "2e80fe0c15cb0f2d"
+    "id": 561
   },
   {
     "word": "stats",
@@ -9060,8 +9056,7 @@ window.WORDS = [
     "contextZh": "TS 保罗·马伯里 镲片 单次采样 22 英寸叮叮镲 自然音色 立体声 1",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 668,
-    "audioFile": "a0f1490a20d0211c"
+    "id": 668
   },
   {
     "word": "HMD",
@@ -9546,8 +9541,7 @@ window.WORDS = [
     "contextZh": "",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 704,
-    "audioFile": "fab5f62863cdedc5"
+    "id": 704
   },
   {
     "word": "Room Send",
@@ -10928,8 +10922,7 @@ window.WORDS = [
     "contextZh": "",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 806,
-    "audioFile": "1df823e482339eb6"
+    "id": 806
   },
   {
     "word": "Cycle",
