@@ -510,7 +510,8 @@ window.WORDS = [
     "contextZh": "",
     "category": "乐器们",
     "source": "小赫转存",
-    "id": 39
+    "id": 39,
+    "audioFile": "b7cf79ff9671395a"
   },
   {
     "word": "Bass",
@@ -689,7 +690,8 @@ window.WORDS = [
     "contextZh": "",
     "category": "音乐词汇",
     "source": "小赫转存",
-    "id": 52
+    "id": 52,
+    "audioFile": "16b23c500d54837f"
   },
   {
     "word": "S2 Tables Spectral Vowel",
@@ -1072,7 +1074,8 @@ window.WORDS = [
     "contextZh": "",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 80
+    "id": 80,
+    "audioFile": "3674951ec264a721"
   },
   {
     "word": "Tab",
@@ -1557,7 +1560,8 @@ window.WORDS = [
     "contextZh": "",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 116
+    "id": 116,
+    "audioFile": "d617b5ef5a36ed1c"
   },
   {
     "word": "I don't know",
@@ -1932,7 +1936,8 @@ window.WORDS = [
     "contextZh": "动物 农场 昆虫 大的 鸟类 狗",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 144
+    "id": 144,
+    "audioFile": "5296d5cced2aa1cf"
   },
   {
     "word": "Birds",
@@ -2286,7 +2291,8 @@ window.WORDS = [
     "contextZh": "科幻小说",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 171
+    "id": 171,
+    "audioFile": "f9965239005f50b3"
   },
   {
     "word": "Voice",
@@ -2693,7 +2699,8 @@ window.WORDS = [
     "contextZh": "他用清音吉他音色练习那些复杂的爵士和弦，以便听清每一个细微差别。",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 202
+    "id": 202,
+    "audioFile": "6ff16b36dc77810e"
   },
   {
     "word": "jazz",
@@ -5425,7 +5432,8 @@ window.WORDS = [
     "contextZh": "在特定人声效果上自动化延迟抛出，能为 drop 之前的过渡段增添动感与声场宽度。",
     "category": "声音描述",
     "source": "小赫转存",
-    "id": 401
+    "id": 401,
+    "audioFile": "70bec8a9bf5ecd2e"
   },
   {
     "word": "the transition",
@@ -7196,7 +7204,8 @@ window.WORDS = [
     "contextZh": "",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 530
+    "id": 530,
+    "audioFile": "0f6a24fa439e992b"
   },
   {
     "word": "Create",
@@ -7523,7 +7532,8 @@ window.WORDS = [
     "contextZh": "摩涅莫绪涅仪表盘",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 554
+    "id": 554,
+    "audioFile": "0e867fa97eac0f3b"
   },
   {
     "word": "dashboard",
@@ -8429,7 +8439,8 @@ window.WORDS = [
     "contextZh": "",
     "category": "乐器们",
     "source": "小赫转存",
-    "id": 621
+    "id": 621,
+    "audioFile": "8aaee0548eb67a2b"
   },
   {
     "word": "hats",
@@ -9637,7 +9648,8 @@ window.WORDS = [
     "contextZh": "",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 711
+    "id": 711,
+    "audioFile": "f410e0466ae4b065"
   },
   {
     "word": "Ultimate",
