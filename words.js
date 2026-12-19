@@ -10,8 +10,7 @@ window.WORDS = [
     "contextZh": "",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 1,
-    "audioFile": "64634fd298c2d743"
+    "id": 1
   },
   {
     "word": "Electric",
@@ -181,8 +180,7 @@ window.WORDS = [
     "contextZh": "",
     "category": "音乐词汇",
     "source": "小赫转存",
-    "id": 14,
-    "audioFile": "25879169b1cd447a"
+    "id": 14
   },
   {
     "word": "Sub",
@@ -369,8 +367,7 @@ window.WORDS = [
     "contextZh": "",
     "category": "乐器们",
     "source": "小赫转存",
-    "id": 28,
-    "audioFile": "c2c36709b36e3b25"
+    "id": 28
   },
   {
     "word": "Trombone",
@@ -1141,8 +1138,7 @@ window.WORDS = [
     "contextZh": "",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 85,
-    "audioFile": "c76ac2e9cd864417"
+    "id": 85
   },
   {
     "word": "Cmd",
@@ -1561,8 +1557,7 @@ window.WORDS = [
     "contextZh": "",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 116,
-    "audioFile": "d617b5ef5a36ed1c"
+    "id": 116
   },
   {
     "word": "I don't know",
@@ -4826,8 +4821,7 @@ window.WORDS = [
     "contextZh": "在混音密集的电子乐曲时，在中频段腾出空间至关重要，以确保男声人声完美融入混音中，而不被合成器所掩盖。",
     "category": "声音描述",
     "source": "小赫转存",
-    "id": 357,
-    "audioFile": "0bd34cf5b560bee1"
+    "id": 357
   },
   {
     "word": "essential",
@@ -5897,8 +5891,7 @@ window.WORDS = [
     "contextZh": "在 Logic Pro 中编写逼真的小提琴连奏，需要仔细操控 MIDI CC11 和 CC1，以模拟真实的运弓压力。",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 435,
-    "audioFile": "d6e7cd005c0ada96"
+    "id": 435
   },
   {
     "word": "careful",
@@ -6043,8 +6036,7 @@ window.WORDS = [
     "contextZh": "明亮且经过压缩的钢琴音色，往往是 House 曲目中主键盘声部背后的驱动力。",
     "category": "插件操作",
     "source": "小赫转存",
-    "id": 446,
-    "audioFile": "55641d5d56bbb8cc"
+    "id": 446
   },
   {
     "word": "piano",
@@ -7585,8 +7577,7 @@ window.WORDS = [
     "contextZh": "仅本地运行的网页仪表板，用于浏览和可视化 Mnemosyne 记忆、三元组、统计数据以及整合历史。",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 558,
-    "audioFile": "346388ff3ef592dc"
+    "id": 558
   },
   {
     "word": "visualising",
@@ -9134,8 +9125,7 @@ window.WORDS = [
     "contextZh": "语音模式",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 673,
-    "audioFile": "e78fe7049341b361"
+    "id": 673
   },
   {
     "word": "Polyphonic",
@@ -9608,8 +9598,7 @@ window.WORDS = [
     "contextZh": "",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 708,
-    "audioFile": "78844960f3ebdb07"
+    "id": 708
   },
   {
     "word": "Purge Mode",
