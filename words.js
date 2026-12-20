@@ -49,8 +49,7 @@ window.WORDS = [
     "contextZh": "",
     "category": "乐器们",
     "source": "小赫转存",
-    "id": 4,
-    "audioFile": "959db8be3f214537"
+    "id": 4
   },
   {
     "word": "Leads",
@@ -1958,8 +1957,7 @@ window.WORDS = [
     "contextZh": "动物 农场 昆虫 大的 鸟类 狗",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 146,
-    "audioFile": "cc90fda9b1a7483d"
+    "id": 146
   },
   {
     "word": "Foley",
@@ -8676,8 +8674,7 @@ window.WORDS = [
     "contextZh": "",
     "category": "乐器们",
     "source": "小赫转存",
-    "id": 640,
-    "audioFile": "d658628f10a024dc"
+    "id": 640
   },
   {
     "word": "soul",
@@ -8891,8 +8888,7 @@ window.WORDS = [
     "contextZh": "骑行进入 / 乘车进入",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 656,
-    "audioFile": "af10ef20dd9060bb"
+    "id": 656
   },
   {
     "word": "Ride Edge",
@@ -8975,8 +8971,7 @@ window.WORDS = [
     "contextZh": "TS 保罗·马伯里 镲片 单次采样 22 英寸叮叮镲 自然音色 立体声 1",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 662,
-    "audioFile": "4402abb98f9559cb"
+    "id": 662
   },
   {
     "word": "PAUL MABURY",
@@ -9358,8 +9353,7 @@ window.WORDS = [
     "contextZh": "",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 690,
-    "audioFile": "5fe05a50c1e04e07"
+    "id": 690
   },
   {
     "word": "MIDDLE",
@@ -9597,8 +9591,7 @@ window.WORDS = [
     "contextZh": "",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 708,
-    "audioFile": "78844960f3ebdb07"
+    "id": 708
   },
   {
     "word": "Purge Mode",
@@ -10602,8 +10595,7 @@ window.WORDS = [
     "contextZh": "无线游戏",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 782,
-    "audioFile": "9f56b812e82f09a3"
+    "id": 782
   },
   {
     "word": "Gaming",
@@ -10926,8 +10918,7 @@ window.WORDS = [
     "contextZh": "",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 806,
-    "audioFile": "1df823e482339eb6"
+    "id": 806
   },
   {
     "word": "Cycle",
