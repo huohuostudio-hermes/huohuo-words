@@ -10790,7 +10790,8 @@ window.WORDS = [
     "contextZh": "",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 797
+    "id": 797,
+    "audioFile": "486766b6ea4c4039"
   },
   {
     "word": "LOAD",
@@ -10886,7 +10887,8 @@ window.WORDS = [
     "contextZh": "次级运输",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 804
+    "id": 804,
+    "audioFile": "e059fc6904f0a314"
   },
   {
     "word": "Transport",
