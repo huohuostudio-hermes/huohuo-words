@@ -23,8 +23,7 @@ window.WORDS = [
     "contextZh": "",
     "category": "乐器们",
     "source": "小赫转存",
-    "id": 2,
-    "audioFile": "22d362f033d9bd28"
+    "id": 2
   },
   {
     "word": "Clean",
@@ -37,8 +36,7 @@ window.WORDS = [
     "contextZh": "",
     "category": "声音描述",
     "source": "小赫转存",
-    "id": 3,
-    "audioFile": "6a1cec45eaf37b34"
+    "id": 3
   },
   {
     "word": "Synth",
@@ -51,8 +49,7 @@ window.WORDS = [
     "contextZh": "",
     "category": "乐器们",
     "source": "小赫转存",
-    "id": 4,
-    "audioFile": "959db8be3f214537"
+    "id": 4
   },
   {
     "word": "Leads",
@@ -117,8 +114,7 @@ window.WORDS = [
     "contextZh": "",
     "category": "音乐词汇",
     "source": "小赫转存",
-    "id": 9,
-    "audioFile": "e4c78fb51106eadd"
+    "id": 9
   },
   {
     "word": "Guitar Melody",
@@ -276,8 +272,7 @@ window.WORDS = [
     "contextZh": "",
     "category": "声音描述",
     "source": "小赫转存",
-    "id": 21,
-    "audioFile": "d8e8a81bfaaf1d19"
+    "id": 21
   },
   {
     "word": "Field Recordings",
@@ -304,8 +299,7 @@ window.WORDS = [
     "contextZh": "",
     "category": "音乐词汇",
     "source": "小赫转存",
-    "id": 23,
-    "audioFile": "98463f4f3ff2c4e3"
+    "id": 23
   },
   {
     "word": "Sweeps",
@@ -399,8 +393,7 @@ window.WORDS = [
     "contextZh": "",
     "category": "音乐词汇",
     "source": "小赫转存",
-    "id": 30,
-    "audioFile": "56040ec464d8db38"
+    "id": 30
   },
   {
     "word": "Pads",
@@ -1400,8 +1393,7 @@ window.WORDS = [
     "contextZh": "",
     "category": "音乐词汇",
     "source": "小赫转存",
-    "id": 104,
-    "audioFile": "c38ad78f4410fc5c"
+    "id": 104
   },
   {
     "word": "Definition",
@@ -1768,8 +1760,7 @@ window.WORDS = [
     "contextZh": "每天与吉他相处一小时，能培养出轻松自如表达所需的肌肉记忆。",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 131,
-    "audioFile": "467edc9e78154737"
+    "id": 131
   },
   {
     "word": "expression",
@@ -1848,8 +1839,7 @@ window.WORDS = [
     "contextZh": "氛围",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 137,
-    "audioFile": "28ddbab039004f9e"
+    "id": 137
   },
   {
     "word": "Environment",
@@ -1980,8 +1970,7 @@ window.WORDS = [
     "contextZh": "",
     "category": "音乐词汇",
     "source": "小赫转存",
-    "id": 147,
-    "audioFile": "0425ff3f8f7ff824"
+    "id": 147
   },
   {
     "word": "Paper",
@@ -1994,8 +1983,7 @@ window.WORDS = [
     "contextZh": "",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 148,
-    "audioFile": "950593b1f42de841"
+    "id": 148
   },
   {
     "word": "Plastic",
@@ -2034,8 +2022,7 @@ window.WORDS = [
     "contextZh": "",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 151,
-    "audioFile": "e8002c169040af08"
+    "id": 151
   },
   {
     "word": "Metal",
@@ -2337,8 +2324,7 @@ window.WORDS = [
     "contextZh": "科幻小说",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 174,
-    "audioFile": "6900a064deb17648"
+    "id": 174
   },
   {
     "word": "Data",
@@ -2443,8 +2429,7 @@ window.WORDS = [
     "contextZh": "交通",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 182,
-    "audioFile": "d9e7dc7f09854cc2"
+    "id": 182
   },
   {
     "word": "Watercraft",
@@ -2457,8 +2442,7 @@ window.WORDS = [
     "contextZh": "交通",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 183,
-    "audioFile": "f0ac1641d540bc5a"
+    "id": 183
   },
   {
     "word": "Car",
@@ -2510,8 +2494,7 @@ window.WORDS = [
     "contextZh": "战争、枪、剑、武器、刀、军事、子弹",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 187,
-    "audioFile": "d607177690c26736"
+    "id": 187
   },
   {
     "word": "Gun",
@@ -2616,8 +2599,7 @@ window.WORDS = [
     "contextZh": "5.1 环绕声 合成器 幻想 电的 环境氛围 环境",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 195,
-    "audioFile": "ec1e111db30c9cca"
+    "id": 195
   },
   {
     "word": "Electrical",
@@ -3020,8 +3002,7 @@ window.WORDS = [
     "contextZh": "",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 225,
-    "audioFile": "9c7e05e5868afcf3"
+    "id": 225
   },
   {
     "word": "going camping",
@@ -3104,8 +3085,7 @@ window.WORDS = [
     "contextZh": "我喜欢露营，因为它帮助我脱离科技。",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 231,
-    "audioFile": "573bb1c8af168ed6"
+    "id": 231
   },
   {
     "word": "technology",
@@ -3366,8 +3346,7 @@ window.WORDS = [
     "contextZh": "这位主唱拥有强有力且辨识度极高的嗓音，能够穿透密集的混音。",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 250,
-    "audioFile": "0e1ce4b96457c05a"
+    "id": 250
   },
   {
     "word": "distinct",
@@ -3571,8 +3550,7 @@ window.WORDS = [
     "contextZh": "调节共振峰控制会改变合成语音的特性，而不会……",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 265,
-    "audioFile": "0d4e654c613ea68b"
+    "id": 265
   },
   {
     "word": "Layering",
@@ -4180,8 +4158,7 @@ window.WORDS = [
     "contextZh": "在混制电影感或氛围音乐时，把管弦乐元素发送到一个专用编组，会让自动化控制变得容易管理得多。",
     "category": "音乐词汇",
     "source": "小赫转存",
-    "id": 309,
-    "audioFile": "9f8bc859e5ba7f4f"
+    "id": 309
   },
   {
     "word": "routing",
@@ -4328,8 +4305,7 @@ window.WORDS = [
     "contextZh": "你可以在合成器里使用正弦波振荡器，在主贝斯下面生成一层干净、结实有力的超低频。",
     "category": "插件操作",
     "source": "小赫转存",
-    "id": 320,
-    "audioFile": "d54c2aa2f6160302"
+    "id": 320
   },
   {
     "word": "beneath",
@@ -8000,8 +7976,7 @@ window.WORDS = [
     "contextZh": "按提供商配额与速率限制，显示在桌面面板和状态栏中。",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 588,
-    "audioFile": "739bd02962924373"
+    "id": 588
   },
   {
     "word": "Gemini",
@@ -9502,8 +9477,7 @@ window.WORDS = [
     "contextZh": "",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 700,
-    "audioFile": "60fbc9c597d12d32"
+    "id": 700
   },
   {
     "word": "Smooth Operator",
