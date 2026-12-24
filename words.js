@@ -89,8 +89,7 @@ window.WORDS = [
     "contextZh": "",
     "category": "声音描述",
     "source": "小赫转存",
-    "id": 7,
-    "audioFile": "64226efef06c2d6f"
+    "id": 7
   },
   {
     "word": "Distorted",
@@ -103,8 +102,7 @@ window.WORDS = [
     "contextZh": "",
     "category": "声音描述",
     "source": "小赫转存",
-    "id": 8,
-    "audioFile": "4d30056add07fc53"
+    "id": 8
   },
   {
     "word": "Chords",
@@ -1063,8 +1061,7 @@ window.WORDS = [
     "contextZh": "",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 79,
-    "audioFile": "4930eb3f60df3a6a"
+    "id": 79
   },
   {
     "word": "Enter",
@@ -2237,8 +2234,7 @@ window.WORDS = [
     "contextZh": "人类 人群 打斗 动作 查看全部 脚步声 血腥 电影级特效音 身体音效",
     "category": "音乐词汇",
     "source": "小赫转存",
-    "id": 167,
-    "audioFile": "cb19c571932ec5e2"
+    "id": 167
   },
   {
     "word": "Body Sounds",
@@ -2527,8 +2523,7 @@ window.WORDS = [
     "contextZh": "战争、枪、剑、武器、刀、军事、子弹",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 189,
-    "audioFile": "10b0b9bccbe9c755"
+    "id": 189
   },
   {
     "word": "Weapon",
@@ -2712,8 +2707,7 @@ window.WORDS = [
     "contextZh": "他用清音吉他音色练习那些复杂的爵士和弦，以便听清每一个细微差别。",
     "category": "音乐词汇",
     "source": "小赫转存",
-    "id": 203,
-    "audioFile": "6abc743bbde4a156"
+    "id": 203
   },
   {
     "word": "tone",
@@ -3177,8 +3171,7 @@ window.WORDS = [
     "contextZh": "在现代音乐制作与混音的复杂过程中，熟练地叠加氛围织体、将瞬态丰富的冲击声对齐到网格，以及自动化下坠音的频率衰减，是在主总线上保持声音清晰度与情绪动态的关键技术。",
     "category": "插件操作",
     "source": "小赫转存",
-    "id": 237,
-    "audioFile": "3187876867169db0"
+    "id": 237
   },
   {
     "word": "skillfully layering",
@@ -3975,8 +3968,7 @@ window.WORDS = [
     "contextZh": "在 Splice 上寻找旋律灵感时，搜索“analog leads”可以得到温暖且富有个性的合成器循环片段。",
     "category": "声音描述",
     "source": "小赫转存",
-    "id": 295,
-    "audioFile": "d83fc386ba33f5d5"
+    "id": 295
   },
   {
     "word": "character-rich",
@@ -5154,8 +5146,7 @@ window.WORDS = [
     "contextZh": "将一个微妙的、严重失真的并联通道与干净的男声人声混合，可以引入具有攻击性的谐波，从而穿透厚重的吉他音墙。",
     "category": "声音描述",
     "source": "小赫转存",
-    "id": 381,
-    "audioFile": "10a4d47a931f7582"
+    "id": 381
   },
   {
     "word": "heavily distorted",
@@ -5266,8 +5257,7 @@ window.WORDS = [
     "contextZh": "使用像颗粒合成这样的极端人声效果，可以把一段简单的哼唱转变成为带有萦绕感的电影质感声音。",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 389,
-    "audioFile": "dd8ce13ad1ba5d66"
+    "id": 389
   },
   {
     "word": "simple hum",
@@ -6031,8 +6021,7 @@ window.WORDS = [
     "contextZh": "明亮且经过压缩的钢琴音色，往往是 House 曲目中主键盘声部背后的驱动力。",
     "category": "声音描述",
     "source": "小赫转存",
-    "id": 445,
-    "audioFile": "0570b92fa1d62502"
+    "id": 445
   },
   {
     "word": "compressed",
@@ -6391,8 +6380,7 @@ window.WORDS = [
     "contextZh": "将数字合成器通过模拟求和混音器处理，会为主总线带来微妙的谐波丰富度与深度。",
     "category": "声音描述",
     "source": "小赫转存",
-    "id": 471,
-    "audioFile": "f82a8e8dd311d353"
+    "id": 471
   },
   {
     "word": "master bus",
@@ -7951,8 +7939,7 @@ window.WORDS = [
     "contextZh": "按提供商配额与速率限制，显示在桌面面板和状态栏中。",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 585,
-    "audioFile": "9b794bcc23cd8b24"
+    "id": 585
   },
   {
     "word": "OpenAl Codex",
@@ -8059,8 +8046,7 @@ window.WORDS = [
     "contextZh": "按提供商配额与速率限制，显示在桌面面板和状态栏中。",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 593,
-    "audioFile": "0c3f3289bb966755"
+    "id": 593
   },
   {
     "word": "Optional",
@@ -9051,8 +9037,7 @@ window.WORDS = [
     "contextZh": "TS 保罗·马伯里 镲片 单次采样 22 英寸叮叮镲 自然音色 立体声 1",
     "category": "声音描述",
     "source": "小赫转存",
-    "id": 667,
-    "audioFile": "0331776ec11d98c2"
+    "id": 667
   },
   {
     "word": "s",
@@ -10510,8 +10495,7 @@ window.WORDS = [
     "contextZh": "",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 775,
-    "audioFile": "a19e070e30616772"
+    "id": 775
   },
   {
     "word": "退出Mac模式",
@@ -11402,8 +11386,7 @@ window.WORDS = [
     "contextZh": "",
     "category": "乐器们",
     "source": "2026-09-19",
-    "id": 841,
-    "audioFile": "1c5ce0dbf9bf9c28"
+    "id": 841
   },
   {
     "word": "Clavinet",
