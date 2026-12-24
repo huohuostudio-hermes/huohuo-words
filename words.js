@@ -406,7 +406,8 @@ window.WORDS = [
     "contextZh": "",
     "category": "乐器们",
     "source": "小赫转存",
-    "id": 31
+    "id": 31,
+    "audioFile": "af48b81a5313eddc"
   },
   {
     "word": "Trumpet",
@@ -9127,8 +9128,7 @@ window.WORDS = [
     "contextZh": "",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 674,
-    "audioFile": "fc458d436ca189c7"
+    "id": 674
   },
   {
     "word": "Monophonic",
