@@ -811,8 +811,7 @@ window.WORDS = [
     "contextZh": "",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 61,
-    "audioFile": "5b4cc0d40c32fe7b"
+    "id": 61
   },
   {
     "word": "DPI",
@@ -1894,8 +1893,7 @@ window.WORDS = [
     "contextZh": "动物 农场 昆虫 大的 鸟类 狗",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 141,
-    "audioFile": "19647db2fbfa1430"
+    "id": 141
   },
   {
     "word": "Farm",
@@ -1973,8 +1971,7 @@ window.WORDS = [
     "contextZh": "",
     "category": "音乐词汇",
     "source": "小赫转存",
-    "id": 147,
-    "audioFile": "0425ff3f8f7ff824"
+    "id": 147
   },
   {
     "word": "Paper",
@@ -2408,8 +2405,7 @@ window.WORDS = [
     "contextZh": "",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 180,
-    "audioFile": "1ed41f53f6e46bae"
+    "id": 180
   },
   {
     "word": "Transportation",
@@ -2710,8 +2706,7 @@ window.WORDS = [
     "contextZh": "他用清音吉他音色练习那些复杂的爵士和弦，以便听清每一个细微差别。",
     "category": "音乐词汇",
     "source": "小赫转存",
-    "id": 203,
-    "audioFile": "6abc743bbde4a156"
+    "id": 203
   },
   {
     "word": "tone",
@@ -3367,8 +3362,7 @@ window.WORDS = [
     "contextZh": "这位主唱拥有强有力且辨识度极高的嗓音，能够穿透密集的混音。",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 251,
-    "audioFile": "21a08d6787a0d642"
+    "id": 251
   },
   {
     "word": "cuts through",
@@ -3492,8 +3486,7 @@ window.WORDS = [
     "contextZh": "调节共振峰控制会改变合成语音的特性，而不会……",
     "category": "插件操作",
     "source": "小赫转存",
-    "id": 260,
-    "audioFile": "22a7567030ecc5fb"
+    "id": 260
   },
   {
     "word": "formant control",
@@ -5112,8 +5105,7 @@ window.WORDS = [
     "contextZh": "对主唱男声的齿音消除器进行自动化处理，可以确保齿音仅在必要时被严格控制，同时保留自然的高频空气感。",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 378,
-    "audioFile": "84f8a75074cfdb10"
+    "id": 378
   },
   {
     "word": "natural high-frequency air",
