@@ -180,8 +180,7 @@ window.WORDS = [
     "contextZh": "",
     "category": "音乐词汇",
     "source": "小赫转存",
-    "id": 14,
-    "audioFile": "25879169b1cd447a"
+    "id": 14
   },
   {
     "word": "Sub",
@@ -2721,8 +2720,7 @@ window.WORDS = [
     "contextZh": "他用清音吉他音色练习那些复杂的爵士和弦，以便听清每一个细微差别。",
     "category": "声音描述",
     "source": "小赫转存",
-    "id": 204,
-    "audioFile": "4429f68570da76c2"
+    "id": 204
   },
   {
     "word": "nuance",
@@ -6423,8 +6421,7 @@ window.WORDS = [
     "contextZh": "许多制作人偏爱模拟延迟那种不可预测的、温暖的瑕疵，胜过完全同步的数字回声。",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 474,
-    "audioFile": "866e90dff0f0b0fb"
+    "id": 474
   },
   {
     "word": "unpredictable",
@@ -9379,8 +9376,7 @@ window.WORDS = [
     "contextZh": "",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 692,
-    "audioFile": "213758f71c3b4199"
+    "id": 692
   },
   {
     "word": "PRESENCE",
@@ -9806,8 +9802,7 @@ window.WORDS = [
     "contextZh": "",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 724,
-    "audioFile": "0352a8acc949c7df"
+    "id": 724
   },
   {
     "word": "Pro-R 2",
@@ -10308,8 +10303,7 @@ window.WORDS = [
     "contextZh": "",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 761,
-    "audioFile": "0e76292794888d4f"
+    "id": 761
   },
   {
     "word": "Verse 1",
