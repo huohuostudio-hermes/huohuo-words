@@ -232,7 +232,8 @@ window.WORDS = [
     "contextZh": "",
     "category": "声音描述",
     "source": "小赫转存",
-    "id": 18
+    "id": 18,
+    "audioFile": "9424ac79de34c97c"
   },
   {
     "word": "Downers",
@@ -799,7 +800,8 @@ window.WORDS = [
     "contextZh": "",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 60
+    "id": 60,
+    "audioFile": "b8be9455817dcdab"
   },
   {
     "word": "Launcher",
@@ -1421,7 +1423,8 @@ window.WORDS = [
     "contextZh": "",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 106
+    "id": 106,
+    "audioFile": "e9711657b066fc86"
   },
   {
     "word": "Scrapes",
@@ -2129,7 +2132,8 @@ window.WORDS = [
     "contextZh": "家庭 / 门 / 厨房 / 清洁 / 浴室 / 用餐 / 休闲",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 159
+    "id": 159,
+    "audioFile": "d7aad2f25effe8a6"
   },
   {
     "word": "Leisure",
@@ -2536,7 +2540,8 @@ window.WORDS = [
     "contextZh": "战争、枪、剑、武器、刀、军事、子弹",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 190
+    "id": 190,
+    "audioFile": "395d3b4c7bb341ea"
   },
   {
     "word": "Knife",
@@ -2575,7 +2580,8 @@ window.WORDS = [
     "contextZh": "战争、枪、剑、武器、刀、军事、子弹",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 193
+    "id": 193,
+    "audioFile": "472da2b94e9fa87b"
   },
   {
     "word": "5.1 Surround",
@@ -4514,7 +4520,8 @@ window.WORDS = [
     "contextZh": "将 Fender Telecaster 的连复段直接通过 ISA One 录制，在进入音箱模拟器之前就能得到温暖而清晰干净的音色。",
     "category": "声音描述",
     "source": "小赫转存",
-    "id": 335
+    "id": 335,
+    "audioFile": "b7ae978b3c5a0c99"
   },
   {
     "word": "clean tone",
@@ -6864,7 +6871,8 @@ window.WORDS = [
     "contextZh": "削减丰满铺底音色的极低频，可以防止它们与超低音发生冲突。",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 506
+    "id": 506,
+    "audioFile": "caa56e68ed4be716"
   },
   {
     "word": "Clashing",
@@ -7692,7 +7700,8 @@ window.WORDS = [
     "contextZh": "",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 567
+    "id": 567,
+    "audioFile": "7d98ad90ac8076d2"
   },
   {
     "word": "Documentation",
@@ -8006,7 +8015,8 @@ window.WORDS = [
     "contextZh": "按提供商配额与速率限制，显示在桌面面板和状态栏中。",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 590
+    "id": 590,
+    "audioFile": "c03a8d10174dd7eb"
   },
   {
     "word": "Kimi",
@@ -8046,7 +8056,8 @@ window.WORDS = [
     "contextZh": "按提供商配额与速率限制，显示在桌面面板和状态栏中。",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 593
+    "id": 593,
+    "audioFile": "0c3f3289bb966755"
   },
   {
     "word": "Optional",
@@ -8278,7 +8289,8 @@ window.WORDS = [
     "contextZh": "",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 610
+    "id": 610,
+    "audioFile": "f6059ac26400cd43"
   },
   {
     "word": "Technical",
@@ -9441,7 +9453,8 @@ window.WORDS = [
     "contextZh": "",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 697
+    "id": 697,
+    "audioFile": "90be16585da21a82"
   },
   {
     "word": "BITE",
@@ -9467,7 +9480,8 @@ window.WORDS = [
     "contextZh": "",
     "category": "声音描述",
     "source": "小赫转存",
-    "id": 699
+    "id": 699,
+    "audioFile": "98b9f3569789ee53"
   },
   {
     "word": "Spatial",
@@ -10170,7 +10184,8 @@ window.WORDS = [
     "contextZh": "警告！辅助功能未启用！请启用辅助功能。",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 751
+    "id": 751,
+    "audioFile": "aba958d679002b2e"
   },
   {
     "word": "is not enabled",
