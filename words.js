@@ -497,8 +497,7 @@ window.WORDS = [
     "contextZh": "",
     "category": "音乐词汇",
     "source": "小赫转存",
-    "id": 38,
-    "audioFile": "d789c065d18bca54"
+    "id": 38
   },
   {
     "word": "Cello",
@@ -1558,8 +1557,7 @@ window.WORDS = [
     "contextZh": "",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 116,
-    "audioFile": "d617b5ef5a36ed1c"
+    "id": 116
   },
   {
     "word": "I don't know",
@@ -1960,8 +1958,7 @@ window.WORDS = [
     "contextZh": "动物 农场 昆虫 大的 鸟类 狗",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 146,
-    "audioFile": "cc90fda9b1a7483d"
+    "id": 146
   },
   {
     "word": "Foley",
@@ -2735,8 +2732,7 @@ window.WORDS = [
     "contextZh": "他用清音吉他音色练习那些复杂的爵士和弦，以便听清每一个细微差别。",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 205,
-    "audioFile": "a959f8ba62ef93ff"
+    "id": 205
   },
   {
     "word": "tuning",
@@ -4285,8 +4281,7 @@ window.WORDS = [
     "contextZh": "你可以在合成器里使用正弦波振荡器，在主贝斯下面生成一层干净、结实有力的超低频。",
     "category": "声音描述",
     "source": "小赫转存",
-    "id": 318,
-    "audioFile": "f4e040676e10a6a4"
+    "id": 318
   },
   {
     "word": "sub frequency",
@@ -4657,8 +4652,7 @@ window.WORDS = [
     "contextZh": "在 Splice 上搜索灵感时，像 \"math rock riffs\" 这样的关键词能够激发出完全出乎意料的编曲思路。",
     "category": "音乐词汇",
     "source": "小赫转存",
-    "id": 345,
-    "audioFile": "88fc09e54b17679b"
+    "id": 345
   },
   {
     "word": "math rock riffs",
@@ -8400,8 +8394,7 @@ window.WORDS = [
     "contextZh": "",
     "category": "音乐词汇",
     "source": "小赫转存",
-    "id": 619,
-    "audioFile": "31be9f98c543174b"
+    "id": 619
   },
   {
     "word": "Uwu",
@@ -9096,8 +9089,7 @@ window.WORDS = [
     "contextZh": "刮擦声、弦噪、嗡声与嘶声、释放噪音。",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 671,
-    "audioFile": "39c9940833ee06ca"
+    "id": 671
   },
   {
     "word": "Hiss",
@@ -9110,8 +9102,7 @@ window.WORDS = [
     "contextZh": "刮擦声、弦噪、嗡声与嘶声、释放噪音。",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 672,
-    "audioFile": "eec293de72e7c6e8"
+    "id": 672
   },
   {
     "word": "Mode",
@@ -10258,8 +10249,7 @@ window.WORDS = [
     "contextZh": "",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 757,
-    "audioFile": "1ec558a60b5dda24"
+    "id": 757
   },
   {
     "word": "Notes",
