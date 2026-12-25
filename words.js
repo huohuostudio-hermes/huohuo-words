@@ -691,8 +691,7 @@ window.WORDS = [
     "contextZh": "",
     "category": "音乐词汇",
     "source": "小赫转存",
-    "id": 52,
-    "audioFile": "16b23c500d54837f"
+    "id": 52
   },
   {
     "word": "S2 Tables Spectral Vowel",
@@ -2117,8 +2116,7 @@ window.WORDS = [
     "contextZh": "家庭 / 门 / 厨房 / 清洁 / 浴室 / 用餐 / 休闲",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 158,
-    "audioFile": "72bfb05496f96364"
+    "id": 158
   },
   {
     "word": "Dining",
@@ -2538,8 +2536,7 @@ window.WORDS = [
     "contextZh": "战争、枪、剑、武器、刀、军事、子弹",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 190,
-    "audioFile": "395d3b4c7bb341ea"
+    "id": 190
   },
   {
     "word": "Knife",
@@ -4504,8 +4501,7 @@ window.WORDS = [
     "contextZh": "将 Fender Telecaster 的连复段直接通过 ISA One 录制，在进入音箱模拟器之前就能得到温暖而清晰干净的音色。",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 334,
-    "audioFile": "edb0f5b1f639a388"
+    "id": 334
   },
   {
     "word": "articulate",
@@ -11391,8 +11387,7 @@ window.WORDS = [
     "contextZh": "",
     "category": "乐器们",
     "source": "2026-09-19",
-    "id": 841,
-    "audioFile": "1c5ce0dbf9bf9c28"
+    "id": 841
   },
   {
     "word": "Clavinet",
