@@ -142,8 +142,7 @@ window.WORDS = [
     "contextZh": "",
     "category": "音乐词汇",
     "source": "小赫转存",
-    "id": 11,
-    "audioFile": "da06f0d7b6a05032"
+    "id": 11
   },
   {
     "word": "Analog",
@@ -435,8 +434,7 @@ window.WORDS = [
     "contextZh": "",
     "category": "乐器们",
     "source": "小赫转存",
-    "id": 33,
-    "audioFile": "ba6665281a6143c0"
+    "id": 33
   },
   {
     "word": "Stabs",
@@ -1857,8 +1855,7 @@ window.WORDS = [
     "contextZh": "氛围",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 138,
-    "audioFile": "c6e454d960df4845"
+    "id": 138
   },
   {
     "word": "Weather",
@@ -4353,8 +4350,7 @@ window.WORDS = [
     "contextZh": "你可以在合成器里使用正弦波振荡器，在主贝斯下面生成一层干净、结实有力的超低频。",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 323,
-    "audioFile": "9e59d42533de1328"
+    "id": 323
   },
   {
     "word": "sub frequencies",
@@ -4825,8 +4821,7 @@ window.WORDS = [
     "contextZh": "在混音密集的电子乐曲时，在中频段腾出空间至关重要，以确保男声人声完美融入混音中，而不被合成器所掩盖。",
     "category": "声音描述",
     "source": "小赫转存",
-    "id": 357,
-    "audioFile": "0bd34cf5b560bee1"
+    "id": 357
   },
   {
     "word": "essential",
@@ -5152,8 +5147,7 @@ window.WORDS = [
     "contextZh": "将一个微妙的、严重失真的并联通道与干净的男声人声混合，可以引入具有攻击性的谐波，从而穿透厚重的吉他音墙。",
     "category": "声音描述",
     "source": "小赫转存",
-    "id": 381,
-    "audioFile": "10a4d47a931f7582"
+    "id": 381
   },
   {
     "word": "heavily distorted",
@@ -5514,8 +5508,7 @@ window.WORDS = [
     "contextZh": "给人声加一点比特破碎效果，会让乐句带有粗粝的低保真质感，从而在密集的混音中脱颖而出。",
     "category": "声音描述",
     "source": "小赫转存",
-    "id": 407,
-    "audioFile": "c82842d5b2de72d9"
+    "id": 407
   },
   {
     "word": "lo-fi",
@@ -8856,8 +8849,7 @@ window.WORDS = [
     "contextZh": "右侧强音镲",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 653,
-    "audioFile": "2fc7f1452374b6e3"
+    "id": 653
   },
   {
     "word": "Right",
@@ -10950,8 +10942,7 @@ window.WORDS = [
     "contextZh": "",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 808,
-    "audioFile": "fde5d8713007bb9f"
+    "id": 808
   },
   {
     "word": "Quick Key 1",
