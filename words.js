@@ -2537,7 +2537,8 @@ window.WORDS = [
     "contextZh": "战争、枪、剑、武器、刀、军事、子弹",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 190
+    "id": 190,
+    "audioFile": "395d3b4c7bb341ea"
   },
   {
     "word": "Knife",
@@ -3528,7 +3529,8 @@ window.WORDS = [
     "contextZh": "调节共振峰控制会改变合成语音的特性，而不会……",
     "category": "声音描述",
     "source": "小赫转存",
-    "id": 263
+    "id": 263,
+    "audioFile": "f0db3fa401aea04b"
   },
   {
     "word": "synthetic voice",
@@ -8875,7 +8877,8 @@ window.WORDS = [
     "contextZh": "骑行进入 / 乘车进入",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 655
+    "id": 655,
+    "audioFile": "320ef6a3e22fceed"
   },
   {
     "word": "In",
@@ -9654,7 +9657,8 @@ window.WORDS = [
     "contextZh": "繁茂流动 / 浓郁律动",
     "category": "声音描述",
     "source": "小赫转存",
-    "id": 713
+    "id": 713,
+    "audioFile": "332e0142bca7fee6"
   },
   {
     "word": "Flow",
