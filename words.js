@@ -1397,8 +1397,7 @@ window.WORDS = [
     "contextZh": "",
     "category": "音乐词汇",
     "source": "小赫转存",
-    "id": 104,
-    "audioFile": "c38ad78f4410fc5c"
+    "id": 104
   },
   {
     "word": "Definition",
@@ -1778,8 +1777,7 @@ window.WORDS = [
     "contextZh": "每天与吉他相处一小时，能培养出轻松自如表达所需的肌肉记忆。",
     "category": "音乐词汇",
     "source": "小赫转存",
-    "id": 132,
-    "audioFile": "ec9814396ba26fa0"
+    "id": 132
   },
   {
     "word": "Brass and Woodwinds",
@@ -7669,8 +7667,7 @@ window.WORDS = [
     "contextZh": "",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 565,
-    "audioFile": "33469d3faaaa5d68"
+    "id": 565
   },
   {
     "word": "Page",
@@ -8063,8 +8060,7 @@ window.WORDS = [
     "contextZh": "",
     "category": "日常生活",
     "source": "小赫转存",
-    "id": 594,
-    "audioFile": "48a7b8889e154265"
+    "id": 594
   },
   {
     "word": "Built-in",
@@ -8400,8 +8396,7 @@ window.WORDS = [
     "contextZh": "",
     "category": "音乐词汇",
     "source": "小赫转存",
-    "id": 619,
-    "audioFile": "31be9f98c543174b"
+    "id": 619
   },
   {
     "word": "Uwu",
@@ -8532,8 +8527,7 @@ window.WORDS = [
     "contextZh": "",
     "category": "音乐词汇",
     "source": "小赫转存",
-    "id": 629,
-    "audioFile": "e405fa83fe9cfe00"
+    "id": 629
   },
   {
     "word": "snares",
