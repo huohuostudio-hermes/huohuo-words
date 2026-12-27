@@ -10,7 +10,7 @@
     if(el)el.textContent=value;
   }
   function safe() {
-    return !session && !cardDeck && !window.Today?.active && !gFullscreen && !ProgressGuard.blocked &&
+    return !session && !cardDeck && !window.Today?.active && !window.VoiceCache?.busy && !gFullscreen && !ProgressGuard.blocked &&
       !(audioEl && !audioEl.paused && !audioEl.ended) && !window.speechSynthesis?.speaking &&
       !document.hidden && !document.activeElement?.matches("input,textarea,[contenteditable=true]") &&
       !document.querySelector("dialog[open]");

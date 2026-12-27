@@ -117,6 +117,15 @@ def references(words):
             if "audioFile" not in item:
                 continue
             name, text = item["audioFile"], item["word"].strip()
+            if "clips" in item:
+                if __package__:
+                    from .voice_pack import spoken
+                else:
+                    from voice_pack import spoken
+                if item["clips"].get("word",{}).get("ryan") != name:
+                    raise Invalid("默认发音与 Ryan 不匹配")
+                # Two annotated headwords may intentionally share the same English reading.
+                text = spoken(text,"word")
             if not NAME.fullmatch(name) or not text or "\0" in text:
                 raise Invalid("音频引用不合法")
             if result.setdefault(name, text).casefold() != text.casefold():
@@ -163,6 +172,21 @@ def previous_manifest(root, word_hash):
     return None
 
 
+def voice_jobs(words):
+    """An upgraded snapshot must be a complete, reproducible plan including source branches."""
+    rows, sources = parse_words(words)
+    if not any("clips" in row for row in rows + sources):
+        return None
+    if __package__:
+        from .voice_pack import plan
+    else:
+        from voice_pack import plan
+    expected, jobs = plan(words)
+    if expected != words:
+        raise Invalid("词表与三声线引用不相符")
+    return jobs
+
+
 def build_catalog(root, old_words=None, *, metadata=None):
     """Publish audio map + optional patch before changing the manifest pointer.
 
@@ -171,7 +195,18 @@ def build_catalog(root, old_words=None, *, metadata=None):
     """
     root = check_dir(root)
     words = safe_read(root / "words.js")
-    refs = references(parse_words(words)[0])
+    jobs = voice_jobs(words)
+    refs = jobs if jobs is not None else references(parse_words(words)[0])
+    if jobs:
+        if __package__:
+            from .voice_pack import matches
+            from .gen_audio import inspect_mp3, previous_records
+        else:
+            from voice_pack import matches
+            from gen_audio import inspect_mp3, previous_records
+        inspect_all = metadata is None
+        if inspect_all:
+            metadata = previous_records(root)
     if metadata is None:
         if __package__:
             from .gen_audio import verified_map
@@ -184,6 +219,13 @@ def build_catalog(root, old_words=None, *, metadata=None):
     for name in sorted(refs):
         record = metadata.get(name, {})
         raw = safe_read(root / "audio" / (name + ".mp3"))
+        if jobs:
+            voice = jobs[name]["voice"]
+            if (not matches(raw,record,voice) or
+                    (inspect_all and inspect_mp3(raw)[0] != "usable")):
+                raise Invalid("声线或文件校验失败")
+            files[name] = {k: record[k] for k in ("sha256","source","bytes","voice")}
+            continue
         if (not raw or record.get("sha256") != digest(raw)
                 or record.get("source") not in SOURCES or record.get("bytes") != len(raw)):
             raise Invalid("在用音频未全部验证")
@@ -191,6 +233,8 @@ def build_catalog(root, old_words=None, *, metadata=None):
     audio = encoded({"schema": 1, "files": files}) + b"\n"
     sha = digest(words)
     marker = {"schema": 1, "words": sha, "audio": digest(audio), "delta": None}
+    if jobs:
+        marker["voices"] = 1
     if old_words and old_words != words:
         parse_words(old_words)
         delta = encoded(difference(old_words, words)) + b"\n"

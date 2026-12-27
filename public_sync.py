@@ -16,12 +16,12 @@ from pathlib import Path
 if __package__:
     from . import gen_audio
     from .catalog import (build_catalog, check_dir, digest, encoded, parse_words,
-                          previous_manifest, publish, references, safe_read)
+                          previous_manifest, publish, references, safe_read, voice_jobs)
     from .sync_words import WORD_DIR, compile_words, public_files
 else:
     import gen_audio
     from catalog import (build_catalog, check_dir, digest, encoded, parse_words,
-                         previous_manifest, publish, references, safe_read)
+                         previous_manifest, publish, references, safe_read, voice_jobs)
     from sync_words import WORD_DIR, compile_words, public_files
 
 ROOT = Path(__file__).resolve().parent
@@ -124,7 +124,7 @@ def snapshot(source):
 
 def affected(words, marker):
     paths = {"words.js", "catalog.json", "audio-map.json"}
-    paths.update("audio/" + name + ".mp3" for name in references(parse_words(words)[0]))
+    paths.update("audio/" + name + ".mp3" for name in (voice_jobs(words) or references(parse_words(words)[0])))
     if marker["delta"]:
         paths.add(marker["delta"]["path"])
     if not all(ALLOWED.fullmatch(p) for p in paths):
@@ -165,7 +165,19 @@ def build(root, source, out, state, settings, bundle=None, *, publishing=False):
         raise Problem("预演输出须为空目录且与词库及笔记隔离")
     previous = maybe(root / "words.js")
     words = compile_words(source, previous)
-    refs = references(parse_words(words)[0])
+    # Keep the original migration/repair path available for old-format repositories only.
+    # Once upgraded, never silently substitute a single voice, even if a helper is missing.
+    if settings.get("voices") or (previous and voice_jobs(previous)):
+        if __package__:
+            from . import voice_pack
+        else:
+            import voice_pack
+        if bundle:
+            raise Problem("三声线词表不接受旧版单声线修复包")
+        words, jobs = voice_pack.plan(words)
+    else:
+        jobs = None
+    refs = jobs or references(parse_words(words)[0])
     paths = {"audio/" + name + ".mp3" for name in refs}
     paths.update(("words.js", "catalog.json", "audio-map.json", "delta/" + digest(words) + ".json"))
     if publishing and active_paths(root) & paths:
@@ -181,11 +193,16 @@ def build(root, source, out, state, settings, bundle=None, *, publishing=False):
                               old_records)
     repairs = state / "repairs" / digest(words)
     validated = set(settings.get("verified", [])) if settings.get("validator") == gen_audio.VALIDATOR else set()
-    stats, ready = gen_audio.prepare(words, audio, repairs, verified=validated,
-                                     previous=old_records)
+    if jobs:
+        stats,ready = voice_pack.prepare(jobs,root,out,state/"voice-cache",
+                                         root/".git"/"huohuo-words-v1"/"render",validated)
+    else:
+        stats, ready = gen_audio.prepare(words, audio, repairs, verified=validated,
+                                         previous=old_records)
     if stats["failed"] or len(ready) != len(refs):
         raise Problem("音频未完整通过，成果已保留，待重试")
-    gen_audio.copy_verified(ready, audio, repairs, out / "audio")
+    if not jobs:
+        gen_audio.copy_verified(ready, audio, repairs, out / "audio")
     publish(out / "words.js", words)
     if previous == words:
         delta = previous_manifest(root, digest(words))
@@ -344,6 +361,8 @@ def run(root, source, args):
                                               publishing=True)
             if snapshot(source) != manifest or oid(root) != base:
                 raise Problem("构建期间来源或分支发生变化，待重试")
+            if json.loads(safe_read(out/"catalog.json")).get("voices") == 1:
+                settings["voices"] = 1
             settings["verified"] = verified
             settings["validator"] = gen_audio.VALIDATOR
             if not changed:

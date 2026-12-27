@@ -5,9 +5,10 @@
   const cacheName = "huohuo-data-v1:" + scope.pathname;
   const at = name => new URL("__library/" + name, scope).href;
   const shaRE = /^[a-f0-9]{64}$/, fileRE = /^[a-f0-9]{16}$/;
+  const voices = ["ryan","aiden","heart"];
   const decoder = new TextDecoder("utf-8", {fatal:true});
   const encoder = new TextEncoder();
-  let selected = null, loading = null, preparing = null, lastCheck = 0;
+  let selected = null, loading = null, preparing = null, migration = null, lastCheck = 0;
   const check = valid => { if (!valid) throw Error("词表校验失败"); };
   async function sha(bytes) {
     const hash = await crypto.subtle.digest("SHA-256", bytes);
@@ -76,6 +77,53 @@
     const p = cache && await cache.match(at("active"));
     return p ? p.json() : {};
   }
+  function voiceIndex(entries, files) {
+    const used=new Set(), index=new Map();
+    function add(row, fields) {
+      const groups=row.clips || {};
+      if (fields.includes("word")) check(groups.word && groups.word.ryan===row.audioFile);
+      for (const [field,group] of Object.entries(groups)) {
+        check(fields.includes(field) && typeof row[field]==="string" && row[field].trim() &&
+          group && Object.keys(group).length===voices.length);
+        for (const v of voices) {
+          const name=group[v];
+          check(typeof name==="string" && fileRE.test(name) && files[name]?.voice===v);
+          used.add(name);
+        }
+        const label=row[field].trim();
+        if (!index.has(label)) index.set(label,group);
+      }
+    }
+    // Headwords take precedence over identical text in another entry's example.
+    for (const w of entries.words) {
+      add(w,["word","context","example"]);
+      index.set(w.word.trim(),w.clips.word);
+      for (const row of w.senses || []) add(row,["word","context","example"]);
+    }
+    for (const source of entries.sources) {
+      add(source,["text"]);
+      for (const row of source.branches || []) add(row,["word"]);
+    }
+    check(used.size===Object.keys(files).length && used.size>0);
+    return index;
+  }
+  function clip(text,voice,entry,requestedField) {
+    if (!selected?.index || !voices.includes(voice) || typeof text!=="string") return null;
+    const label=text.trim();
+    let group;
+    if (requestedField) {
+      if (!["word","text","context","example"].includes(requestedField) ||
+          entry?.[requestedField]?.trim()!==label || !entry?.clips?.[requestedField]) return null;
+      group=entry.clips[requestedField];
+    } else if (entry?.clips) {
+      for (const field of ["word","text","context","example"]) {
+        if (entry[field]?.trim()===label && entry.clips[field]) {group=entry.clips[field];break;}
+      }
+    }
+    const id=(group||selected.index.get(label))?.[voice], meta=selected.files[id];
+    if (!fileRE.test(id) || meta?.voice!==voice) return null;
+    return "audio/"+id+".mp3?h="+meta.sha256;
+  }
   function unpack(words, audio, version) {
     const entries = parse(words);
     const files = mapOf(audio);
@@ -85,7 +133,8 @@
         if (w.senses) for (const sense of w.senses) check(!sense.audioFile || files[sense.audioFile]);
       }
     }
-    return {...entries, files, version};
+    const index=version.voices===1 ? voiceIndex(entries,files) : null;
+    return {...entries, files, version, index};
   }
   async function read(cache, version) {
     const [words,audio] = await Promise.all([cachedBytes(cache,version.words), cachedBytes(cache,version.audio)]);
@@ -181,6 +230,14 @@
       try {
         selected = await read(cache,item);
         selected.fallback = item !== versions.current;
+        // The upgraded program may open with a cached single-voice dictionary.
+        // Give a verified new snapshot a short head start, while keeping startup
+        // usable on a slow connection and never labelling legacy audio as Ryan.
+        if (!selected.index && !item.legacy && Object.keys(selected.files).length && navigator.onLine!==false) {
+          migration=network(cache,item,false).catch(()=>null);
+          const fresh=await Promise.race([migration,new Promise(resolve=>setTimeout(resolve,2500))]);
+          if (fresh?.index) selected=fresh;
+        }
         return selected;
       } catch { /* try previous, then a strictly verified full download */ }
     }
@@ -196,9 +253,14 @@
   }
   async function refresh(force = false) {
     if (preparing) return preparing;
-    if (!force && Date.now()-lastCheck < 180000) return false;
+    if (!force && !migration && Date.now()-lastCheck < 180000) return false;
     preparing = (async () => {
       const active = await open();
+      if (migration) {
+        const fresh=await migration;
+        migration=null;
+        if (fresh?.index && fresh!==active) return true;
+      }
       if (!force && Date.now()-lastCheck < 180000) return false;
       const cache = await storage();
       const current = await pointer(cache).catch(() => ({}));
@@ -210,5 +272,6 @@
     })().finally(() => { preparing = null; });
     return preparing;
   }
-  window.LibraryAssets = {open,refresh, get current() { return selected; }};
+  window.LibraryAssets = {open,refresh,clip,hasClip:(text,entry)=>!!clip(text,"ryan",entry),
+    get current() { return selected; }};
 })();

@@ -1,22 +1,23 @@
 {
-  "v": "3.0.0",
+  "v": "3.1.0",
   "notes": [
-    "今日收藏可听三种声音，支持跟读、原句和离线保存。",
-    "词网按需加载，长列表和搜索更快，同词可保留多个原句。",
-    "备份可加密恢复，更新失败时保留上一份可用内容。"
+    "词网、单词本、练习和今日收藏共用 Ryan、Aiden、Heart 三种声线，默认 Ryan。",
+    "轻点声线可换人重听，原句和例句也能播放。下次打开会记住选择。",
+    "可在设置里下载词库发音，断网也能练习。"
   ],
-  "worker": "815205d0c4b27733f496b383fd503fec4372dd182825613976c6f94269db0790",
+  "worker": "5e7b7d622fb2c855686c9b05f4369c4841f7c28e96d6a1340c91eb7af70e9806",
   "files": {
-    "index.html": "1713a9d425ff101c4e73cb23966d9e66336ef0b4cd07a6a8cacc331debc2f0d2",
+    "index.html": "74175653510192b69e249411a001875ea4579bf8d9d81b93b249caf9ca131361",
     "manifest.json": "98f49c0931eb61e1da92a73c1397e13a44247918db5a2b28c06347737cb20a2f",
     "icon-180.png": "e7efa14dfacad5fa6b373706567b0ce4f7af992240fc4d673375d8259e6b7f30",
     "icon-192.png": "f156d46067c0b504ead084fff9d24b563bb44d0b1755618c1900790395e08908",
     "icon-512.png": "6a54c55f15009c128f3ed2a56c49a670f5e9664ef906a0067dabebcfdaaba672",
-    "public-data.js": "79bc6fb81ec1d0555e39f5ea1f4b3c5dab817e7c87064d8261698d5b805f59c6",
+    "public-data.js": "1476f34c09f14539b28bdd05a5cab86ed6bc62dc383f8406637b32ce69dee962",
     "progress.js": "0056b4373cba79554f2c67a1c65a65a908aab264594b47241144835c53a9b7d6",
     "private-store.js": "a521c95d6910a623ec4917e6bc5f23160fe55604bf293e48de0593aa669c3526",
-    "today.js": "4f131504ebd5db8d323249845d816c994167c7911effcd634046a42dc23003fd",
-    "today.css": "39df54bd3a1619c4765c527fe4957d8397d9139ec655853f52f7e0f71758d611",
-    "updates.js": "2caaff60f436937418972f0e9b377861d612e1b8c021f6ffc9a8218f9abbec13"
+    "today.js": "6e214da63b783304ce4c25fe22877b02fb61472ef1631605c7c590c22f033369",
+    "today.css": "e3f187de7c4c3f0d9a674aea0c1c1e6ff4e621a9076fff71c16a49bf90ec05ad",
+    "voice-cache.js": "6afd7ca7251eb91aa6854939f4d504daa992860fd67fd66aec8ac70b2d7e5e7a",
+    "updates.js": "8bf5904ce40b6c9f715655a786db11733bd9fc9845b3bdf2e2c42499bf86ef17"
   }
 }

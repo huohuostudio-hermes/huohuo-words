@@ -15,10 +15,10 @@ from pathlib import Path
 
 if __package__:
     from .catalog import (Invalid, NAME, SOURCES, check_dir, digest, encoded, parse_words,
-                          publish, references, safe_read)
+                          publish, references, safe_read, voice_jobs)
 else:
     from catalog import (Invalid, NAME, SOURCES, check_dir, digest, encoded, parse_words,
-                         publish, references, safe_read)
+                         publish, references, safe_read, voice_jobs)
 
 HERE = Path(__file__).resolve().parent
 SPEAKFLOW = (Path.home() / "Documents/Codex/2026-12-12/"
@@ -332,13 +332,16 @@ def main():
     args = parser.parse_args()
     os.umask(0o077)
     words = safe_read(args.words)
+    jobs = voice_jobs(words)
+    if jobs and (args.repair_to or args.verify_set or args.apply_set):
+        raise SystemExit("三声线词表请通过 public_sync.py 生成和核验，不能套用旧版单声线修复件。")
     if args.repair_to:
         result, _ = prepare(words, args.audio, args.repair_to, limit=args.limit)
     elif args.verify_set or args.apply_set:
         result = verify_set(words, args.audio, args.verify_set or args.apply_set,
                             apply=bool(args.apply_set))
     else:
-        result = audit(references(parse_words(words)[0]), args.audio)
+        result = audit(jobs or references(parse_words(words)[0]), args.audio)
     print(json.dumps(result, ensure_ascii=False))
     return 1 if result.get("failed") or result.get("deferred") else 0
 

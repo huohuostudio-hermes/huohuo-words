@@ -84,7 +84,7 @@
       idx=selected>=0?selected:0;
       if (old && selected<0) {
         stop(false);
-        scope="text";voice=prefs().voice||row()?.voice;
+        scope="text";voice=preferredVoice();
         render();
       } else if (!old && row()) {
         choosePosition();
@@ -169,13 +169,12 @@
     let found=rows.findIndex(r=>r.id===mark?.id);
     idx=found>=0?found:0;
     scope=found>=0 && mark.scope==="sentence" && row()?.sentence?"sentence":"text";
-    voice=prefs().voice||row()?.voice||"ryan";
+    voice=preferredVoice();
     seek=found>=0 && mark.voice===voice ? mark.seconds||0 : 0;
   }
   async function open(date=todayStr(),playNow=true) {
     leave();
-    if(audioEl) audioEl.pause();
-    window.speechSynthesis?.cancel();
+    stopPublicAudio();
     if(typeof leaveGraph==="function")leaveGraph();
     session=null;tab="today";updateBrand(tab);
     active=true;
@@ -418,7 +417,7 @@
     flushNote();stop(false);
     idx+=step;
     if(scope==="sentence" && !row().sentence)scope="text";
-    voice=prefs().voice||row().voice;
+    voice=preferredVoice();
     render();remember(0);play();
   }
   function flushNote(){if(noteTimer){clearTimeout(noteTimer);noteTimer=null;save();}}
@@ -480,7 +479,7 @@
                 b.onclick=()=>{
                   d.close();
                   leave();
-                  prefs().position={id:r.id,date,scope:"text",seconds:0,voice:prefs().voice||r.voice};
+                  prefs().position={id:r.id,date,scope:"text",seconds:0,voice:preferredVoice()};
                   save();open(date);
                 };
                 details.append(b);

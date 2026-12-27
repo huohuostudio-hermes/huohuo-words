@@ -394,6 +394,7 @@ nav button .badge{position:absolute;transform:translate(14px,-4px);background:va
 </div>
 
 
+<div id="voice-warning" role="status" hidden></div>
 <div id="cardDeck" style="display:none">
   <div class="deck-head">
     <div class="deck-left">
@@ -406,6 +407,7 @@ nav button .badge{position:absolute;transform:translate(14px,-4px);background:va
 </div>
 
 <script src="public-data.js"></script>
+<script src="voice-cache.js"></script>
 <script src="progress.js"></script>
 <script src="private-store.js"></script>
 <script src="today.js"></script>
@@ -432,7 +434,6 @@ function toggleUpper(view){
   if(view==="fav")renderFavs();
   else renderGroup(groupWordsOf(curGroupKind));
 }
-function speakArg(w){return "speak('"+jsArg(w.word)+"')";}
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 
 /* ---------- 用户自定义（隐藏/移标签） ---------- */
@@ -1086,6 +1087,7 @@ function focusWord(word){
   else { gRot = rotAxisAngle({x:ax.x/al,y:ax.y/al,z:ax.z/al}, Math.acos(Math.min(1,Math.max(-1,p.z)))); }
 }
 function selectWord(word){
+  stopPublicAudio();
   if(gSelWord===word){ gSelWord=null; }
   else { gSelWord=word; focusWord(word); }
   renderGraph();
@@ -1104,7 +1106,7 @@ function updateCaption(){
     const w=gWords.find(x=>x.word===gSelWord);
     if(w){
       cap.style.display="flex";
-      cap.innerHTML=`<span class="cap-w">${esc(w.word)}</span><span class="cap-z">${esc(w.zh||"")}</span><button class="cap-d" onclick="openGraphDetail()">详情 ›</button>`;
+      cap.innerHTML=`<div class="cap-label"><span class="cap-w">${esc(w.word)}</span><span class="cap-z">${esc(w.zh||"")}</span><button class="cap-d" onclick="openGraphDetail()">详情 ›</button></div>${speakRow(w)}`;
       return;
     }
   }
@@ -1140,6 +1142,7 @@ function graphCardInner(){
 let graphChipsScrollX=0;
 function saveGraphChipsScroll(){const el=document.querySelector('#graphCard .chips');if(el)graphChipsScrollX=el.scrollLeft;}
 function setChainCat(c){
+  stopPublicAudio();
   chainCat=c;gK=1;
   saveGraphChipsScroll();
   const el=$("#graphCard");
@@ -1233,6 +1236,7 @@ if(typeof window.addEventListener==="function")window.addEventListener("resize",
 let graphCollapsed=true;
 try{graphCollapsed=localStorage.getItem("huohuo-words-graph-collapsed")!=="0";}catch(e){}
 function toggleGraph(){
+  stopPublicAudio();
   if(!graphCollapsed){saveGraphChipsScroll();leaveGraph();gFullscreen=false;}
   graphCollapsed=!graphCollapsed;
   try{localStorage.setItem("huohuo-words-graph-collapsed",graphCollapsed?"1":"0");}catch(e){}
@@ -1460,53 +1464,107 @@ function markMastered(w){
 }
 
 /* ---------- 语音 ---------- */
-let voices=[];
-function initVoices(){voices=speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang||""));}
-if("speechSynthesis" in window){initVoices();speechSynthesis.onvoiceschanged=initVoices;}
-let audioEl=null;
-function youdaoSay(s,type,fail){
-  try{
-    if(!audioEl)audioEl=new Audio();
-    audioEl.onerror=function(){audioEl.onerror=null; if(fail)fail();};
-    audioEl.src="https://dict.youdao.com/dictvoice?audio="+encodeURIComponent(s)+"&type="+type;
-    const p=audioEl.play();
-    if(p&&typeof p.catch==="function")p.catch(function(){ if(fail)fail(); });
-  }catch(e){ if(fail)fail(); }
+const publicVoices=["ryan","aiden","heart"];
+const voiceName=v=>v[0].toUpperCase()+v.slice(1);
+function preferredVoice(){
+  const selected=progress.listening?.voice;
+  return publicVoices.includes(selected)?selected:"ryan";
 }
-function speak(word){
-  const o=(word&&typeof word==="object")?word:(WORDS.find(x=>x.word===String(word||"").trim())||null);
-  const s=o?o.word:String(word||"").trim();
-  if(!s)return;
-  // 含空格词（有道发不出的短语/句子）用本地神经语音；失败回退系统 TTS
-  if(o&&/^[a-f0-9]{16}$/.test(o.audioFile||"")){
-    try{
-      if(!audioEl)audioEl=new Audio();
-      audioEl.onerror=function(){audioEl.onerror=null;speakTTS(s);};
-      const meta=window.LibraryAssets?.current?.files[o.audioFile];
-      audioEl.src="audio/"+o.audioFile+".mp3"+(meta?"?h="+meta.sha256:"");
-      const p=audioEl.play();
-      if(p&&typeof p.catch==="function")p.catch(function(){speakTTS(s);});
-    }catch(e){speakTTS(s);}
+function voicePicker(){
+  return `<div class="t-voices public-voices" role="group" aria-label="选择发音">
+    ${publicVoices.map(v=>`<button data-voice="${v}" aria-pressed="${v===preferredVoice()}" onclick="event.stopPropagation();chooseVoice(this)">${voiceName(v)}</button>`).join("")}
+  </div>`;
+}
+function chooseVoice(button){
+  const voice=button.dataset.voice;
+  if(!publicVoices.includes(voice))return;
+  (progress.listening||={}).voice=voice;
+  save();
+  for(const b of document.querySelectorAll(".public-voices [data-voice]"))
+    b.setAttribute("aria-pressed",String(b.dataset.voice===voice));
+  document.dispatchEvent(new CustomEvent("voice-change",{detail:voice}));
+  const row=button.closest(".speakrow");
+  if(!row)return;
+  // Switching voices repeats the exact sense or sentence just heard.
+  const last=publicClip;
+  if(last?.row===row && last.button.isConnected)playPublic(last.text,last.entry,last.button,true,last.field);
+  else row.querySelector(".speak").click();
+}
+const soundIcon=`<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9v6h4l5 4V5L7 9H3Z M16 8a6 6 0 0 1 0 8 M19 5a10 10 0 0 1 0 14"/></svg>`;
+function speakRow(w){
+  return `<div class="speakrow"><button class="speak" aria-label="播放词条" onclick="event.stopPropagation();speak('${jsArg(w.word)}',this)">${soundIcon}</button>${voicePicker()}</div>`;
+}
+function inlineSound(text,label,action,entry){
+  if(!window.LibraryAssets?.hasClip?.(text,entry))return "";
+  if(/[\u3400-\u9fff]/.test(text) && label!=="听此词义")label="听英文片段";
+  return `<button class="inline-sound" onclick="event.stopPropagation();${action}">${soundIcon}${label}</button>`;
+}
+let audioEl=null, publicClip=null, noticeTimer;
+function voiceNotice(message=""){
+  const banner=$("#voice-warning");
+  if(!banner)return;
+  clearTimeout(noticeTimer);
+  banner.hidden=!message;
+  banner.textContent=message;
+  if(message)noticeTimer=setTimeout(()=>{banner.hidden=true;},4000);
+}
+function stopPublicAudio(){
+  if(!publicClip)return;
+  publicClip.button?.removeAttribute("aria-pressed");
+  publicClip=null;
+  voiceNotice();
+  if(audioEl){
+    audioEl.onended=audioEl.onerror=null;
+    audioEl.pause();
+    audioEl.removeAttribute("src");
+    audioEl.load();
+  }
+}
+function speak(word,button){
+  const entry=typeof word==="object"?word:WORDS.find(x=>x.word===word);
+  playPublic(entry?.word||word,entry,button);
+}
+function playPublic(text,entry,button,replay=false,field){
+  if(!text)return;
+  if(typeof window.LibraryAssets?.clip!=="function"){
+    if(window.LibraryAssets)voiceNotice("发音资源未就绪，请联网更新后重开");
     return;
   }
-  if(navigator.onLine===false){speakTTS(s);return;}
-  // 有道真人发音：美音 type=1 → 英音 type=2 → 系统 TTS 本地渲染兜底
-  youdaoSay(s,1,function(){ youdaoSay(s,2,function(){ speakTTS(s); }); });
+  const row=$(cardDeck?"#deckStage .speakrow":"#main .speakrow");
+  if(!row)return;
+  button||=row.querySelector(".speak");
+  if(!replay && publicClip?.button===button && button.hasAttribute("aria-pressed"))return stopPublicAudio();
+  stopPublicAudio();
+  const current=publicClip={text,entry,row,button,field};
+  const voice=preferredVoice(), name=voiceName(voice);
+  const finish=()=>{
+    if(publicClip!==current)return false;
+    button.removeAttribute("aria-pressed");
+    return true;
+  };
+  const failed=err=>{
+    if(!finish())return;
+    voiceNotice(err?.name==="NotAllowedError"?"轻点播放按钮重听":navigator.onLine===false?
+      name+" 的这段发音尚未下载，请联网后重试":name+" 暂时无法播放，请检查网络或稍后重试");
+  };
+  try{
+    const src=LibraryAssets.clip(text,voice,entry,field);
+    if(!src){voiceNotice(name+" 暂无这段发音，请联网同步后重试");return;}
+    if(!audioEl)audioEl=new Audio();
+    audioEl.onended=()=>{if(audioEl.ended)finish();};
+    audioEl.onerror=()=>{if(audioEl.error)failed();};
+    button.setAttribute("aria-pressed","true");
+    audioEl.src=src;
+    audioEl.play()?.catch(failed);
+  }catch(error){failed(error);}
 }
-function speakTTS(word){
-  if(!("speechSynthesis" in window))return;
-  speechSynthesis.cancel();
-  const u=new SpeechSynthesisUtterance(word);
-  u.lang="en-US";u.rate=0.85;u.pitch=1;
-  const en=voices.filter(v=>/^en-US/i.test(v.lang||""));
-  const good=/samantha|google|natural|premium|enhanced|daniel|serena|allison|ava|susan|microsoft|karen|moira|tessa|fiona/i;
-  let pick=en.find(v=>!v.localService&&good.test(v.name||""))
-        ||en.find(v=>!v.localService)
-        ||en.find(v=>good.test(v.name||""))
-        ||en[0]||voices[0];
-  if(pick)u.voice=pick;
-  speechSynthesis.speak(u);
+// Rendering a new page or flipping cards retires the old clip and its callbacks.
+if(typeof MutationObserver==="function"){
+  const voiceWatch=new MutationObserver(()=>{if(publicClip && !publicClip.row.isConnected)stopPublicAudio();});
+  for(const root of [$("#main"),$("#deckStage")])voiceWatch.observe(root,{childList:true});
 }
+window.addEventListener?.("pagehide",stopPublicAudio);
+document.addEventListener?.("visibilitychange",()=>{if(document.hidden)stopPublicAudio();});
 let audioUnlocked=false;
 function unlockAudio(){
   if(audioUnlocked)return;
@@ -1520,17 +1578,10 @@ function unlockAudio(){
     v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,sr,true);
     v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);
     w(36,"data");v.setUint32(40,n*2,true);
-    audioEl.src=URL.createObjectURL(new Blob([buf],{type:"audio/wav"}));
-    const p=audioEl.play();
-    if(p&&p.catch)p.catch(function(){});
-  }catch(e){}
-  // 同时解锁系统 TTS：iOS 非手势调用 speechSynthesis 会被静音，需在手势内 speak 一次
-  try{
-    if("speechSynthesis" in window){
-      const u=new SpeechSynthesisUtterance("a");
-      u.volume=0;
-      speechSynthesis.speak(u);
-    }
+    const url=URL.createObjectURL(new Blob([buf],{type:"audio/wav"}));
+    audioEl.src=url;
+    const release=()=>URL.revokeObjectURL(url);
+    Promise.resolve(audioEl.play()).then(release,release);
   }catch(e){}
 }
 
@@ -1661,7 +1712,7 @@ function renderMCQ(){
     <div class="qcard mcqcard" onpointerdown="mcqDown(event)" onpointerup="mcqUp(event)" onpointercancel="mcqCancel(event)">
       <div class="qword">${esc(dispWord(w.word))}</div>
       <div class="qipa">${w.ipa?"/"+esc(w.ipa)+"/":""}</div>
-      <div class="speakrow"><button class="speak" onclick="${speakArg(w)}">🔊</button></div>
+      ${speakRow(w)}
       <div class="qhint">选出正确的中文意思</div>
       <div class="options" id="opts">${opts.map((o,i)=>`
         <button class="option" data-i="${i}" onclick="answerMCQ(${i})">
@@ -1702,6 +1753,7 @@ function answerMCQ(i){
 /* ===== 学习页：略过 / 删除当前词 ===== */
 let mcqSwipeState=null;
 function mcqDown(e){
+  if(e.target?.closest?.("button,summary"))return;
   if(e.pointerType==="mouse"&&e.button!==0)return;
   const el=e.currentTarget;
   if(el&&el.setPointerCapture){try{el.setPointerCapture(e.pointerId);}catch(_){}}
@@ -1753,6 +1805,7 @@ function refillMCQ(){
 /* ===== 拼写页：略过 / 删除当前词 ===== */
 let spellSwipeState=null;
 function spellDown(e){
+  if(e.target?.closest?.("button,summary"))return;
   if(e.pointerType==="mouse"&&e.button!==0)return;
   if(e.target&&e.target.closest&&e.target.closest(".spellbox"))return;
   const el=e.currentTarget;
@@ -1802,12 +1855,12 @@ function renderExplain(wrong){
       ${wrong?'<div class="wrongnote">⚠️ 刚才选错了，记住它</div>':'<div class="rightnote">✓ 回答正确</div>'}
       <div class="qword" style="font-size:28px">${esc(dispWord(w.word))}</div>
       <div class="qipa">${w.ipa?"/"+esc(w.ipa)+"/":""}</div>
-      <div class="speakrow"><button class="speak" onclick="${speakArg(w)}">🔊</button></div>
+      ${speakRow(w)}
       <div class="zh">${esc(w.zh)}</div>
       <button class="detailbtn" onclick="openDetail('${jsArg(w.word)}','backToExplain')">📖 详情</button>
       <div class="detail"><span class="k">定义</span>${esc(w.def||"")}</div>
       ${contextBlock(w)}
-      ${w.example?`<div class="example"><span class="k" style="color:var(--muted);font-size:12px">🎧 例子</span>${esc(w.example)}</div>`:""}
+      ${exampleBlock(w)}
       ${wrong?`<button class="btn primary" onclick="nextExplain()">重新选择</button>`:`<button class="btn primary" onclick="nextExplain()">下一个</button>`}
     </div>`;
 }
@@ -1844,7 +1897,7 @@ function renderSpell(){
     <div class="qcard spellcard" onpointerdown="spellDown(event)" onpointerup="spellUp(event)" onpointercancel="spellCancel(event)">
       <div class="qzh">${esc(w.zh)}</div>
       <div class="qipa" style="color:var(--muted)">${w.ipa?"/"+esc(w.ipa)+"/":""}</div>
-      <div class="speakrow"><button class="speak" onclick="${speakArg(w)}">🔊</button></div>
+      ${speakRow(w)}
       <div class="qhint">拼出这个单词的英文</div>
       <div class="spellbox">
         <input id="spellInput" type="text" autocapitalize="none" autocorrect="off" spellcheck="false"
@@ -1873,7 +1926,7 @@ function toggleHint(){
     <div class="zh" style="font-size:18px">${esc(w.zh)}</div>
     <div class="detail"><span class="k">定义</span>${esc(w.def||"")}</div>
     ${contextBlock(w)}
-    ${w.example?`<div class="example"><span class="k" style="color:var(--muted);font-size:12px">🎧 例子</span>${esc(w.example)}</div>`:""}`;
+    ${exampleBlock(w)}`;
   if(btn)btn.textContent="提示";
 }
 function submitSpell(){
@@ -1929,8 +1982,8 @@ function renderSpellExplain(){
       ${session.spellExplainNote==="wrong"?`<button class="detailbtn" onclick="openDetail('${jsArg(w.word)}','backToSpellExplain')">📖 详情</button>`:""}
       <div class="detail"><span class="k">定义</span>${esc(w.def||"")}</div>
       ${contextBlock(w)}
-      ${w.example?`<div class="example"><span class="k" style="color:var(--muted);font-size:12px">🎧 例子</span>${esc(w.example)}</div>`:""}
-      <div class="speakrow"><button class="speak" onclick="${speakArg(w)}">🔊</button></div>
+      ${exampleBlock(w)}
+      ${speakRow(w)}
       <button class="btn primary" onclick="retrySpell()">再拼一次</button>
     </div>`;
 }
@@ -2180,7 +2233,7 @@ function hlText(text, word){
   if(!word)return escText;
   return escText.replace(new RegExp("("+escapeRe(word)+")","gi"),'<mark class="hl">$1</mark>');
 }
-function sourceCard(s,w){
+function sourceCard(s,w,index){
   const branchWords=[...new Set((s.branches||[]).map(b=>resolveWord(b.word)).filter(Boolean))];
   const branchArr=esc(JSON.stringify(branchWords));
   const branches=(s.branches||[]).map(b=>{
@@ -2190,7 +2243,7 @@ function sourceCard(s,w){
     return `<span class="chip" style="cursor:pointer" onclick="event.stopPropagation();openBranchWord('${jsArg(kw)}','${jsArg(zh)}',${branchArr})">${lbl}</span>`;
   }).join("");
   return `<div class="menu-card" style="padding:18px;margin-top:12px">
-    <div style="font-size:14.5px;line-height:1.7">${hlText(s.text,w.word)}</div>
+    <div style="font-size:14.5px;line-height:1.7">${hlText(s.text,w.word)}${inlineSound(s.text,"听原文","playSource("+index+",this)",s)}</div>
     ${s.translation?`<div style="color:var(--muted);font-size:13px;margin-top:8px;line-height:1.6">${esc(s.translation)}</div>`:""}
     ${branches?`<div class="chips" style="margin-top:10px">${branches}</div>`:""}
     <div style="color:var(--faint);font-size:11px;margin-top:8px">${esc(s.date||"")}</div>
@@ -2203,7 +2256,7 @@ let srcChipsScroll=[];
 function renderSources(word, back){
   const w=WORDS.find(x=>x.word===word);if(!w)return;
   srcCtx={word:word, back:back||"renderList"};
-  const list=sourcesOf(w);
+  const list=srcCtx.list=sourcesOf(w);
   const backFn=back||"renderList";
   $("#main").innerHTML=`
     <div class="topbar">
@@ -2213,9 +2266,10 @@ function renderSources(word, back){
     <div class="qcard" style="padding-bottom:14px">
       <div class="qword" style="font-size:24px">${esc(dispWord(w.word))}</div>
       <div class="zh">${esc(w.zh)}</div>
+      ${speakRow(w)}
       <div class="detail" style="margin-top:6px;margin-bottom:0"><span class="k">共 ${list.length} 处语境</span></div>
     </div>
-    ${list.length?list.map(s=>sourceCard(s,w)).join(""):`<div class="empty">还没有其他语境</div>`}
+    ${list.length?list.map((s,i)=>sourceCard(s,w,i)).join(""):`<div class="empty">还没有其他语境</div>`}
   `;
   if(restoreSrcScroll){
     restoreSrcScroll=false;
@@ -2249,7 +2303,6 @@ function openBranchWord(bw, zh, branchWords){
 function renderBranchWord(word, zh, back){
   const backFn=back||"backToSources";
   const q=encodeURIComponent(String(word||"").trim()).replace(/'/g,"%27");
-  const speakFn=speakArg({word:word});
   $("#main").innerHTML=`
     <div class="topbar">
       <button class="backbtn" onclick="${backFn}()">← 返回</button>
@@ -2258,16 +2311,33 @@ function renderBranchWord(word, zh, back){
     <div class="qcard detailcard">
       <div class="qword" style="font-size:30px">${esc(word||"")}</div>
       ${zh?`<div class="zh">${esc(zh)}</div>`:""}
-      <div class="speakrow"><button class="speak" onclick="${speakFn}">🔊</button></div>
-      <div class="detail" style="margin-top:10px"><span class="k">提示</span>该词尚未收录进词库，可点下方按钮跳转词典查看完整释义与发音。</div>
+      ${speakRow({word})}
+      <div class="detail" style="margin-top:10px"><span class="k">提示</span>该词尚未收录进词库，可点下方按钮跳转词典查看完整释义。</div>
       <div class="card-actions" style="margin-top:14px">
         <button class="cardbtn" onclick="window.open('https://dict.youdao.com/result?word=${q}&lang=en','_blank')">🔍 查词典</button>
       </div>
     </div>`;
 }
-function contextBlock(w){
+function playSource(index,button){
+  const s=srcCtx?.list?.[index];
+  if(s)playPublic(s.text,s,button);
+}
+function playField(word,field,index,button){
+  const w=WORDS.find(x=>x.word===word);
+  const entry=index?w?.senses?.[index]:w;
+  if(entry?.[field])playPublic(entry[field],entry,button,false,field);
+}
+function sentenceButton(w,field,index,label){
+  return inlineSound(w[field],label,`playField('${jsArg(index?detailWord:w.word)}','${field}',${index},this)`,w);
+}
+function exampleBlock(w,index=0){
+  if(!w.example)return "";
+  const button=sentenceButton(w,"example",index,"听例句");
+  return `<div class="example"><span class="k">${button?"例句":"例子"}</span>${esc(w.example)}${button}</div>`;
+}
+function contextBlock(w,index=0){
   if(!w.context)return "";
-  let h=`<div class="detail"><span class="k">源自</span>${esc(w.context)}</div>`;
+  let h=`<div class="detail"><span class="k">源自</span>${esc(w.context)}${sentenceButton(w,"context",index,"听原句")}</div>`;
   if(w.contextZh)h+=`<div class="detail trans"><span class="k">译文</span>${esc(w.contextZh)}</div>`;
   return h;
 }
@@ -2293,6 +2363,7 @@ function swipeDetail(dir){
   suppressClickUntil=Date.now()+350;
 }
 function detailDown(e){
+  if(e.target?.closest?.("button,summary"))return;
   if(e.pointerType==="mouse"&&e.button!==0)return;
   const el=e.currentTarget;
   if(el&&el.setPointerCapture){try{el.setPointerCapture(e.pointerId);}catch(_){}}
@@ -2313,13 +2384,13 @@ function otherSenses(w){
   if(!senses.length)return "";
   return `<details class="more-meanings"><summary>其他释义与原句 · ${senses.length}</summary>${senses.map((s,i)=>`
     <section><b>${esc(s.zh||s.word)}</b>
-    <button class="speak" aria-label="听这个词义的发音" onclick="playSense(${i+1})">🔊</button>
-    ${s.def?`<div class="detail">${esc(s.def)}</div>`:""}${contextBlock(s)}
-    ${s.example?`<div class="example">${esc(s.example)}</div>`:""}</section>`).join("")}</details>`;
+    ${inlineSound(s.word,"听此词义",`playSense(${i+1},this)`,s)}
+    ${s.def?`<div class="detail">${esc(s.def)}</div>`:""}${contextBlock(s,i+1)}
+    ${exampleBlock(s,i+1)}</section>`).join("")}</details>`;
 }
-function playSense(i){
+function playSense(i,button){
   const item=WORDS.find(x=>x.word===detailWord)?.senses?.[i];
-  if(item)speak(item);
+  if(item)speak(item,button);
 }
 function openDetail(word, back){
   if(Date.now()<suppressClickUntil)return;
@@ -2347,11 +2418,11 @@ function openDetail(word, back){
       <button class="card-fav ${fav?"on":""}" onclick="event.stopPropagation();toggleFav('${jsArg(w.word)}');openDetail('${jsArg(w.word)}','${backFn}')">${fav?"★":"☆"}</button>
       <div class="qword" style="font-size:30px">${esc(dispWord(w.word))}</div>
       <div class="qipa">${w.ipa?"/"+esc(w.ipa)+"/":""}</div>
-      <div class="speakrow"><button class="speak" onclick="${speakArg(w)}">🔊</button></div>
+      ${speakRow(w)}
       <div class="zh">${esc(w.zh)}</div>
       <div class="detail"><span class="k">定义</span>${esc(w.def||"")}</div>
       ${contextBlock(w)}
-      ${w.example?`<div class="example"><span class="k" style="color:var(--muted);font-size:12px">🎧 例子</span>${esc(w.example)}</div>`:""}
+      ${exampleBlock(w)}
       ${otherSenses(w)}
       <button class="btn" style="margin:4px 0 10px" onclick="renderSources('${jsArg(w.word)}','${backFn}')">📚 其他源自${srcCount>0?` · ${srcCount} 处语境`:""}</button>
       <div style="color:var(--faint);font-size:12px;margin-top:6px">${stTxt}${dateTxt}</div>
@@ -2670,6 +2741,7 @@ function cancelFavSelected(){
 
 /* ---------- 我的 ---------- */
 function renderMe(){
+  stopPublicAudio();
   window.Today?.leave();
   if(typeof leaveGraph==="function")leaveGraph();
   session=null;
@@ -2681,6 +2753,12 @@ function renderMe(){
       <button class="backbtn" onclick="switchTab('study')">← 返回</button>
       <div class="t">设置</div>
     </div>
+    <div class="panel">
+      <h3>发音声线</h3>
+      ${voicePicker()}
+      <p class="t-muted">词网、单词本、练习和今日收藏共用这个选择。首次使用默认 Ryan。</p>
+    </div>
+    <div class="panel" id="voice-offline"></div>
     ${window.Today?.connection()||""}
     <div class="panel">
       <h3>每日学习目标</h3>
@@ -2726,6 +2804,7 @@ function renderMe(){
       <button class="btn small warn" style="flex:0 0 auto;width:auto;padding:8px 12px" data-word="${esc(word)}" onclick="permaDelete(this.dataset.word);renderMe()">彻底删除</button>
     </div>`,"hidden");
   }
+  window.VoiceCache?.mount($("#voice-offline"));
   window.Today?.settingsReady();
 }
 function setDailyInput(v){
@@ -2739,11 +2818,11 @@ function setDailyInput(v){
 function exportData(){return Today.backup();}
 function importData(){return Today.restore();}
 function updateApp(btn){return AppUpdates.manual(btn);}
-const APP_VERSION="3.0.0";
+const APP_VERSION="3.1.0";
 const APP_NOTES=[
-  "今日收藏可听三种声音，支持跟读、原句和离线保存。",
-  "词网按需加载，长列表和搜索更快，同词可保留多个原句。",
-  "备份可加密恢复，更新失败时保留上一份可用内容。"
+  "词网、单词本、练习和今日收藏共用 Ryan、Aiden、Heart 三种声线，默认 Ryan。",
+  "轻点声线可换人重听，原句和例句也能播放。下次打开会记住选择。",
+  "可在设置里下载词库发音，断网也能练习。"
 ];
 function renderNotes(notes){
   const arr=(notes||[]).filter(n=>n);
@@ -2817,6 +2896,7 @@ async function tryUnlock(){
   }
 }
 function lockNow(){
+  stopPublicAudio();
   window.Today?.leave();
   try{localStorage.removeItem(UNLOCK_KEY);}catch(e){}
   showLock();
@@ -2831,6 +2911,7 @@ function checkLock(){
 /* ---------- 导航 ---------- */
 let tab="study";
 function switchTab(t){
+  stopPublicAudio();
   window.Today?.leave();
   if(t!=="study" && !libraryReady)t="study";
   session=null;
@@ -2883,6 +2964,7 @@ function openDeck(){
   openDeckFrom(base, chainCat==="全部"?"还没有单词":"「"+chainCat+"」还没有单词");
 }
 function openDeckFrom(base, emptyMsg){
+  stopPublicAudio();
   const pool=shuffle(base||[]);
   const n=Math.min(5, pool.length);
   if(n===0){ alert(emptyMsg||"还没有单词"); return; }
@@ -2902,6 +2984,7 @@ function openGroupDeck(kind){
   openDeckFrom(words, words.length===0?"所有日期都已折叠，先展开一个日期再抽卡":(kind==="mastered"?"还没有已掌握的单词":"还没有已学习的单词"));
 }
 function closeDeck(){
+  stopPublicAudio();
   cardDeck=null;
   const el=$("#cardDeck"); if(el)el.style.display="none";
 }
@@ -2924,7 +3007,7 @@ function renderDeckCard(animate){
       <div class="pc-suit-bg">${suit}</div>
       <div class="pc-backword">${esc(dispWord(w.word))}</div>
       <div class="pc-backipa">${w.ipa?esc(w.ipa):""}</div>
-      <div class="speakrow" style="margin:8px 0 4px"><button class="speak" onclick="event.stopPropagation();${speakArg(w)}">🔊</button></div>
+      ${speakRow(w)}
       <div class="pc-zh">${esc(w.zh||"")}</div>
       <button class="pc-detail" onclick="event.stopPropagation();deckDetail('${jsArg(w.word)}')">📖 详情 ›</button>
       ${w.def?`<div class="pc-def">${esc(w.def)}</div>`:""}
@@ -2942,12 +3025,13 @@ function deckTap(){
   if(Date.now()<deckSuppressClick)return;
   if(!cardDeck)return;
   cardDeck.flipped=!cardDeck.flipped;
-  if(cardDeck.flipped)speak(cardDeck.cards[cardDeck.idx].w);
   renderDeckCard(false);
+  if(cardDeck.flipped)speak(cardDeck.cards[cardDeck.idx].w);
+  else stopPublicAudio();
 }
-function deckDown(e){ deckDownX=e.clientX; deckDownY=e.clientY; if(e.currentTarget&&e.currentTarget.setPointerCapture){try{e.currentTarget.setPointerCapture(e.pointerId);}catch(_){}} }
+function deckDown(e){ if(e.target?.closest?.("button"))return; deckDownX=e.clientX; deckDownY=e.clientY; if(e.currentTarget&&e.currentTarget.setPointerCapture){try{e.currentTarget.setPointerCapture(e.pointerId);}catch(_){}} }
 function deckUp(e){
-  if(!cardDeck)return;
+  if(!cardDeck||e.target?.closest?.("button"))return;
   const dx=e.clientX-deckDownX, dy=e.clientY-deckDownY;
   if(Math.abs(dx)>40 && Math.abs(dx)>Math.abs(dy)*1.3){
     deckSuppressClick=Date.now()+350;
@@ -2955,6 +3039,7 @@ function deckUp(e){
   }
 }
 function deckGo(dir){
+  stopPublicAudio();
   if(!cardDeck)return;
   const n=cardDeck.cards.length;
   cardDeck.idx=(cardDeck.idx+dir+n)%n;
@@ -3005,7 +3090,7 @@ async function loadLibrary(){
     if($("#loading-words"))renderMenu();
   }
 }
-if(!libraryReady&&!(window.ProgressGuard&&window.LibraryAssets&&window.PrivateStore&&window.Today&&window.AppUpdates)){
+if(!libraryReady&&!(window.ProgressGuard&&window.LibraryAssets&&window.VoiceCache&&window.PrivateStore&&window.Today&&window.AppUpdates)){
   $("#app").innerHTML='<main><div class="panel"><h3>程序资源尚未完整下载</h3><p>本机进度未更改。请联网后重试，不需要清除数据。</p>'+
     '<button id="retry-program" class="btn primary" onclick="location.reload()">重新打开</button></div></main>';
   navigator.serviceWorker?.register("./sw.js",{updateViaCache:"none"}).catch(()=>{});

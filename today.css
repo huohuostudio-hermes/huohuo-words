@@ -88,7 +88,29 @@ textarea.t-input{resize:vertical;min-height:88px}
 .t-examples,.more-meanings{text-align:left;line-height:1.6;font-size:14px}
 .t-examples small{color:var(--soft)}
 .more-meanings section{border-top:1px solid var(--border);margin:8px 0;padding:14px 0}
-.more-meanings .speak{margin-left:12px;vertical-align:middle;width:32px;height:32px;font-size:15px}
+.public-voices{--surface:#18181a;--soft:#cdc4ae;--line:var(--border);gap:5px}
+.public-voices button,.inline-sound,.speak{cursor:pointer;touch-action:manipulation;-webkit-appearance:none}
+.public-voices button{min-width:0;letter-spacing:.1px}
+.speakrow{align-items:center;gap:9px;width:100%;max-width:320px;margin:10px auto 12px}
+.speakrow .public-voices{flex:1;min-width:0}
+.speakrow .public-voices button{height:40px;font-size:13px}
+.speak{flex:none;padding:0}
+.speak svg{width:23px;height:23px}
+.inline-sound{display:inline-flex;vertical-align:middle;align-items:center;gap:4px;border:0;color:var(--accent2);
+  background:none;font:inherit;font-size:13px;font-weight:550;line-height:1.2;white-space:nowrap;
+  padding:0 7px;min-height:36px;margin-left:4px;border-radius:12px}
+.inline-sound svg{width:17px;height:17px}
+.speak[aria-pressed],.inline-sound[aria-pressed]{color:#201608;background:var(--accent)}
+.example .k{display:block;color:var(--muted);font-size:12px;margin-bottom:3px}
+.gcaption{flex-direction:column;gap:5px;background:rgba(16,15,14,.94)}
+.gcaption .cap-label{display:flex;align-items:center;gap:8px;width:100%}
+.gcaption .speakrow{margin:0}
+.gcaption .cap-d{min-height:34px}
+.fullscreen .gcaption{bottom:calc(10px + env(safe-area-inset-bottom))}
+#voice-warning{position:fixed;bottom:calc(20px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);
+  width:max-content;max-width:90%;border:1px solid var(--border2);border-radius:16px;z-index:1001;
+  padding:12px 16px;text-align:center;background:#201d17;color:var(--accent2);box-shadow:var(--shadow);
+  line-height:1.55;font-size:14px;pointer-events:none}
 header .brand{min-width:0;flex:1}
 header .logo{flex:none}
 header .brand>div:nth-child(2){min-width:0}

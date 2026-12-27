@@ -845,6 +845,8 @@ def main():
     if options.out.resolve().is_relative_to(options.source.resolve()):
         raise Invalid("输出不能放在输入目录内")
     previous = safe_read(options.out) if options.out.exists() else None
+    if previous and any("clips" in w for w in parse_words(previous)[0]):
+        raise SystemExit("不能用仅含文字的结果覆盖三声线词表，请改用 public_sync.py 或另选隔离输出目录。")
     data = compile_words(options.source, previous)
     changed = publish(options.out, data)
     words, sources = parse_words(data)

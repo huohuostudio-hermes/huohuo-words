@@ -1,6 +1,6 @@
 "use strict";
 // Recompute via tools/stamp.py. Only a verified, complete shell can become active.
-const MANIFEST_SHA = "1c782f52231d61ec516a25ea07b151fc585e784d3574e2b8ba85bfe6aa5d6326";
+const MANIFEST_SHA = "b22d699364476233ccbfb9a0bc9d3fda89bd1666cdb07f9f302bab29d1d0dc5d";
 const ROOT = new URL(self.registration.scope);
 const PREFIX = "huohuo-shell-v3:" + ROOT.pathname + ":";
 const SHELL = PREFIX + MANIFEST_SHA;
@@ -15,7 +15,9 @@ const immutable = async (path, hash) => {
   return response;
 };
 async function digest(response) {
-  const bytes = await response.arrayBuffer();
+  return digestBytes(await response.arrayBuffer());
+}
+async function digestBytes(bytes) {
   const hash = await crypto.subtle.digest("SHA-256", bytes);
   return Array.from(new Uint8Array(hash), b => b.toString(16).padStart(2,"0")).join("");
 }
@@ -70,32 +72,40 @@ async function shell(request, file) {
 }
 async function sound(request, key) {
   const hash = key.searchParams.get("h");
-  if (hash && !hex.test(hash)) return unavailable();
+  if (key.search && (!hex.test(hash) || key.search !== "?h="+hash)) return unavailable();
   const cache = await caches.open(AUDIO);
   const full = new Request(key.href);
-  let response = await cache.match(full);
-  if (!response) {
+  // A range request must never persist a fragment. Verify the whole file even
+  // on cache hits, then serve the requested slice from these same bytes.
+  const valid = async response => {
+    if (response?.status !== 200 || !/^audio\/(mpeg|mp3)(?:;|$)/i.test(response.headers.get("Content-Type")||""))
+      return null;
+    const bytes = await response.arrayBuffer();
+    if (bytes.byteLength < 80 || (hash && await digestBytes(bytes) !== hash)) return null;
+    return bytes;
+  };
+  const hit = hash && await cache.match(full);
+  const stored = hit && await valid(hit).catch(()=>null);
+  let data = stored;
+  if (hit && !stored) await cache.delete(full).catch(()=>{});
+  if (!data) {
     try {
-      const fresh = await fetch(full,{cache:"no-store",credentials:"omit",redirect:"error"});
-      if (fresh.status !== 200 || !/^audio\/(mpeg|mp3)/i.test(fresh.headers.get("Content-Type")||"")
-        || (hash && await digest(fresh.clone()) !== hash)) return unavailable();
-      const body = await fresh.arrayBuffer();
-      if (body.byteLength < 80) return unavailable();
-      response = new Response(body, {headers:{"Content-Type":"audio/mpeg",
-        "Content-Length":String(body.byteLength),"Accept-Ranges":"bytes"}});
-      // Never persist unverified legacy bytes.
-      if (hash) await cache.put(full,response.clone()).catch(() => {});
+      data = await valid(await fetch(full,{cache:"no-store",credentials:"omit",redirect:"error",
+        referrerPolicy:"no-referrer",signal:request.signal}));
     } catch {
+      if (request.signal.aborted) return unavailable();
       // Legacy v14 might have a valid downloaded file, or an HTML error page. Verify first.
       const old = await caches.match(key.origin + key.pathname, {cacheName:"huohuo-words-v14"});
-      if (!old || old.status !== 200 || !hash || await digest(old.clone()) !== hash) return unavailable();
-      response = old;
+      data = hash && await valid(old);
     }
+    if (!data) return unavailable();
   }
+  const size = data.byteLength;
+  const response = new Response(data, {headers:{"Content-Type":"audio/mpeg",
+    "Content-Length":String(size),"Accept-Ranges":"bytes"}});
+  if (!stored && hash) await cache.put(full,response.clone()).catch(()=>{});
   const range = request.headers.get("Range");
   if (!range) return response;
-  const data = await response.arrayBuffer();
-  const size = data.byteLength;
   const m = /^bytes=(\d*)-(\d*)$/.exec(range);
   const fail = () => new Response(null,{status:416,headers:{"Content-Range":"bytes */"+size}});
   if (!m || (!m[1] && !m[2])) return fail();
