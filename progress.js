@@ -53,6 +53,19 @@
           check(s.sentence.trim() && Number.isSafeInteger(s.start) && Number.isSafeInteger(s.end) &&
             s.start>=0 && s.end>=s.start && s.end<=s.sentence.length && s.word===s.sentence.slice(s.start,s.end));
           check(s.type==="word" ? !!s.word : s.start===0 && s.end===0);
+          if(s.choice!==undefined)check(safeText(s.choice) && s.choice.length<=42);
+          for(const key of ["parent","insight"]){
+            const source=s[key];
+            if(source===undefined)continue;
+            check(object(source) && ["meaning","pattern","usage","provider"].every(field=>safeText(source[field])));
+            check(source.meaning.length<=42 && source.pattern.length<=110 && source.usage.length<=180 &&
+              /^[a-zA-Z0-9 -]{1,32}$/.test(source.provider));
+            if(key==="parent")check((source.scope===undefined || ["text","sentence","example"].includes(source.scope)) &&
+              safeText(source.sentence) && safeText(source.word) && !!source.word &&
+              Number.isSafeInteger(source.start) && Number.isSafeInteger(source.end) &&
+              source.start>=0 && source.end<=source.sentence.length && source.end>source.start &&
+              source.sentence.slice(source.start,source.end)===source.word && safeText(source.choice) && source.choice.length<=42);
+          }
           check(object(s.media));
           for (const [voice,m] of Object.entries(s.media)) {
             check(["ryan","aiden","heart"].includes(voice) && object(m) && /^[a-f0-9]{64}$/.test(m.sha256) &&

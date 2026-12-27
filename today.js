@@ -76,7 +76,7 @@
   function refresh(what) {
     if (by("today-listen")) by("today-listen").innerHTML=summary();
     if (by("private-panel")) {
-      if (what==="device") by("private-panel").outerHTML=connection();
+      if (what==="device" && !!by("private-sync")!==store.paired) by("private-panel").outerHTML=connection();
       updateSettings();
     }
     if (by("t-status")) by("t-status").textContent=store.status;
@@ -102,7 +102,7 @@
         } else refreshPlayer();
       }
     }
-    if (what==="cache") refreshPlayer();
+    if (what==="cache" || what==="status") refreshPlayer();
   }
   function start() {
     if (!starting) {
@@ -211,7 +211,7 @@
   function freeze(){
     autoplayOnArrival=false;
     if(listening())pause();
-    else if(mode!=="paused" && row()){mode="paused";refreshPlayer();}
+    else if(mode!=="paused" && row()){mode="paused";message="";refreshPlayer();}
   }
   function backToSource(){
     if(deferred){deferred=false;refresh("data");}
@@ -222,6 +222,7 @@
     return `<div class="t-help">
       ${hint && hintLevel<2?`<button class="t-link" id="t-hint" data-action="hint">${Reader.icon("hint",16)} ${hintLevel?"看提示义":"提示"}</button>`:""}
       ${zh?`<button class="t-zh" id="t-zh" data-action="translation" aria-expanded="${reveal}">${reveal?"收起译文":"显示译文"}</button>`:""}
+      ${LessonSchema.ranges(text).length>1?`<button class="t-link" data-study="analyze-today">拆解这句</button>`:""}
       <button class="t-link t-pref" id="t-guess" data-action="guess" aria-label="切换先猜再看与双语显示" aria-pressed="${guessing()}">${guessing()?"先猜再看":"双语显示"}${Reader.icon("refresh",13)}</button>
     </div>${reveal && zh?`<div class="t-answer">${esc(zh)}</div>`:hint && hintLevel===2?`<div class="t-clue">${esc(text.slice(hint.start,hint.end))} · ${esc(hint.meaning)}</div>`:""}`;
   }
@@ -263,7 +264,7 @@
         ${store.paired?'':`<button class="btn ${store.list().length?'':'primary'}" id="t-pair" data-action="pair">配对 Mac</button>`}
         <button class="btn" data-action="import">从「文件」导入离线包</button></section>`;
     } else {
-      const text=r[scope], feedback=review(r.id).feedback, tiny=text.length>100;
+      const text=r[scope], observations=prefs().reviews?.[r.id]||{}, feedback=observations.feedback, tiny=text.length>100;
       content=`<section id="t-player" class="t-player">
         <div class="t-between"><span class="t-meta">${idx+1} / ${rows.length} <i></i> ${timeText(r.starredAt)} · ${kind[r.kind]}</span>
           <button class="t-link" data-action="pin" id="t-pin">${icon(pinned(r.id)?"check":"keep",16)}${pinned(r.id)?"已保存":"存离线"}</button></div>
@@ -274,7 +275,8 @@
           <div id="t-translate">${translation(r)}</div>
         </div>
         <div class="t-voices" aria-label="选择发音">${voices.map(v=>`<button data-action="voice" data-value="${v}" id="voice-${v}" aria-pressed="${v===voice}"><i></i>${fmt(v)}</button>`).join("")}</div>
-        <div id="t-source" class="t-muted"></div>
+        <div class="t-muted t-availability"><span id="t-source"></span><button type="button" class="t-link" id="t-system" data-study="system-today" hidden>系统朗读</button></div>
+        <div id="s-outside" role="status"></div>
         <div class="t-track"><span id="t-now">0:00</span><input id="t-seek" type="range" min="0" step="0.01" value="0" max="1" aria-label="播放位置"><span id="t-end">0:00</span></div>
         <div class="t-controls">
           <button class="t-icon" data-action="again" id="t-again" aria-label="重听">${icon("again")}</button>
@@ -289,10 +291,10 @@
       <section class="t-feedback">
         <button data-action="feedback" data-value="again" aria-pressed="${feedback==="again"}">再练练</button>
         <button data-action="feedback" data-value="known" aria-pressed="${feedback==="known"}">记住了</button>
-        <button data-action="note" id="t-note-open">${icon("note",17)} ${review(r.id).note?"看笔记":"写笔记"}</button>
+        <button data-action="note" id="t-note-open">${icon("note",17)} ${observations.note?"看笔记":"写笔记"}</button>
       </section>
-      <textarea id="t-note" class="t-input" placeholder="给自己留一句提示" aria-label="我的笔记" maxlength="4000" hidden>${esc(review(r.id).note||"")}</textarea>
-      ${r.examples?.length?`<details class="panel t-examples"><summary>例句 · ${r.examples.length}</summary><div id="s-outside" role="status"></div>${r.examples.map((e,i)=>Reader.example(e,i,r.id,!guessing())).join("")}</details>`:""}`;
+      <textarea id="t-note" class="t-input" placeholder="给自己留一句提示" aria-label="我的笔记" maxlength="4000" hidden>${esc(observations.note||"")}</textarea>
+      ${r.examples?.length?`<details class="panel t-examples"><summary>例句 · ${r.examples.length}</summary>${r.examples.map((e,i)=>Reader.example(e,i,r.id,!guessing())).join("")}</details>`:""}`;
     }
     by("main").innerHTML=`<div class="t-view" id="today-view">${header}${content}${sync}</div>`;
     if(expanded && document.querySelector(".t-examples"))document.querySelector(".t-examples").open=true;
@@ -319,7 +321,10 @@
     const m=clip();
     const source=m?.source==="original"?"当次发音":m?.source==="generated"?"重新合成":"";
     by("t-source").textContent=m?.state==="ready" ? source+" · "+(store.has(m)?"已下载":"未下载") :
-      m?.state==="onDemand"?"按需准备 · 轻点播放申请":m?.state==="failed"?"准备失败 · 点播放重试":"Mac 正在准备";
+      !store.homeAvailable?"专用声音未下载":
+      m?.state==="onDemand"?"按需准备 · 轻点播放申请":m?.state==="failed"?"准备失败 · 点播放重试":
+      m?.state==="waiting"?"Mac 正在准备":"专用声音未下载";
+    by("t-system").hidden=store.has(m) || !Reader.canReadLocally || LessonSchema.ranges(row()[scope]).length<2;
     for(const v of voices) {
       const b=by("voice-"+v);
       b.setAttribute("aria-pressed",String(v===voice));
@@ -451,6 +456,10 @@
     } catch(e) {
       if(turn!==generation||!active)return;
       mode="idle";message=e.name==="NotAllowedError"?"请轻点播放继续":shortError(e);
+      if(!store.has(clip()) && !store.homeAvailable && /未下载|Mac 正在准备|暂时连不上 Mac|尚未配对/.test(message)){
+        message=Reader.canReadLocally && LessonSchema.ranges(row()[scope]).length>=2?
+          "专用声音未下载，可点上方「系统朗读」":"专用声音未下载，连接 Mac 后可补齐";
+      }
       refreshPlayer();
     }
   }
@@ -511,7 +520,7 @@
       if(shelf) {
         list.replaceChildren();
         const items=Reader.saved().filter(s=>s.type===(shelf===1?"word":"example") &&
-          [s.word,s.sentence,s.meaning,s.lemma,s.translation].some(t=>t.toLocaleLowerCase().includes(term)));
+          [s.word,s.sentence,s.meaning,s.lemma,s.translation,s.parent?.word||"",s.insight?.meaning||""].some(t=>t.toLocaleLowerCase().includes(term)));
         let i=0;
         const page=()=>{
           for(const s of items.slice(i,i+40)){

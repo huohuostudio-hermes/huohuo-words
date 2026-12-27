@@ -1,4 +1,5 @@
-/* Private stars never enter WORDS, the public SW, analytics, browser speech, or a URL. */
+/* Private stars never enter WORDS, the public SW, analytics, or a URL.
+   Reader may speak a user-selected item with an explicitly local voice. */
 (() => {
   "use strict";
   const VOICES = ["ryan","aiden","heart"], SCOPES = ["text","sentence"];
@@ -7,11 +8,16 @@
   const maxFile = 64*1024*1024, autoBudget = 48*1024*1024;
   const dbName = "huohuo-private-v1:" + new URL("./",location.href).pathname;
   let db, opening, device, stream, cursor=0, lastSync=0, clearedAt=0, syncing, loadingMedia;
-  let state="尚未配对", paused=false, mediaEpoch=0, lastAttempt=0, fault=false;
+  let state="尚未配对", paused=false, mediaEpoch=0, lastAttempt=0, fault=false, reachable=false;
   let hooks = {}, cards = new Map(), sizes = new Map();
   const requests = new Map();
   const studyJobs=new Map(), studyLimit=16*1024*1024;
-  let studyBytes=0;
+  let studyBytes=0,studyIndex,studyRevision=0;
+  function setStudyIndex(entries){
+    studyIndex=new Set(entries.map(entry=>entry.key));
+    studyBytes=entries.reduce((n,m)=>n+m.bytes,0);
+    studyRevision++;
+  }
   const require = (condition,message) => { if (!condition) throw Error(message || "私人数据校验未通过"); };
   const str = x => typeof x === "string" && x.length <= 24000;
   const validTime = x => Number.isSafeInteger(x) && x > 0 && x < 1e14;
@@ -68,7 +74,7 @@
     clearedAt = cutoff || 0;
     cards = new Map(contents.map(r=>[r.id,r]));
     sizes = new Map(manifest.map(m=>[m.sha256,m.bytes]));
-    studyBytes=((await get("meta","study-index"))||[]).reduce((n,m)=>n+m.bytes,0);
+    setStudyIndex((await get("meta","study-index"))||[]);
     state = device ? "已配对" : stream ? "已导入离线包" : "尚未配对";
     fault = false;
     changes("data");
@@ -110,9 +116,9 @@
       "请填写 Mac 的家庭网 HTTPS 地址，不能使用公网地址");
     return u.origin;
   }
-  async function post(host,path,body,binary=false) {
+  async function post(host,path,body,binary=false,timeout=binary?24000:8000) {
     const controller = new AbortController();
-    const timer = setTimeout(()=>controller.abort(),binary?24000:8000);
+    const timer = setTimeout(()=>controller.abort(),timeout);
     try {
       const r = await fetch(permittedEndpoint(host)+path,{method:"POST",cache:"no-store",
         mode:"cors",credentials:"omit",redirect:"error",referrerPolicy:"no-referrer",
@@ -125,10 +131,10 @@
       return await r.arrayBuffer();
     } finally { clearTimeout(timer); }
   }
-  async function signed(path,payload) {
+  async function signed(path,payload,probeTimeout) {
     const d = device;
     require(d,"尚未配对，已下载的内容仍可播放");
-    const {challenge} = await post(d.host,"/v1/challenge",{id:d.id});
+    const {challenge} = await post(d.host,"/v1/challenge",{id:d.id},false,probeTimeout);
     require(/^[0-9a-f]{48}$/.test(challenge));
     const message = JSON.stringify(payload);
     const value = ["Huohuo/1",location.origin,d.id,challenge,path,message].join("\n");
@@ -151,6 +157,7 @@
     require(token.test(result.id) && token.test(result.stream));
     const candidate = {id:result.id,host,key:keys.privateKey};
     device = candidate;
+    reachable = false;
     try {
       require(!stream || stream===result.stream,"这台 Mac 的资料库与现有收藏不同，已停止合并");
       await transact(["meta"],({meta})=>{meta.put(candidate,"device");meta.put(result.stream,"stream");});
@@ -171,6 +178,7 @@
     }
     await transact(["meta"],({meta})=>meta.delete("device"));
     device = undefined;
+    reachable = false;
     mediaEpoch++;
     info(revoked ? "已解除配对，保留本机内容" : "仅本机已断开，请在 Mac 撤销旧设备");
     changes("device");
@@ -317,11 +325,14 @@
     if (!device || (!force && (document.hidden || Date.now()-lastAttempt<15000))) return false;
     lastAttempt=Date.now();
     syncing=(async()=>{
+      // Internet reachability does not imply a route to the private Mac.
+      reachable=false;
       if (navigator.onLine===false) {info("离线中，可听已下载的声音");return false;}
       info("正在连接 Mac…");
       try {
         do {
           const batch=await signed("/v1/changes",{after:cursor});
+          reachable=true;
           await apply(batch,new Map(),true);
           if (!batch.more) break;
         } while (!document.hidden);
@@ -332,6 +343,7 @@
         info(document.hidden ? "回到前台继续下载" : paused ? "已暂停下载" : "已与 Mac 同步");
         return true;
       } catch(error) {
+        reachable=false;
         info(error.name==="QuotaExceededError" ? "储存空间不足，原记录已保留" :
           error.message?.includes("授权") ? "配对已失效，请解除后重新配对" :
           "同步未完成，已保留本机内容");
@@ -405,7 +417,7 @@
   async function cacheStudy(key,data,epoch) {
     const digest=await checksum(data);
     require(data.byteLength>80 && data.byteLength<=studyLimit && mediaEpoch===epoch);
-    let total;
+    let total,nextIndex;
     await transact(["meta"],({meta})=>{
       const rec=meta.get("study-index");
       rec.onsuccess=()=>{
@@ -419,16 +431,33 @@
         }
         meta.put({data,digest},key);
         meta.put(entries,"study-index");
+        nextIndex=entries;
       };
     });
-    studyBytes=total;
+    setStudyIndex(nextIndex);
     changes("cache");
   }
-  async function studySound(spec,fetchRemote=true) {
+  const studyKey=async spec=>"study:"+await checksum(utf8.encode(JSON.stringify([spec.voice,spec.text,spec.ipa,spec.syllable||""])));
+  // Metadata only. Look up the visible examples' cache keys before a tap so
+  // WebKit can start an installed voice inside the gesture when there is no clip.
+  const inspected=new Map();
+  function studyAvailable(spec){
+    if(!studyIndex)return undefined;
+    if(!studyIndex.size)return false;
+    const key=JSON.stringify([spec.voice,spec.text,spec.ipa,spec.syllable||""]);
+    const cached=inspected.get(key);
+    if(cached?.revision===studyRevision)return cached.hit;
+    const probe={revision:studyRevision};
+    if(inspected.size>=24)inspected.delete(inspected.keys().next().value);
+    inspected.set(key,probe);
+    studyKey(spec).then(id=>probe.hit=studyIndex.has(id)).catch(()=>{});
+    return undefined;
+  }
+  async function studySound(spec,fetchRemote=true,probeTimeout) {
     await open();
     const epoch=mediaEpoch;
     require(VOICES.includes(spec.voice) && str(spec.text) && str(spec.ipa));
-    const key="study:"+await checksum(utf8.encode(JSON.stringify([spec.voice,spec.text,spec.ipa,spec.syllable||""])));
+    const key=await studyKey(spec);
     const hit=await get("meta",key);
     if(hit && hit.digest===await checksum(hit.data)) return {data:hit.data,origin:"离线"};
     if(!fetchRemote) return null;
@@ -436,7 +465,7 @@
       "未缓存，请连接已配对的 Mac 后重试");
     if(studyJobs.has(key))return studyJobs.get(key);
     const job=(async()=>{
-      const data=await signed("/v1/study-sound",spec);
+      const data=await signed("/v1/study-sound",spec,probeTimeout);
       require(epoch===mediaEpoch);
       try {await cacheStudy(key,data,epoch);}
       catch {return {data,origin:"未能缓存，请检查储存空间"};}
@@ -453,14 +482,16 @@
         meta.delete("study-index");
       };
     });
-    studyBytes=0;
+    setStudyIndex([]);inspected.clear();
   }
   async function snapshot(m) {
     require(m && sizes.has(m.sha256));
     return verified(await get("media",m.sha256),m.sha256,m.bytes);
   }
-  window.PrivateStore = {open,list,sync,pair,disconnect,fromPackage,ensure,pin,trim,usage,studySound,snapshot,
-    has: m=>!!m && sizes.has(m.sha256), get paired(){return !!device;},get host(){return device?.host;},
+  window.PrivateStore = {open,list,sync,pair,disconnect,fromPackage,ensure,pin,trim,usage,studySound,studyAvailable,snapshot,
+    has: m=>!!m && sizes.has(m.sha256), get hasStudyCache(){return studyBytes>0;},
+    get paired(){return !!device;},get host(){return device?.host;},
+    get homeAvailable(){return !!device && reachable && !paused && navigator.onLine!==false;},
     get lastSync(){return lastSync;},get status(){return state;},get busy(){return !!syncing;},
     get fault(){return fault;},get paused(){return paused;},
     async clear() {mediaEpoch++;await clearStudy();await remove([...sizes.keys()],Date.now());},

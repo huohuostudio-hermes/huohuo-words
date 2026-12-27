@@ -1,6 +1,6 @@
 "use strict";
 // Recompute via tools/stamp.py. Only a verified, complete shell can become active.
-const MANIFEST_SHA = "a8bcb0880bb82c69401eca319a79319dd66dab2c78b096d0113b8f3fb324aab9";
+const MANIFEST_SHA = "ee6c8cef3b1e33ffb0549528559ed3aa26d59fa836b5edcedb975ac83aaf5fc1";
 const ROOT = new URL(self.registration.scope);
 const PREFIX = "huohuo-shell-v3:" + ROOT.pathname + ":";
 const SHELL = PREFIX + MANIFEST_SHA;
@@ -128,5 +128,5 @@ self.addEventListener("fetch", e => {
       && !["words.js","sw.js"].includes(file)) {
     e.respondWith(shell(req,file).catch(unavailable));
   }
-  // Other requests, including version checks, hashed deltas and private POSTs, never enter this cache.
+  // Neither the external model list nor any authenticated POST enters this cache.
 });

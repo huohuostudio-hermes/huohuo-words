@@ -413,6 +413,9 @@ nav button .badge{position:absolute;transform:translate(14px,-4px);background:va
 <script src="private-store.js"></script>
 <script src="phonetics.js"></script>
 <script src="context.js"></script>
+<script src="lesson-schema.js"></script>
+<script src="deepseek.js"></script>
+<script src="learning.js"></script>
 <script src="study.js"></script>
 <script src="today.js"></script>
 <script src="updates.js"></script>
@@ -1110,7 +1113,7 @@ function updateCaption(){
     const w=gWords.find(x=>x.word===gSelWord);
     if(w){
       cap.style.display="flex";
-      cap.innerHTML=`<div class="cap-label"><span class="cap-w">${esc(w.word)}</span><span class="cap-z">${esc(w.zh||"")}</span><button class="cap-d" onclick="openGraphDetail()">详情 ›</button></div>${speakRow(w)}`;
+      cap.innerHTML=`<div class="cap-label"><span class="cap-w">${studyText(w.word,{term:true})}</span><span class="cap-z">${esc(w.zh||"")}</span><button class="cap-d" onclick="openGraphDetail()">详情 ›</button></div>${speakRow(w)}`;
       return;
     }
   }
@@ -1813,7 +1816,7 @@ function spellDown(e){
   if(e.pointerType==="mouse"&&e.button!==0)return;
   if(e.target&&e.target.closest&&e.target.closest(".spellbox"))return;
   const el=e.currentTarget;
-  if(el&&el.setPointerCapture){try{el.setPointerCapture(e.pointerId);}catch(_){}}
+  if(!e.target?.closest?.(".s-token") && el&&el.setPointerCapture){try{el.setPointerCapture(e.pointerId);}catch(_){}}
   spellSwipeState={sx:e.clientX,sy:e.clientY};
 }
 function spellUp(e){
@@ -1857,12 +1860,12 @@ function renderExplain(wrong){
     </div>
     <div class="explain">
       ${wrong?'<div class="wrongnote">⚠️ 刚才选错了，记住它</div>':'<div class="rightnote">✓ 回答正确</div>'}
-      <div class="qword" style="font-size:28px">${esc(dispWord(w.word))}</div>
+      <div class="qword" style="font-size:28px">${studyTerm(w.word)}</div>
       <div class="qipa">${w.ipa?"/"+esc(w.ipa)+"/":""}</div>
       ${speakRow(w)}
       <div class="zh">${esc(w.zh)}</div>
       <button class="detailbtn" onclick="openDetail('${jsArg(w.word)}','backToExplain')">📖 详情</button>
-      <div class="detail"><span class="k">定义</span>${esc(w.def||"")}</div>
+      <div class="detail"><span class="k">定义</span>${studyText(w.def||"")}</div>
       ${contextBlock(w)}
       ${exampleBlock(w)}
       ${wrong?`<button class="btn primary" onclick="nextExplain()">重新选择</button>`:`<button class="btn primary" onclick="nextExplain()">下一个</button>`}
@@ -1929,8 +1932,8 @@ function toggleHint(){
     <div class="qword" style="font-size:26px;margin-top:4px">${esc(dispWord(w.word))}</div>
     <div class="zh" style="font-size:18px">${esc(w.zh)}</div>
     <div class="detail"><span class="k">定义</span>${esc(w.def||"")}</div>
-    ${contextBlock(w)}
-    ${exampleBlock(w)}`;
+    ${contextBlock(w,0,false)}
+    ${exampleBlock(w,0,false)}`;
   if(btn)btn.textContent="提示";
 }
 function submitSpell(){
@@ -1943,7 +1946,18 @@ function submitSpell(){
     inp.classList.add("ok");
     const fb=$("#fb");fb.textContent="✓ 正确！"+w.word;fb.className="feedback ok";
     markMastered(w);
-    setTimeout(()=>{session.spellQueue.shift();nextSpell();},600);
+    const round=session;
+    (round.answered||=new Set()).add(w.word);
+    if(window.Reader)fb.innerHTML="✓ 正确！"+studyTerm(w.word);
+    const advance=()=>{
+      if(session!==round || round.current!==w || round.spellQueue[0]!==w)return;
+      if(window.Reader?.active){
+        document.addEventListener("reader-closed",advance,{once:true});
+        return;
+      }
+      round.spellQueue.shift();nextSpell();
+    };
+    setTimeout(advance,600);
   }else{
     if(!session.addedToFail){session.failQueue.push(w);session.addedToFail=true;}
     session.wordWrong=true;
@@ -1981,10 +1995,10 @@ function renderSpellExplain(){
     </div>
     <div class="explain">
       ${note}
-      <div class="answerline"><b>${esc(dispWord(w.word))}</b>　${w.ipa?"/"+esc(w.ipa)+"/":""}</div>
+      <div class="answerline"><b>${studyTerm(w.word)}</b>　${w.ipa?"/"+esc(w.ipa)+"/":""}</div>
       <div class="zh">${esc(w.zh)}</div>
       ${session.spellExplainNote==="wrong"?`<button class="detailbtn" onclick="openDetail('${jsArg(w.word)}','backToSpellExplain')">📖 详情</button>`:""}
-      <div class="detail"><span class="k">定义</span>${esc(w.def||"")}</div>
+      <div class="detail"><span class="k">定义</span>${studyText(w.def||"")}</div>
       ${contextBlock(w)}
       ${exampleBlock(w)}
       ${speakRow(w)}
@@ -2005,6 +2019,7 @@ function renderDone(){
       <div class="emoji">🎉</div>
       <h2>${reached?"今日目标已达成":"本轮学习完成"}</h2>
       <p>今日已学 ${learnedToday} 个新词 · 已掌握 ${master} 个</p>
+      ${session?.answered?.size?`<details class="s-reviewed"><summary>回看本轮拼写 · ${session.answered.size}</summary>${Array.from(session.answered,w=>studyTerm(w)).join(" ")}</details>`:""}
       ${reached?`<div class="extend">是否拓展？</div>`:""}
       ${remain>0?`<button class="btn primary" onclick="beginSession(true)">${reached?"拓展学习":"继续学习"} ${Math.min(target,remain)} 个</button>`:""}
       <button class="btn" onclick="renderMenu()">${remain>0?"先到这里":"返回首页"}</button>
@@ -2134,7 +2149,7 @@ function renderList(){
     <div class="group-actions">
       <button class="btn primary" onclick="actListSelected('learn')">📖 学习所选</button>
       <button class="btn" onclick="actListSelected('review')">✏️ 拼写所选</button>
-    </div>`:`<div class="searchbar"><input id="search" placeholder="搜索单词 / 释义…" value="${esc(curQuery)}" oninput="onSearch(this.value)"></div>
+    </div>`:`<div class="searchbar"><input id="search" placeholder="搜索单词 / 释义…" value="${esc(curQuery)}" oninput="onSearch(this.value)"><button type="button" id="s-search" data-study="search" hidden>查词</button></div>
     <div class="chips">${chips}</div>
     <div class="group-actions selbar"><button class="btn small" onclick="openFavs('renderList')">⭐ 收藏</button><button class="btn small" onclick="enterListSelect()">☑ 多选</button></div>`}
     <div class="wordlist" id="list"></div>`;
@@ -2151,6 +2166,12 @@ function searchWord(w,q){
 }
 function renderListItems(){
   const list=currentListWords(),box=$("#list"),q=curQuery.trim().toLowerCase();
+  const lookup=$("#s-search");
+  if(lookup && window.LessonSchema){
+    const words=LessonSchema.ranges(curQuery.trim());
+    lookup.hidden=listSelectMode || !words.length || curQuery.length>24000;
+    lookup.textContent=words.length>1?"精读":"查词";
+  }
   if(!list.length){
     if(stopWordRows)stopWordRows();
     box.innerHTML='<div class="empty">没有匹配的单词</div>';return;
@@ -2232,6 +2253,17 @@ function sourcesOf(w){
     })
   );
 }
+function studyText(text,options){
+  return window.Reader?Reader.passage(text,options):esc(options?.upper?dispWord(text):text);
+}
+function studyTerm(word){
+  return studyText(word,{term:true,upper:upperMode});
+}
+function studyTranslation(text){
+  if(!text)return "";
+  if(progress.listening?.hideZh===false)return '<div class="detail trans"><span class="k">译文</span>'+esc(text)+'</div>';
+  return '<details class="detail trans s-hidden-zh"><summary>查看译文</summary>'+esc(text)+'</details>';
+}
 function hlText(text, word){
   const escText=esc(text||"");
   if(!word)return escText;
@@ -2247,8 +2279,8 @@ function sourceCard(s,w,index){
     return `<span class="chip" style="cursor:pointer" onclick="event.stopPropagation();openBranchWord('${jsArg(kw)}','${jsArg(zh)}',${branchArr})">${lbl}</span>`;
   }).join("");
   return `<div class="menu-card" style="padding:18px;margin-top:12px">
-    <div style="font-size:14.5px;line-height:1.7">${hlText(s.text,w.word)}${inlineSound(s.text,"听原文","playSource("+index+",this)",s)}</div>
-    ${s.translation?`<div style="color:var(--muted);font-size:13px;margin-top:8px;line-height:1.6">${esc(s.translation)}</div>`:""}
+    <div style="font-size:14.5px;line-height:1.7">${window.Reader?studyText(s.text,{translation:s.translation,highlight:w.word,breakdown:true}):hlText(s.text,w.word)}${inlineSound(s.text,"听原文","playSource("+index+",this)",s)}</div>
+    ${studyTranslation(s.translation)}
     ${branches?`<div class="chips" style="margin-top:10px">${branches}</div>`:""}
     <div style="color:var(--faint);font-size:11px;margin-top:8px">${esc(s.date||"")}</div>
   </div>`;
@@ -2268,7 +2300,7 @@ function renderSources(word, back){
       <div class="t">其他源自</div>
     </div>
     <div class="qcard" style="padding-bottom:14px">
-      <div class="qword" style="font-size:24px">${esc(dispWord(w.word))}</div>
+      <div class="qword" style="font-size:24px">${studyTerm(w.word)}</div>
       <div class="zh">${esc(w.zh)}</div>
       ${speakRow(w)}
       <div class="detail" style="margin-top:6px;margin-bottom:0"><span class="k">共 ${list.length} 处语境</span></div>
@@ -2313,10 +2345,10 @@ function renderBranchWord(word, zh, back){
       <div class="t">单词详情</div>
     </div>
     <div class="qcard detailcard">
-      <div class="qword" style="font-size:30px">${esc(word||"")}</div>
+      <div class="qword" style="font-size:30px">${studyTerm(word||"")}</div>
       ${zh?`<div class="zh">${esc(zh)}</div>`:""}
       ${speakRow({word})}
-      <div class="detail" style="margin-top:10px"><span class="k">提示</span>该词尚未收录进词库，可点下方按钮跳转词典查看完整释义。</div>
+      <div class="detail" style="margin-top:10px"><span class="k">提示</span>词库尚未收录。轻点上方英文即可查词，也可以打开外部词典。</div>
       <div class="card-actions" style="margin-top:14px">
         <button class="cardbtn" onclick="window.open('https://dict.youdao.com/result?word=${q}&lang=en','_blank')">🔍 查词典</button>
       </div>
@@ -2334,15 +2366,15 @@ function playField(word,field,index,button){
 function sentenceButton(w,field,index,label){
   return inlineSound(w[field],label,`playField('${jsArg(index?detailWord:w.word)}','${field}',${index},this)`,w);
 }
-function exampleBlock(w,index=0){
+function exampleBlock(w,index=0,allow=true){
   if(!w.example)return "";
   const button=sentenceButton(w,"example",index,"听例句");
-  return `<div class="example"><span class="k">${button?"例句":"例子"}</span>${esc(w.example)}${button}</div>`;
+  return `<div class="example"><span class="k">${button?"例句":"例子"}</span>${allow?studyText(w.example,{breakdown:true}):esc(w.example)}${button}</div>`;
 }
-function contextBlock(w,index=0){
+function contextBlock(w,index=0,allow=true){
   if(!w.context)return "";
-  let h=`<div class="detail"><span class="k">源自</span>${esc(w.context)}${sentenceButton(w,"context",index,"听原句")}</div>`;
-  if(w.contextZh)h+=`<div class="detail trans"><span class="k">译文</span>${esc(w.contextZh)}</div>`;
+  let h=`<div class="detail"><span class="k">源自</span>${allow?studyText(w.context,{translation:w.contextZh,breakdown:true}):esc(w.context)}${sentenceButton(w,"context",index,"听原句")}</div>`;
+  if(w.contextZh)h+=allow?studyTranslation(w.contextZh):`<div class="detail trans"><span class="k">译文</span>${esc(w.contextZh)}</div>`;
   return h;
 }
 
@@ -2370,7 +2402,7 @@ function detailDown(e){
   if(e.target?.closest?.("button,summary"))return;
   if(e.pointerType==="mouse"&&e.button!==0)return;
   const el=e.currentTarget;
-  if(el&&el.setPointerCapture){try{el.setPointerCapture(e.pointerId);}catch(_){}}
+  if(!e.target?.closest?.(".s-token") && el&&el.setPointerCapture){try{el.setPointerCapture(e.pointerId);}catch(_){}}
   detailSwipeState={sx:e.clientX,sy:e.clientY};
 }
 function detailUp(e){
@@ -2389,7 +2421,7 @@ function otherSenses(w){
   return `<details class="more-meanings"><summary>其他释义与原句 · ${senses.length}</summary>${senses.map((s,i)=>`
     <section><b>${esc(s.zh||s.word)}</b>
     ${inlineSound(s.word,"听此词义",`playSense(${i+1},this)`,s)}
-    ${s.def?`<div class="detail">${esc(s.def)}</div>`:""}${contextBlock(s,i+1)}
+    ${s.def?`<div class="detail">${studyText(s.def)}</div>`:""}${contextBlock(s,i+1)}
     ${exampleBlock(s,i+1)}</section>`).join("")}</details>`;
 }
 function playSense(i,button){
@@ -2420,11 +2452,11 @@ function openDetail(word, back){
     </div>
     <div class="qcard detailcard" onpointerdown="detailDown(event)" onpointerup="detailUp(event)" onpointercancel="detailCancel(event)">
       <button class="card-fav ${fav?"on":""}" onclick="event.stopPropagation();toggleFav('${jsArg(w.word)}');openDetail('${jsArg(w.word)}','${backFn}')">${fav?"★":"☆"}</button>
-      <div class="qword" style="font-size:30px">${esc(dispWord(w.word))}</div>
+      <div class="qword" style="font-size:30px">${studyTerm(w.word)}</div>
       <div class="qipa">${w.ipa?"/"+esc(w.ipa)+"/":""}</div>
       ${speakRow(w)}
       <div class="zh">${esc(w.zh)}</div>
-      <div class="detail"><span class="k">定义</span>${esc(w.def||"")}</div>
+      <div class="detail"><span class="k">定义</span>${studyText(w.def||"")}</div>
       ${contextBlock(w)}
       ${exampleBlock(w)}
       ${otherSenses(w)}
@@ -2745,6 +2777,7 @@ function cancelFavSelected(){
 
 /* ---------- 我的 ---------- */
 function renderMe(){
+  window.Reader?.close(false);
   stopPublicAudio();
   window.Today?.leave();
   if(typeof leaveGraph==="function")leaveGraph();
@@ -2764,6 +2797,7 @@ function renderMe(){
     </div>
     <div class="panel" id="voice-offline"></div>
     ${window.Today?.connection()||""}
+    ${window.Learning?.panel()||""}
     <div class="panel">
       <h3>每日学习目标</h3>
       <div class="setting"><span class="lbl">每天学新词</span>
@@ -2809,6 +2843,7 @@ function renderMe(){
     </div>`,"hidden");
   }
   window.VoiceCache?.mount($("#voice-offline"));
+  window.Learning?.mount();
   window.Today?.settingsReady();
 }
 function setDailyInput(v){
@@ -2822,11 +2857,11 @@ function setDailyInput(v){
 function exportData(){return Today.backup();}
 function importData(){return Today.restore();}
 function updateApp(btn){return AppUpdates.manual(btn);}
-const APP_VERSION="3.2.0";
+const APP_VERSION="3.3.0";
 const APP_NOTES=[
-  "今日收藏和历史回听可以点词查义、拆音跟读，收起后从暂停处继续。",
-  "先猜再看支持两步提示和本句揭晓，也可切换到双语显示。",
-  "在历史中搜索本机收藏的词与例句。点词发音按需缓存，支持离线练习。"
+  "在单词本、来源、抽卡背面和答题解析里点英文。搜索也能查词库外的词。",
+  "手机可直连 DeepSeek。语境拓展按句查用法，还能换例句和逐层返回。已有结果可离线回看。",
+  "可按需深入了解或拆解句子。缺少已选声音时，尝试使用本机英语朗读。"
 ];
 function renderNotes(notes){
   const arr=(notes||[]).filter(n=>n);
@@ -2900,6 +2935,7 @@ async function tryUnlock(){
   }
 }
 function lockNow(){
+  window.Reader?.close(false);
   stopPublicAudio();
   window.Today?.leave();
   try{localStorage.removeItem(UNLOCK_KEY);}catch(e){}
@@ -2915,6 +2951,7 @@ function checkLock(){
 /* ---------- 导航 ---------- */
 let tab="study";
 function switchTab(t){
+  window.Reader?.close(false);
   stopPublicAudio();
   window.Today?.leave();
   if(t!=="study" && !libraryReady)t="study";
@@ -2988,6 +3025,7 @@ function openGroupDeck(kind){
   openDeckFrom(words, words.length===0?"所有日期都已折叠，先展开一个日期再抽卡":(kind==="mastered"?"还没有已掌握的单词":"还没有已学习的单词"));
 }
 function closeDeck(){
+  window.Reader?.close(false);
   stopPublicAudio();
   cardDeck=null;
   const el=$("#cardDeck"); if(el)el.style.display="none";
@@ -3005,16 +3043,16 @@ function renderDeckCard(animate){
       <div class="pc-word">${esc(dispWord(w.word))}</div>
       <div class="pc-ipa">${w.ipa?esc(w.ipa):""}</div>
     </div>`;
-  const back=`<div class="pcard-face pcard-back">
+  const back=`<div class="pcard-face pcard-back" ${cardDeck.flipped?"":"inert"}>
       <div class="pc-corner tr"><span class="pc-fire">🔥</span><span class="pc-suit">${suit}</span></div>
       <div class="pc-corner bl"><span class="pc-fire">🔥</span><span class="pc-suit">${suit}</span></div>
       <div class="pc-suit-bg">${suit}</div>
-      <div class="pc-backword">${esc(dispWord(w.word))}</div>
+      <div class="pc-backword">${studyTerm(w.word)}</div>
       <div class="pc-backipa">${w.ipa?esc(w.ipa):""}</div>
       ${speakRow(w)}
       <div class="pc-zh">${esc(w.zh||"")}</div>
       <button class="pc-detail" onclick="event.stopPropagation();deckDetail('${jsArg(w.word)}')">📖 详情 ›</button>
-      ${w.def?`<div class="pc-def">${esc(w.def)}</div>`:""}
+      ${w.def?`<div class="pc-def">${studyText(w.def||"")}</div>`:""}
       <div class="pc-actions">
         <button class="btn primary" onclick="event.stopPropagation();deckLearn('${jsArg(w.word)}')">📖 学习</button>
         <button class="btn" onclick="event.stopPropagation();deckReview('${jsArg(w.word)}')">✏️ 拼写</button>
@@ -3022,7 +3060,7 @@ function renderDeckCard(animate){
         <button class="btn warn" onclick="event.stopPropagation();delWordDeck('${jsArg(w.word)}')">🗑️ 删除</button>
       </div>
     </div>`;
-  stage.innerHTML=`<div class="pcard ${cardDeck.flipped?"flipped":""}${animate?" in":""}" onpointerdown="deckDown(event)" onpointerup="deckUp(event)" onclick="deckTap()"><div class="pcard-inner">${front}${back}</div></div>`;
+  stage.innerHTML=`<div class="pcard ${cardDeck.flipped?"flipped":""}${animate?" in":""}" onpointerdown="deckDown(event)" onpointerup="deckUp(event)" onclick="if(!event.target.closest('.s-token'))deckTap()"><div class="pcard-inner">${front}${back}</div></div>`;
   const cnt=$("#deckCount"); if(cnt)cnt.textContent=(cardDeck.idx+1)+" / "+cardDeck.cards.length;
 }
 function deckTap(){
@@ -3033,9 +3071,9 @@ function deckTap(){
   if(cardDeck.flipped)speak(cardDeck.cards[cardDeck.idx].w);
   else stopPublicAudio();
 }
-function deckDown(e){ if(e.target?.closest?.("button"))return; deckDownX=e.clientX; deckDownY=e.clientY; if(e.currentTarget&&e.currentTarget.setPointerCapture){try{e.currentTarget.setPointerCapture(e.pointerId);}catch(_){}} }
+function deckDown(e){ if(e.target?.closest?.("button,.s-token"))return; deckDownX=e.clientX; deckDownY=e.clientY; if(e.currentTarget&&e.currentTarget.setPointerCapture){try{e.currentTarget.setPointerCapture(e.pointerId);}catch(_){}} }
 function deckUp(e){
-  if(!cardDeck||e.target?.closest?.("button"))return;
+  if(!cardDeck||e.target?.closest?.("button,.s-token"))return;
   const dx=e.clientX-deckDownX, dy=e.clientY-deckDownY;
   if(Math.abs(dx)>40 && Math.abs(dx)>Math.abs(dy)*1.3){
     deckSuppressClick=Date.now()+350;

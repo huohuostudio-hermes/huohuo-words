@@ -826,5 +826,8 @@
     return rows.slice(group*3,group*3+3).map(e=>({...e}));
   }
   function count(sentence,start,end) {return Math.floor(rowsFor(sentence,start,end).length/3);}
-  window.WordContext=Object.freeze({analyze,hint,examples,count});
+  // The reader can show a partial last page without changing the old complete-group API.
+  function all(sentence,start,end){return rowsFor(sentence,start,end).map(e=>({...e}));}
+  if(typeof window!=="undefined"){window.WordContext=Object.freeze({analyze,hint,examples,count,all});}
+  else globalThis.WordContext=Object.freeze({analyze,hint,examples,count,all});
 })();

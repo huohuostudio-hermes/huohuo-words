@@ -53,7 +53,11 @@
 .t-voices button[aria-pressed="true"],.t-feedback button[aria-pressed="true"],.t-icon[aria-pressed="true"]{
   color:var(--accent2);border-color:#997239;background:rgba(230,184,74,.115)}
 .t-muted{font-size:12px;color:#b1a890;line-height:1.6}
-#t-source{text-align:center;margin:10px 0 5px;min-height:20px}
+.t-availability{text-align:center;margin:10px 0 5px;min-height:20px}
+#t-system:not([hidden]){display:inline-flex;align-items:center;min-height:36px;margin:-8px 0 -8px 9px}
+#t-system[hidden]{display:none}
+#t-system.s-speaking{color:var(--fg);text-decoration:underline}
+#s-outside{text-align:center}
 .t-track{font-size:11px;color:var(--soft);font-variant-numeric:tabular-nums;min-height:28px}
 .t-track input{min-width:0;flex:1;height:26px;background:none;-webkit-appearance:none;appearance:none;accent-color:var(--accent);cursor:pointer}
 .t-track input::-webkit-slider-runnable-track{height:3px;border-radius:10px;background:linear-gradient(to right,var(--accent) var(--played),#3e392e var(--played))}
