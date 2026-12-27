@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer"><title>点词学习 · 资源与许可</title>
+<style>
+body{margin:auto;padding:2rem 1rem;max-width:44rem;font:1rem/1.65 system-ui;color:#173839;background:#f8fbfa}
+a{color:#00665f}h1{font-size:1.6rem}h2{margin-top:2rem;font-size:1.2rem}
+pre{white-space:pre-wrap;font-size:.82rem}td{vertical-align:top;border-bottom:1px solid #d9e1df;padding:.6rem;overflow-wrap:anywhere}
+table{width:100%;border-collapse:collapse} summary{cursor:pointer;color:#00665f}
+</style><main><h1>点词学习 · 资源与许可</h1>
+<h2>美式读音</h2>
+<p>使用 <a href="https://github.com/cmusphinx/cmudict/tree/7479086">CMUdict 7479086</a> 的美式发音数据，整理为离线索引。音节边界和字母组合依据 SpeakFlow 规则推算，不能代表每个说话人的实际断音。</p>
+<details><summary>Carnegie Mellon University · 许可全文</summary><pre lang="en">Copyright (C) 1993-2015 Carnegie Mellon University. All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions
+are met:
+
+1. Redistributions of source code must retain the above copyright
+   notice, this list of conditions and the following disclaimer.
+   The contents of this file are deemed to be source code.
+
+2. Redistributions in binary form must reproduce the above copyright
+   notice, this list of conditions and the following disclaimer in
+   the documentation and/or other materials provided with the
+   distribution.
+
+This work was supported in part by funding from the Defense Advanced
+Research Projects Agency, the Office of Naval Research and the National
+Science Foundation of the United States of America, and by member
+companies of the Carnegie Mellon Sphinx Speech Consortium. We acknowledge
+the contributions of many volunteers to the expansion and improvement of
+this dictionary.
+
+THIS SOFTWARE IS PROVIDED BY CARNEGIE MELLON UNIVERSITY ``AS IS&#x27;&#x27; AND
+ANY EXPRESSED OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO,
+THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR
+PURPOSE ARE DISCLAIMED.  IN NO EVENT SHALL CARNEGIE MELLON UNIVERSITY
+NOR ITS EMPLOYEES BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+</pre></details>
+<h2>中文词义</h2>
+<p>常用词中译和词形资料节选、精简自 <a href="https://github.com/skywind3000/ECDICT">ECDICT</a>，由 Linwei 提供。词典中的常用义供参考，具体含义随语境而变。</p>
+<details><summary>ECDICT · MIT 许可全文</summary><pre lang="en">MIT License
+
+Copyright (c) 2025 Linwei
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the &quot;Software&quot;), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED &quot;AS IS&quot;, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+</pre></details>
+<h2>音节及整词示范</h2>
+<p>离线包中的合成示范使用 <a href="https://huggingface.co/hexgrad/Kokoro-82M">hexgrad Kokoro v1.0</a> 的 Heart 和 <a href="https://github.com/k2-fsa/sherpa-onnx">sherpa-onnx</a>（Apache-2.0），按选定词典读音单独合成。</p>
+<h2>独立音素录音</h2>
+<p>真人录音来自 Wikimedia Commons。SpeakFlow 按下表截取片段、混为单声道、重采样至 24 kHz、作高通滤波和边缘淡入淡出、增加静音并调整电平。本网页原样收录这些示范，各人发音可能有口音差异。</p>
+<p>标注 CC BY-SA 3.0 的录音改编版沿用<a href="https://creativecommons.org/licenses/by-sa/3.0/">署名—相同方式共享 3.0 未本地化版</a>（<a href="https://creativecommons.org/licenses/by-sa/3.0/legalcode">许可全文</a>）。PD 表示原录音已进入公有领域。仅列来源，不表示录音者认可本应用。</p>
+<table lang="en"><tbody><tr><td>AA</td><td><a href="https://commons.wikimedia.org/wiki/File:Open_back_unrounded_vowel.ogg">Open_back_unrounded_vowel.ogg</a><br>Denelson83 · CC BY-SA 3.0 · 0–501 ms</td></tr><tr><td>AE</td><td><a href="https://commons.wikimedia.org/wiki/File:Near-open_front_unrounded_vowel.ogg">Near-open_front_unrounded_vowel.ogg</a><br>Denelson83 · CC BY-SA 3.0 · 13–512 ms</td></tr><tr><td>AH</td><td><a href="https://commons.wikimedia.org/wiki/File:Open-mid_back_unrounded_vowel.ogg">Open-mid_back_unrounded_vowel.ogg</a><br>Denelson83 · CC BY-SA 3.0 · 0–459 ms</td></tr><tr><td>AO</td><td><a href="https://commons.wikimedia.org/wiki/File:Open-mid_back_rounded_vowel.ogg">Open-mid_back_rounded_vowel.ogg</a><br>Denelson83 · CC BY-SA 3.0 · 8–474 ms</td></tr><tr><td>AW</td><td><a href="https://commons.wikimedia.org/wiki/File:En-us-ow.ogg">En-us-ow.ogg</a><br>Dvortygirl · CC BY-SA 3.0 · 0–354 ms</td></tr><tr><td>AX</td><td><a href="https://commons.wikimedia.org/wiki/File:Mid-central_vowel.ogg">Mid-central_vowel.ogg</a><br>Denelson83 · CC BY-SA 3.0 · 92–494 ms</td></tr><tr><td>AXR</td><td><a href="https://commons.wikimedia.org/wiki/File:En-us-better.ogg">En-us-better.ogg</a><br>Dvortygirl · CC BY-SA 3.0 · 215–470 ms</td></tr><tr><td>AY</td><td><a href="https://commons.wikimedia.org/wiki/File:En-us-eye.ogg">En-us-eye.ogg</a><br>Muke Tever · PD · 181–658 ms</td></tr><tr><td>B</td><td><a href="https://commons.wikimedia.org/wiki/File:Voiced_bilabial_plosive.ogg">Voiced_bilabial_plosive.ogg</a><br>Peter Isotalo · CC BY-SA 3.0 · 1250–1397 ms</td></tr><tr><td>CH</td><td><a href="https://commons.wikimedia.org/wiki/File:Voiceless_palato-alveolar_affricate.ogg">Voiceless_palato-alveolar_affricate.ogg</a><br>Peter Isotalo · CC BY-SA 3.0 · 185–331 ms</td></tr><tr><td>D</td><td><a href="https://commons.wikimedia.org/wiki/File:Voiced_alveolar_plosive.ogg">Voiced_alveolar_plosive.ogg</a><br>Peter Isotalo · CC BY-SA 3.0 · 1180–1318 ms</td></tr><tr><td>DH</td><td><a href="https://commons.wikimedia.org/wiki/File:Voiced_dental_fricative.ogg">Voiced_dental_fricative.ogg</a><br>Peter Isotalo · CC BY-SA 3.0 · 220–416 ms</td></tr><tr><td>EH</td><td><a href="https://commons.wikimedia.org/wiki/File:Open-mid_front_unrounded_vowel.ogg">Open-mid_front_unrounded_vowel.ogg</a><br>Terfili / Denelson83 · CC BY-SA 3.0 · 18–490 ms</td></tr><tr><td>ER</td><td><a href="https://commons.wikimedia.org/wiki/File:En-us-er.ogg">En-us-er.ogg</a><br>Dvortygirl · CC BY-SA 3.0 · 78–477 ms</td></tr><tr><td>EY</td><td><a href="https://commons.wikimedia.org/wiki/File:En-us-say.ogg">En-us-say.ogg</a><br>Dvortygirl · CC BY-SA 3.0 · 327–563 ms</td></tr><tr><td>F</td><td><a href="https://commons.wikimedia.org/wiki/File:Voiceless_labiodental_fricative.ogg">Voiceless_labiodental_fricative.ogg</a><br>Peter Isotalo · CC BY-SA 3.0 · 253–506 ms</td></tr><tr><td>G</td><td><a href="https://commons.wikimedia.org/wiki/File:En-us-guy.ogg">En-us-guy.ogg</a><br>Dvortygirl · CC BY-SA 3.0 · 43–96 ms</td></tr><tr><td>HH</td><td><a href="https://commons.wikimedia.org/wiki/File:Voiceless_glottal_fricative.ogg">Voiceless_glottal_fricative.ogg</a><br>Peter Isotalo · CC BY-SA 3.0 · 191–444 ms</td></tr><tr><td>IH</td><td><a href="https://commons.wikimedia.org/wiki/File:Near-close_near-front_unrounded_vowel.ogg">Near-close_near-front_unrounded_vowel.ogg</a><br>Denelson83 · CC BY-SA 3.0 · 8–390 ms</td></tr><tr><td>IY</td><td><a href="https://commons.wikimedia.org/wiki/File:Close_front_unrounded_vowel.ogg">Close_front_unrounded_vowel.ogg</a><br>Denelson83 · CC BY-SA 3.0 · 0–394 ms</td></tr><tr><td>JH</td><td><a href="https://commons.wikimedia.org/wiki/File:Voiced_palato-alveolar_affricate.ogg">Voiced_palato-alveolar_affricate.ogg</a><br>Octane · PD · 38–123 ms</td></tr><tr><td>K</td><td><a href="https://commons.wikimedia.org/wiki/File:En-us-key.ogg">En-us-key.ogg</a><br>Dvortygirl · CC BY-SA 3.0 · 88–201 ms</td></tr><tr><td>L</td><td><a href="https://commons.wikimedia.org/wiki/File:Alveolar_lateral_approximant.ogg">Alveolar_lateral_approximant.ogg</a><br>Peter Isotalo · CC BY-SA 3.0 · 208–481 ms</td></tr><tr><td>M</td><td><a href="https://commons.wikimedia.org/wiki/File:Bilabial_nasal.ogg">Bilabial_nasal.ogg</a><br>Peter Isotalo · CC BY-SA 3.0 · 188–378 ms</td></tr><tr><td>N</td><td><a href="https://commons.wikimedia.org/wiki/File:Alveolar_nasal.ogg">Alveolar_nasal.ogg</a><br>Peter Isotalo · CC BY-SA 3.0 · 223–490 ms</td></tr><tr><td>NG</td><td><a href="https://commons.wikimedia.org/wiki/File:Velar_nasal.ogg">Velar_nasal.ogg</a><br>Peter Isotalo · CC BY-SA 3.0 · 171–373 ms</td></tr><tr><td>OW</td><td><a href="https://commons.wikimedia.org/wiki/File:En-us-owe.ogg">En-us-owe.ogg</a><br>Dvortygirl · CC BY-SA 3.0 · 83–443 ms</td></tr><tr><td>OY</td><td><a href="https://commons.wikimedia.org/wiki/File:En-us-toy.ogg">En-us-toy.ogg</a><br>Dvortygirl · PD · 118–345 ms</td></tr><tr><td>P</td><td><a href="https://commons.wikimedia.org/wiki/File:En-us-pie.ogg">En-us-pie.ogg</a><br>Dvortygirl · CC BY-SA 3.0 · 87–176 ms</td></tr><tr><td>R</td><td><a href="https://commons.wikimedia.org/wiki/File:Alveolar_approximant.ogg">Alveolar_approximant.ogg</a><br>Erutuon · CC BY-SA 3.0 · 287–480 ms</td></tr><tr><td>S</td><td><a href="https://commons.wikimedia.org/wiki/File:Voiceless_alveolar_sibilant.ogg">Voiceless_alveolar_sibilant.ogg</a><br>Peter Isotalo · CC BY-SA 3.0 · 213–444 ms</td></tr><tr><td>SH</td><td><a href="https://commons.wikimedia.org/wiki/File:Voiceless_palato-alveolar_sibilant.ogg">Voiceless_palato-alveolar_sibilant.ogg</a><br>Peter Isotalo · CC BY-SA 3.0 · 144–441 ms</td></tr><tr><td>T</td><td><a href="https://commons.wikimedia.org/wiki/File:En-us-tea.ogg">En-us-tea.ogg</a><br>Dvortygirl · CC BY-SA 3.0 · 290–381 ms</td></tr><tr><td>TH</td><td><a href="https://commons.wikimedia.org/wiki/File:Voiceless_dental_fricative.ogg">Voiceless_dental_fricative.ogg</a><br>Peter Isotalo · CC BY-SA 3.0 · 61–279 ms</td></tr><tr><td>UH</td><td><a href="https://commons.wikimedia.org/wiki/File:Near-close_near-back_rounded_vowel.ogg">Near-close_near-back_rounded_vowel.ogg</a><br>Denelson83 · CC BY-SA 3.0 · 0–509 ms</td></tr><tr><td>UW</td><td><a href="https://commons.wikimedia.org/wiki/File:Close_back_rounded_vowel.ogg">Close_back_rounded_vowel.ogg</a><br>Denelson83 · CC BY-SA 3.0 · 7–592 ms</td></tr><tr><td>V</td><td><a href="https://commons.wikimedia.org/wiki/File:Voiced_labiodental_fricative.ogg">Voiced_labiodental_fricative.ogg</a><br>Peter Isotalo · CC BY-SA 3.0 · 274–458 ms</td></tr><tr><td>W</td><td><a href="https://commons.wikimedia.org/wiki/File:Voiced_labio-velar_approximant.ogg">Voiced_labio-velar_approximant.ogg</a><br>Peter Isotalo · CC BY-SA 3.0 · 4–180 ms</td></tr><tr><td>Y</td><td><a href="https://commons.wikimedia.org/wiki/File:Palatal_approximant.ogg">Palatal_approximant.ogg</a><br>Karmosin · CC BY-SA 3.0 · 230–391 ms</td></tr><tr><td>Z</td><td><a href="https://commons.wikimedia.org/wiki/File:Voiced_alveolar_sibilant.ogg">Voiced_alveolar_sibilant.ogg</a><br>Peter Isotalo · CC BY-SA 3.0 · 191–411 ms</td></tr><tr><td>ZH</td><td><a href="https://commons.wikimedia.org/wiki/File:Voiced_palato-alveolar_sibilant.ogg">Voiced_palato-alveolar_sibilant.ogg</a><br>Peter Isotalo · CC BY-SA 3.0 · 297–568 ms</td></tr></tbody></table></main></html>

@@ -10,6 +10,8 @@
   let state="尚未配对", paused=false, mediaEpoch=0, lastAttempt=0, fault=false;
   let hooks = {}, cards = new Map(), sizes = new Map();
   const requests = new Map();
+  const studyJobs=new Map(), studyLimit=16*1024*1024;
+  let studyBytes=0;
   const require = (condition,message) => { if (!condition) throw Error(message || "私人数据校验未通过"); };
   const str = x => typeof x === "string" && x.length <= 24000;
   const validTime = x => Number.isSafeInteger(x) && x > 0 && x < 1e14;
@@ -66,6 +68,7 @@
     clearedAt = cutoff || 0;
     cards = new Map(contents.map(r=>[r.id,r]));
     sizes = new Map(manifest.map(m=>[m.sha256,m.bytes]));
+    studyBytes=((await get("meta","study-index"))||[]).reduce((n,m)=>n+m.bytes,0);
     state = device ? "已配对" : stream ? "已导入离线包" : "尚未配对";
     fault = false;
     changes("data");
@@ -131,7 +134,7 @@
     const value = ["Huohuo/1",location.origin,d.id,challenge,path,message].join("\n");
     const sig = await crypto.subtle.sign({name:"ECDSA",hash:"SHA-256"},d.key,utf8.encode(value));
     const data = await post(d.host,path,{id:d.id,challenge,message,
-      signature:bytes64(new Uint8Array(sig))},path==="/v1/sound");
+      signature:bytes64(new Uint8Array(sig))},path==="/v1/sound"||path==="/v1/study-sound");
     require(device===d, "设备已更改，请重试");
     return data;
   }
@@ -235,7 +238,7 @@
     return row.starredAt>=day.getTime();
   }
   const pinned = row => !!hooks.pinned?.(row.id);
-  const usage = () => Array.from(sizes.values()).reduce((a,b)=>a+b,0);
+  const usage = () => Array.from(sizes.values()).reduce((a,b)=>a+b,studyBytes);
   async function remove(keys,cutoff=0) {
     await transact(["media","sizes","meta"],stores=>{
       for(const key of keys) {stores.media.delete(key);stores.sizes.delete(key);}
@@ -246,7 +249,7 @@
     changes("cache");
   }
   function retained() {
-    const keep=new Set();
+    const keep=new Set(hooks.references?.()||[]);
     let total=0;
     for(const r of list().sort((a,b)=>Number(pinned(b))-Number(pinned(a)))) {
       for(const clip of clips(r)) {
@@ -395,11 +398,72 @@
     }
     return missing;
   }
-  window.PrivateStore = {open,list,sync,pair,disconnect,fromPackage,ensure,pin,trim,usage,
+  // Isolated audio never goes through the public URL or CacheStorage. Keep DB
+  // version 1 so a previous shell can still read both pairing and private cards.
+  const checksum = async data => Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",data)),
+    b=>b.toString(16).padStart(2,"0")).join("");
+  async function cacheStudy(key,data,epoch) {
+    const digest=await checksum(data);
+    require(data.byteLength>80 && data.byteLength<=studyLimit && mediaEpoch===epoch);
+    let total;
+    await transact(["meta"],({meta})=>{
+      const rec=meta.get("study-index");
+      rec.onsuccess=()=>{
+        const entries=(rec.result||[]).filter(item=>item.key!==key);
+        entries.push({key,bytes:data.byteLength});
+        total=entries.reduce((n,m)=>n+m.bytes,0);
+        while(total>studyLimit || entries.length>500) {
+          const first=entries.shift();
+          total-=first.bytes;
+          meta.delete(first.key);
+        }
+        meta.put({data,digest},key);
+        meta.put(entries,"study-index");
+      };
+    });
+    studyBytes=total;
+    changes("cache");
+  }
+  async function studySound(spec,fetchRemote=true) {
+    await open();
+    const epoch=mediaEpoch;
+    require(VOICES.includes(spec.voice) && str(spec.text) && str(spec.ipa));
+    const key="study:"+await checksum(utf8.encode(JSON.stringify([spec.voice,spec.text,spec.ipa,spec.syllable||""])));
+    const hit=await get("meta",key);
+    if(hit && hit.digest===await checksum(hit.data)) return {data:hit.data,origin:"离线"};
+    if(!fetchRemote) return null;
+    require(device && navigator.onLine!==false && !document.hidden && !paused && epoch===mediaEpoch,
+      "未缓存，请连接已配对的 Mac 后重试");
+    if(studyJobs.has(key))return studyJobs.get(key);
+    const job=(async()=>{
+      const data=await signed("/v1/study-sound",spec);
+      require(epoch===mediaEpoch);
+      try {await cacheStudy(key,data,epoch);}
+      catch {return {data,origin:"未能缓存，请检查储存空间"};}
+      return {data,origin:"Mac"};
+    })().finally(()=>studyJobs.delete(key));
+    studyJobs.set(key,job);
+    return job;
+  }
+  async function clearStudy() {
+    await transact(["meta"],({meta})=>{
+      const rec=meta.get("study-index");
+      rec.onsuccess=()=>{
+        for(const entry of rec.result||[])meta.delete(entry.key);
+        meta.delete("study-index");
+      };
+    });
+    studyBytes=0;
+  }
+  async function snapshot(m) {
+    require(m && sizes.has(m.sha256));
+    return verified(await get("media",m.sha256),m.sha256,m.bytes);
+  }
+  window.PrivateStore = {open,list,sync,pair,disconnect,fromPackage,ensure,pin,trim,usage,studySound,snapshot,
     has: m=>!!m && sizes.has(m.sha256), get paired(){return !!device;},get host(){return device?.host;},
     get lastSync(){return lastSync;},get status(){return state;},get busy(){return !!syncing;},
     get fault(){return fault;},get paused(){return paused;},
-    async clear() {mediaEpoch++;await remove([...sizes.keys()],Date.now());},
+    async clear() {mediaEpoch++;await clearStudy();await remove([...sizes.keys()],Date.now());},
     pause(flag) {paused=flag;if (paused) {mediaEpoch++;info("已暂停下载");} else sync(true);}
   };
 })();

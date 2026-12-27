@@ -1,7 +1,7 @@
 /* A separate player. Never send a private word to the public pronunciation path. */
 (() => {
   "use strict";
-  if(!window.PrivateStore)return;
+  if(!window.PrivateStore || !window.Reader || !window.Phones || !window.WordContext)return;
   const store=PrivateStore, voices=["ryan","aiden","heart"];
   const fmt=v=>v[0].toUpperCase()+v.slice(1);
   const kind={word:"单词",phrase:"短语",sentence:"句子"};
@@ -52,6 +52,10 @@
     source=null;
   }
   let loadSequence=0, noteTimer, autoplayOnArrival=false, observedDay=day(Date.now());
+  let reveal, hintLevel=0, viewKey="", deferred=false, gapLeft=0;
+  let backgrounded=false, sleepTimer;
+  const guessing=()=>prefs().hideZh!==false;
+  function fresh(){reveal=undefined;hintLevel=0;viewKey="";}
   const row=()=>rows[idx];
   const clip=()=>row()?.audio[scope]?.[voice];
   const gap=()=>prefs().gap??2;
@@ -77,6 +81,7 @@
     }
     if (by("t-status")) by("t-status").textContent=store.status;
     if (!active) return;
+    if (what==="data" && Reader.active) {deferred=true;return;}
     if (what==="data") {
       const candidate=rowsFor(currentDay), old=row();
       const selected=candidate.findIndex(r=>r.id===old?.id);
@@ -92,7 +97,7 @@
         if(autoplayOnArrival){autoplayOnArrival=false;play(seek);}
       } else if (old && row() && !by("t-note")?.matches(":focus")) {
         if (old.revision!==row().revision) {
-          if (old.text!==row().text || old.sentence!==row().sentence) stop(false);
+          if (old.text!==row().text || old.sentence!==row().sentence){Reader.silence();stop(false);}
           render();
         } else refreshPlayer();
       }
@@ -101,7 +106,7 @@
   }
   function start() {
     if (!starting) {
-      starting=store.open({pinned, change:refresh, saved:ids=>{
+      starting=store.open({pinned, references:Reader.references, change:refresh, saved:ids=>{
         for(const id of ids)review(id).saved=true;
         if(ids.length)save();
       }}).then(()=>{
@@ -113,7 +118,10 @@
     return starting;
   }
   function prime() {
-    if(preferBuffer && audioContext?.state!=="running")audioContext?.resume().catch(()=>{});
+    clearTimeout(sleepTimer);
+    // Unlock and resume within the tap. A queued suspend from the previous
+    // screen must not win the race when history immediately opens this row.
+    if(preferBuffer)audioContext?.resume().catch(()=>{});
     if (!player) {
       player=new Audio();
       player.preload="auto";
@@ -144,7 +152,7 @@
   function stop(persist=true) {
     if(persist && row() && active && (mode==="playing"||mode==="paused"))
       remember(mode==="playing"?elapsed():seek);
-    generation++;
+    generation++;gapLeft=0;
     clearInterval(timer);
     stopSource();
     if(player) {
@@ -158,9 +166,13 @@
   }
   function leave() {
     if(!active)return;
+    Reader.close(false);fresh();deferred=false;
     loadSequence++;
     stop();
-    if(audioContext?.state==="running")audioContext.suspend().catch(()=>{});
+    clearTimeout(sleepTimer);
+    sleepTimer=setTimeout(()=>{
+      if(!active && audioContext?.state==="running")audioContext.suspend().catch(()=>{});
+    },500);
     active=false;rows=[];autoplayOnArrival=false;
     flushNote();
   }
@@ -196,9 +208,44 @@
       try {await store.sync(true);} finally {autoplayOnArrival=false;}
     }
   }
+  function freeze(){
+    autoplayOnArrival=false;
+    if(listening())pause();
+    else if(mode!=="paused" && row()){mode="paused";refreshPlayer();}
+  }
+  function backToSource(){
+    if(deferred){deferred=false;refresh("data");}
+  }
+  function translation(r) {
+    const text=r[scope],zh=scope==="sentence"?r.translation:r.meaning;
+    const hint=guessing() && !reveal?WordContext.hint(text):null;
+    return `<div class="t-help">
+      ${hint && hintLevel<2?`<button class="t-link" id="t-hint" data-action="hint">${Reader.icon("hint",16)} ${hintLevel?"看提示义":"提示"}</button>`:""}
+      ${zh?`<button class="t-zh" id="t-zh" data-action="translation" aria-expanded="${reveal}">${reveal?"收起译文":"显示译文"}</button>`:""}
+      <button class="t-link t-pref" id="t-guess" data-action="guess" aria-label="切换先猜再看与双语显示" aria-pressed="${guessing()}">${guessing()?"先猜再看":"双语显示"}${Reader.icon("refresh",13)}</button>
+    </div>${reveal && zh?`<div class="t-answer">${esc(zh)}</div>`:hint && hintLevel===2?`<div class="t-clue">${esc(text.slice(hint.start,hint.end))} · ${esc(hint.meaning)}</div>`:""}`;
+  }
+  function updateCopy(){
+    const text=row()[scope],en=by("t-english");
+    const y=en.scrollTop;
+    en.innerHTML=Reader.words(text,-1,hintLevel && !reveal?WordContext.hint(text):null);
+    en.scrollTop=y;
+    by("t-translate").innerHTML=translation(row());
+    if(hintLevel && !reveal){
+      const word=en.querySelector(".clue");
+      if(word && en.scrollHeight>en.clientHeight)en.scrollTop=word.offsetTop-en.clientHeight/2;
+    }
+  }
   function render() {
     if(!active)return;
     const r=row();
+    const nextKey=r && JSON.stringify([r.id,scope,r[scope]]);
+    const same=nextKey && viewKey===nextKey;
+    const expanded=same && document.querySelector(".t-examples")?.open;
+    const lineScroll=same?by("t-english")?.scrollTop:0;
+    const noteOpen=same && by("t-note") && !by("t-note").hidden;
+    if(!same){viewKey=nextKey;hintLevel=0;reveal=!guessing();}
+    Reader.set(r,scope,freeze,backToSource);
     const header=`<div class="t-head">
       <button class="t-icon" aria-label="返回首页" id="t-back" data-action="back">${icon("arrow")}</button>
       <b>${dateTitle(currentDay)}</b>
@@ -216,16 +263,15 @@
         ${store.paired?'':`<button class="btn ${store.list().length?'':'primary'}" id="t-pair" data-action="pair">配对 Mac</button>`}
         <button class="btn" data-action="import">从「文件」导入离线包</button></section>`;
     } else {
-      const zh=scope==="sentence"?r.translation:r.meaning;
       const text=r[scope], feedback=review(r.id).feedback, tiny=text.length>100;
       content=`<section id="t-player" class="t-player">
         <div class="t-between"><span class="t-meta">${idx+1} / ${rows.length} <i></i> ${timeText(r.starredAt)} · ${kind[r.kind]}</span>
           <button class="t-link" data-action="pin" id="t-pin">${icon(pinned(r.id)?"check":"keep",16)}${pinned(r.id)?"已保存":"存离线"}</button></div>
         ${r.sentence?`<div class="t-scope">${["text","sentence"].map(k=>`<button data-action="scope" data-value="${k}" aria-pressed="${scope===k}">${k==="text"?kind[r.kind]:"原句"}</button>`).join("")}</div>`:""}
         <div class="t-copy">
-          <div lang="en" id="t-english" class="${tiny?"is-long":text.length<16?"is-short":""}">${esc(text)}</div>
+          <div lang="en" id="t-english" class="${tiny?"is-long":text.length<16?"is-short":""}">${Reader.words(text,-1,hintLevel && !reveal?WordContext.hint(text):null)}</div>
           ${r.ipa && scope==="text"?`<span class="t-ipa">${esc(r.ipa)}</span>`:""}
-          ${zh?`<button class="t-zh" id="t-zh" data-action="translation" aria-label="切换中文" aria-expanded="${!prefs().hideZh}">${prefs().hideZh?"显示中文":esc(zh)}</button>`:""}
+          <div id="t-translate">${translation(r)}</div>
         </div>
         <div class="t-voices" aria-label="选择发音">${voices.map(v=>`<button data-action="voice" data-value="${v}" id="voice-${v}" aria-pressed="${v===voice}"><i></i>${fmt(v)}</button>`).join("")}</div>
         <div id="t-source" class="t-muted"></div>
@@ -246,9 +292,12 @@
         <button data-action="note" id="t-note-open">${icon("note",17)} ${review(r.id).note?"看笔记":"写笔记"}</button>
       </section>
       <textarea id="t-note" class="t-input" placeholder="给自己留一句提示" aria-label="我的笔记" maxlength="4000" hidden>${esc(review(r.id).note||"")}</textarea>
-      ${r.examples?.length?`<details class="panel t-examples"><summary>例句 · ${r.examples.length}</summary>${r.examples.map(e=>`<p>${esc(e.sentence)}${prefs().hideZh?"":`<br><small>${esc(e.translation)}</small>`}</p>`).join("")}</details>`:""}`;
+      ${r.examples?.length?`<details class="panel t-examples"><summary>例句 · ${r.examples.length}</summary><div id="s-outside" role="status"></div>${r.examples.map((e,i)=>Reader.example(e,i,r.id,!guessing())).join("")}</details>`:""}`;
     }
     by("main").innerHTML=`<div class="t-view" id="today-view">${header}${content}${sync}</div>`;
+    if(expanded && document.querySelector(".t-examples"))document.querySelector(".t-examples").open=true;
+    if(noteOpen)by("t-note").hidden=false;
+    if(lineScroll)by("t-english").scrollTop=lineScroll;
     refreshPlayer();
   }
   function timeline() {
@@ -256,7 +305,7 @@
     const known=clip()?.duration||0;
     const total=source?.buffer.duration||(!preferBuffer && player?.duration>0 &&
       Number.isFinite(player.duration) && Math.abs(player.duration-known)<.25?player.duration:known);
-    const current=mode==="playing"?elapsed():mode==="gap"?total:seek;
+    const current=mode==="playing"?elapsed():mode==="gap"||gapLeft?total:seek;
     const input=by("t-seek");
     input.max=String(total||1);
     input.value=String(current);
@@ -281,12 +330,12 @@
     const b=by("t-play");
     b.setAttribute("aria-label",listening()?"暂停":seek>0?"继续播放":"播放");
     b.innerHTML=icon(listening()?"pause":"play",27);
-    by("t-message").textContent=message || (mode==="loading"?"正在取音频…":mode==="paused"?"已暂停":
+    by("t-message").textContent=message || (mode==="loading"?"正在取音频…":mode==="paused"?(gapLeft?"跟读留白已暂停":"已暂停"):
       mode==="playing"?"正在播放":seek>0?"继续上次的位置":"");
     timeline();
   }
   function gapStart() {
-    mode="gap";endAt=Date.now()+gap()*1000;
+    mode="gap";endAt=Date.now()+(gapLeft||gap()*1000);gapLeft=0;
     const tick=()=>{
       if(!active||mode!=="gap")return;
       const s=Math.ceil((endAt-Date.now())/1000);
@@ -354,7 +403,8 @@
     } finally {clearTimeout(timeout);}
   }
   async function play(seconds=0) {
-    if(!row())return;
+    if(!row() || Reader.active || backgrounded)return;
+    Reader.silence();gapLeft=0;
     if(!player)prime();
     flushNote();
     clearInterval(timer);
@@ -406,6 +456,7 @@
   }
   function pause() {
     if(!listening())return;
+    if(mode==="gap")gapLeft=Math.max(1,endAt-Date.now());
     const position=mode==="playing"?elapsed():mode==="loading"?seek:0;
     ++generation;
     stopSource();
@@ -414,7 +465,7 @@
   }
   function move(step) {
     if(idx+step<0 || idx+step>=rows.length)return;
-    flushNote();stop(false);
+    flushNote();stop(false);fresh();
     idx+=step;
     if(scope==="sentence" && !row().sentence)scope="text";
     voice=preferredVoice();
@@ -423,6 +474,7 @@
   function flushNote(){if(noteTimer){clearTimeout(noteTimer);noteTimer=null;save();}}
 
   function dialog(title,body,buttons,action) {
+    Reader.silence();
     const dialog=document.createElement("dialog");
     dialog.className="t-dialog";
     dialog.innerHTML=`<form autocomplete="off"><div class="t-between"><h2>${esc(title)}</h2>
@@ -449,12 +501,38 @@
     <input type="password" name="${repeat?"confirmPassword":"password"}" class="t-input" maxlength="256"
       autocomplete="${repeat?"new-password":"off"}" ${required?"required":""}></label>`;
   function history() {
-    pause();
-    const d=dialog("历史收藏",`<input type="search" placeholder="查单词、句子或中文" id="t-query" aria-label="查收藏" class="t-input">
+    Reader.silence();pause();
+    const d=dialog("历史收藏",`<div class="t-shelves">${["回听","收藏的词","收藏的例句"].map((label,i)=>`<button type="button" aria-pressed="${!i}" data-shelf="${i}">${label}</button>`).join("")}</div><input type="search" placeholder="查单词、句子或中文" id="t-query" aria-label="查收藏" class="t-input">
       <div id="t-days"></div>`);
-    const all=store.list(), list=by("t-days");
+    let shelf=0;
+    const list=by("t-days");
     const update=()=>{
       const term=by("t-query").value.trim().toLocaleLowerCase();
+      if(shelf) {
+        list.replaceChildren();
+        const items=Reader.saved().filter(s=>s.type===(shelf===1?"word":"example") &&
+          [s.word,s.sentence,s.meaning,s.lemma,s.translation].some(t=>t.toLocaleLowerCase().includes(term)));
+        let i=0;
+        const page=()=>{
+          for(const s of items.slice(i,i+40)){
+            const b=document.createElement("button");
+            b.type="button";b.className="t-row s-saved";
+            b.innerHTML=(s.word?`<b>${esc(s.word)}</b> ${s.ipa?`<small>/${esc(s.ipa)}/</small>`:""}`:"")+
+              `<span lang="en">${esc(s.sentence.slice(0,s.start))}<mark>${esc(s.word)}</mark>${esc(s.sentence.slice(s.end))}</span><small>${day(s.at)} · ${timeText(s.at)}</small>`;
+            b.onclick=()=>{d.close();Reader.openSaved(s);};
+            list.append(b);
+          }
+          i+=40;
+          if(i<items.length){
+            const more=document.createElement("button");
+            more.type="button";more.className="t-link";more.textContent="查看更多";
+            more.onclick=()=>{more.remove();page();};list.append(more);
+          }
+        };
+        if(!items.length)list.textContent=term?"没有找到收藏":shelf===1?"轻点英文，再点学习卡上的星标。":"在例句旁点星标，离线也能回看。";
+        page();return;
+      }
+      const all=store.list();
       const grouped=new Map();
       for(const r of all) {
         if(term && ![r.text,r.meaning,r.sentence,r.translation].some(x=>x.toLocaleLowerCase().includes(term)))continue;
@@ -503,6 +581,12 @@
       list.textContent=matches.length?"":"没有找到收藏";
       more();
     };
+    const tabs=d.querySelectorAll("[data-shelf]");
+    for(const b of tabs)b.onclick=()=>{
+      shelf=+b.dataset.shelf;
+      for(const other of tabs)other.setAttribute("aria-pressed",String(other===b));
+      update();
+    };
     by("t-query").oninput=update;
     update();
   }
@@ -530,6 +614,9 @@
   function connection() {
     return `<section class="panel" id="private-panel">
       <h3>SpeakFlow 私人收藏</h3>
+      <div class="t-between"><span class="t-strong">精读方式</span>
+        <button class="t-link" id="pref-guess" data-action="guess" aria-pressed="${guessing()}">${guessing()?"先猜再看":"双语显示"} ${Reader.icon("refresh",14)}</button></div>
+      <a class="t-link" href="./phones/credits.html" target="_blank" rel="noopener noreferrer">词典与示范音来源</a>
       <div class="t-between"><span class="t-strong" id="t-device">${store.paired?"已配对":"未配对"}</span>
         <button class="t-link" id="t-pair-action" data-action="${store.paired?"unpair":"pair"}">${store.paired?"解除配对":"配对 Mac"}</button></div>
       <div class="t-muted" id="private-status" role="status">${esc(store.status)}</div>
@@ -539,7 +626,7 @@
         <button class="btn small" id="private-pause" data-action="pause-download">${store.paused?"继续下载":"暂停下载"}</button></div>`:""}
       <div class="t-between t-storage"><span id="private-bytes"></span>
         <button class="t-link" data-action="clear" id="private-clear">清理音频</button></div>
-      <div class="t-muted">自动缓存最近 7 天的声音，最多 48 MB。手动保存的内容另计，清理不影响收藏和笔记。</div>
+      <div class="t-muted">自动缓存最近 7 天的声音，最多 48 MB。点词和例句按需缓存，另计最多 16 MB。手动保存的内容另计，清理不影响收藏和笔记。</div>
     </section>`;
   }
   function updateSettings() {
@@ -563,7 +650,7 @@
     updateSettings();
   }
   function backup(raw=false) {
-    dialog(raw?"保存原始记录":"导出加密备份",`<p class="t-muted">${raw?"按原样保存设备中的记录，供后续恢复。":"含学习进度和跟读笔记。请把文件和口令分开保管，遗忘口令无法恢复。"}</p>
+    dialog(raw?"保存原始记录":"导出加密备份",`<p class="t-muted">${raw?"按原样保存设备中的记录，供后续恢复。":"含学习进度、笔记和手机收藏的词与例句，音频和配对单独保留。请把文件和口令分开保管，遗忘口令无法恢复。"}</p>
       ${secret("设置口令 · 至少 12 位")}${secret("再输入一次",true,true)}`,"加密并保存",async form=>{
       const f=form.elements;
       if(f.password.value!==f.confirmPassword.value)throw Error("两次口令不同");
@@ -589,7 +676,7 @@
         try {value=await ProgressGuard.unlock(file?await file.text():f.pasted.value,f.password.value);}
         catch(e){if(e instanceof SyntaxError)throw Error("不是有效的进度备份");throw e;}
         const parsed=ProgressGuard.decode(value), data=parsed.progress;
-        if(!confirm(`备份含 ${Object.keys(data.cards).length} 张学习卡、${data.favs?.length||0} 个本机收藏。恢复后可撤回本次导入，是否继续？`))return false;
+        if(!confirm(`备份含 ${Object.keys(data.cards).length} 张学习卡、${data.favs?.length||0} 个本机收藏、${data.listening?.study?.length??"未记录"} 条点词与例句收藏。恢复后可撤回本次导入，是否继续？`))return false;
         applyRestore(ProgressGuard.restore(parsed,normalize));
       });
   }
@@ -622,15 +709,23 @@
       case "next":return move(1);
       case "prev":return move(-1);
       case "again":prime();return play();
-      case "play":if(listening())pause();else{prime();await play(seek);}return;
+      case "play":if(listening())pause();else if(gapLeft){Reader.silence();gapStart();}else{prime();await play(seek);}return;
       case "scope":
         if(!row()?.[value])return;
         stop(false);scope=value;render();prime();remember(0);return play();
       case "voice":
         if(!voices.includes(value))return;
         stop(false);voice=value;prefs().voice=value;remember(0);prime();return play();
-      case "translation":
-        prefs().hideZh=!prefs().hideZh;save();render();return;
+      case "translation":reveal=!reveal;updateCopy();return;
+      case "hint":hintLevel=Math.min(2,hintLevel+1);updateCopy();return;
+      case "guess":{
+        const was=guessing();
+        prefs().hideZh=!was;
+        if(!save()){prefs().hideZh=was;return;}
+        if(active){hintLevel=0;reveal=was;updateCopy();}
+        else refresh("device");
+        return;
+      }
       case "repeat":
         prefs().loop=!prefs().loop;save();b.setAttribute("aria-pressed",String(prefs().loop));return;
       case "feedback":{
@@ -676,7 +771,7 @@
       const target=Number(e.target.value);
       if(mode==="playing"&&source){play(target);return;}
       if(mode==="gap"||mode==="loading")pause();
-      seek=target;
+      gapLeft=0;seek=target;
       if(mode==="playing")player.currentTime=target;
       timeline();
     }
@@ -687,10 +782,13 @@
     if(e.target.id==="t-note")flushNote();
   });
   function hidden() {
-    flushNote();
+    backgrounded=true;autoplayOnArrival=false;
+    Reader.silence();flushNote();
     if(active&&listening())pause();
   }
   function foreground(force=false) {
+    if(document.hidden)return;
+    backgrounded=false;
     if(!loaded||by("lock")?.style.display==="flex")return;
     const now=todayStr();
     if(now!==observedDay){

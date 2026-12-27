@@ -1,11 +1,12 @@
 "use strict";
 // Recompute via tools/stamp.py. Only a verified, complete shell can become active.
-const MANIFEST_SHA = "b22d699364476233ccbfb9a0bc9d3fda89bd1666cdb07f9f302bab29d1d0dc5d";
+const MANIFEST_SHA = "a8bcb0880bb82c69401eca319a79319dd66dab2c78b096d0113b8f3fb324aab9";
 const ROOT = new URL(self.registration.scope);
 const PREFIX = "huohuo-shell-v3:" + ROOT.pathname + ":";
 const SHELL = PREFIX + MANIFEST_SHA;
 const AUDIO = "huohuo-public-sound-v1:" + ROOT.pathname;
 const url = path => new URL(path, ROOT).href;
+const learning = /^phones\/(?:(?:samples|dictionary)\.bin|credits\.html)$/;
 const hex = /^[a-f0-9]{64}$/;
 const immutable = async (path, hash) => {
   const response = await fetch(url(path), {cache:"no-store",credentials:"omit",redirect:"error"});
@@ -25,7 +26,7 @@ self.addEventListener("install", e => e.waitUntil((async () => {
   const manifest = await (await immutable("version.json",MANIFEST_SHA)).json();
   const entries = Object.entries(manifest.files);
   if (!entries.some(([p]) => p === "index.html") ||
-      entries.some(([p]) => !/^[\w-]+\.(html|png|json|css|js)$/.test(p))) throw Error("资源清单无效");
+      entries.some(([p]) => !/^[\w-]+\.(html|png|json|css|js)$/.test(p) && !learning.test(p))) throw Error("资源清单无效");
   const cache = await caches.open(SHELL);
   const complete = await cache.match(url("__program/ready"));
   if (complete && (await Promise.all(entries.map(([path]) => cache.match(url(path))))).every(Boolean))
@@ -123,7 +124,7 @@ self.addEventListener("fetch", e => {
   const file = u.pathname.slice(ROOT.pathname.length);
   if (/^audio\/[a-f0-9]{16}\.mp3$/.test(file)) {
     e.respondWith(sound(req,u).catch(unavailable));
-  } else if (file === "" || file === "index.html" || /^(icon-(180|192|512)\.png|manifest\.json|[\w-]+\.(js|css))$/.test(file)
+  } else if (learning.test(file) || file === "" || file === "index.html" || /^(icon-(180|192|512)\.png|manifest\.json|[\w-]+\.(js|css))$/.test(file)
       && !["words.js","sw.js"].includes(file)) {
     e.respondWith(shell(req,file).catch(unavailable));
   }

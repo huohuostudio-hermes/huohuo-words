@@ -43,6 +43,23 @@
     if (p.stats?.lastDay) check(date(p.stats.lastDay));
     if (p.listening) {
       const a = p.listening;
+      if (a.hideZh != null) check(typeof a.hideZh==="boolean");
+      if (a.study !== undefined) {
+        check(Array.isArray(a.study));
+        for (const s of a.study) {
+          check(object(s) && uuid(s.id) && ["text","sentence","example"].includes(s.scope));
+          check(["word","example"].includes(s.type) && Number.isSafeInteger(s.at) && s.at>0);
+          for (const k of ["sentence","word","translation","sense","meaning","ipa","pos","lemma","note","phrase"]) check(safeText(s[k]));
+          check(s.sentence.trim() && Number.isSafeInteger(s.start) && Number.isSafeInteger(s.end) &&
+            s.start>=0 && s.end>=s.start && s.end<=s.sentence.length && s.word===s.sentence.slice(s.start,s.end));
+          check(s.type==="word" ? !!s.word : s.start===0 && s.end===0);
+          check(object(s.media));
+          for (const [voice,m] of Object.entries(s.media)) {
+            check(["ryan","aiden","heart"].includes(voice) && object(m) && /^[a-f0-9]{64}$/.test(m.sha256) &&
+              Number.isSafeInteger(m.bytes) && m.bytes>0 && m.bytes<=12*1024*1024);
+          }
+        }
+      }
       if (a.voice) check(["ryan","aiden","heart"].includes(a.voice));
       if (a.gap != null) check([0,2,4,6,8].includes(a.gap));
       if (a.position) {
@@ -63,7 +80,7 @@
   function meaningful(p) {
     return ["cards","catOverride","catNames"].some(k => Object.keys(p[k] || {}).length) ||
       ["hidden","permaHidden","favs","customCats","deletedCats"].some(k => p[k]?.length) ||
-      Object.keys(p.listening?.reviews || {}).length || p.listening?.position || p.stats?.streak ||
+      Object.keys(p.listening?.reviews || {}).length || p.listening?.study?.length || p.listening?.position || p.stats?.streak ||
       (p.settings?.dailyNew && p.settings.dailyNew !== 10);
   }
   function read(key) { return localStorage.getItem(key); }
@@ -144,7 +161,7 @@
     check(!v?.format && v?.version == null);
     return {progress:validate(v), preferences:null};
   }
-  function restore(decoded, normalize) {
+  function restore(decoded, normalize, rollback=false) {
     const {progress:data,preferences} = decoded;
     validate(data);
     resolveJournal();
@@ -152,17 +169,26 @@
     if (!readOnly && before.progress !== expected) throw Error("进度已在别处更新，请重新打开");
     let existing = null;
     try { existing = before.progress && validate(JSON.parse(before.progress)); } catch {}
-    if (existing?.listening && !data.listening) data.listening = existing.listening;
-    if (before.progress && !meaningful(decoded.progress) && (!existing || meaningful(existing)))
+    if (existing?.listening) {
+      // The v3 envelope predates phone stars. Missing fields must not erase them.
+      if (!data.listening) {
+        data.listening={...existing.listening};
+        if(rollback)delete data.listening.study;
+      }
+      else for (const field of ["study","hideZh"]) {
+        if (!(rollback && field==="study") && data.listening[field]===undefined) data.listening[field]=existing.listening[field];
+      }
+    }
+    if (!rollback && before.progress && !meaningful(decoded.progress) && (!existing || meaningful(existing)))
       throw Error("空进度不能覆盖原记录");
-    if (before.progress && !Object.keys(data.cards).length && (!existing || Object.keys(existing.cards).length))
+    if (!rollback && before.progress && !Object.keys(data.cards).length && (!existing || Object.keys(existing.cards).length))
       throw Error("没有学习卡的备份不能覆盖已有记录");
     const updated = normalize(data);
     const after = {progress:JSON.stringify(updated),uppercase:before.uppercase,collapsed:before.collapsed};
     if (preferences) for (const k in prefs) after[k] = preferences[k] ? "1" : "0";
     if (JSON.stringify(before) !== JSON.stringify(after)) {
       // No user-visible change until rollback material is written and read back.
-      put(SAFETY,JSON.stringify(before));
+      put(SAFETY,JSON.stringify({...before,studyTracked:true}));
       put(JOURNAL,"restore");
       try {
         replace(after);
@@ -182,7 +208,7 @@
     const raw = legacy ? {...rawSnapshot(), progress:read(LEGACY)} : JSON.parse(read(SAFETY));
     if (!raw?.progress) throw Error("尚无可恢复的本地副本");
     return restore({progress:validate(JSON.parse(raw.progress)),
-      preferences:{uppercase:raw.uppercase==="1",collapsed:raw.collapsed!=="0"}},normalize);
+      preferences:{uppercase:raw.uppercase==="1",collapsed:raw.collapsed!=="0"}},normalize,!legacy && raw.studyTracked===true);
   }
   function download(text,name) {
     const a = document.createElement("a");
