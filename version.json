@@ -1,12 +1,12 @@
 {
-  "v": "3.4.0",
+  "v": "3.5.0",
   "notes": [
-    "打开「我的收集」，所有收藏都在一张列表里。点一条就能听或学。",
-    "支持中英文搜索。点首页右侧的播放键，接着上次听。"
+    "我的收集只留播放和暂停。左滑下一条，右滑上一条。",
+    "点词发音不再长等 Mac。语境拓展密钥加密保存在本机，重开自动使用。"
   ],
   "worker": "845f1c07c794620767a7b6f17a518e40dfaa72de3a657a5407a8fea1a03d7a9f",
   "files": {
-    "index.html": "603a0c3893b1ed24b5dec488278ba3827378630976d32438c9dd44580a7dd548",
+    "index.html": "240d4dff09f8d9217d2e4ca791a989a6df0382a5a6181db6092740eccb4981b2",
     "manifest.json": "98f49c0931eb61e1da92a73c1397e13a44247918db5a2b28c06347737cb20a2f",
     "icon-180.png": "e7efa14dfacad5fa6b373706567b0ce4f7af992240fc4d673375d8259e6b7f30",
     "icon-192.png": "f156d46067c0b504ead084fff9d24b563bb44d0b1755618c1900790395e08908",
@@ -14,15 +14,15 @@
     "public-data.js": "1476f34c09f14539b28bdd05a5cab86ed6bc62dc383f8406637b32ce69dee962",
     "progress.js": "0121e9bc30390358ee6c83eba78308c278480f8e0770a63f455653e6b24f17bf",
     "private-store.js": "5079cd109c558799bd559b69a0a63bc8d220da6934e521ebc9e95a34d72a4057",
-    "today.js": "4554e2909a106c23c75f6c3d70340f4fa758cd39eaf263ca6e1d6a95d564fc9d",
-    "today.css": "6b53ef9f966811481169875a84c8ef2f08e541ec97d1818d407147d668087c9e",
+    "today.js": "066f428c6fc6758c4ce1a2f20553d9a60039e46ed026c1d7d49899ce7ad0ce43",
+    "today.css": "94d3440511b9195ecd413d9890466ac22e3c69d7b7e9aed8f9e2b5c8c5bd5047",
     "voice-cache.js": "84f3c8b24a80c8505d28fe53c9fecc37dd6cd5712b83de3cfd9736add2eb7407",
     "updates.js": "10e5a1d4766cc573c3e7cdbf03beaa08604c367db333fcf69520047e1a6abb86",
     "lesson-schema.js": "80074d9323e0398e86dd688a8dfb3e1411c50f31f0e3989d9290635963991673",
     "deepseek.js": "c288aa0575468bdf76ca87b4aaf3c8f26ec82da097a52d0e82fcb32fd1989522",
-    "learning.js": "fa0be5c5fe9ff7d84aa37a6ff49cfb939376369c90d664c0d5c3955731627cac",
-    "study.js": "b1c25bc7d9def7ae43ef898e66e6eb429742d5c0bb361f376591b9bbff520724",
-    "study.css": "cf283f64228df739358ddc1b473d73c49d4245404fad2f23c4b23d7626dbcef6",
+    "learning.js": "b83a388c131dffec1b958c5988ce4522e62b723311251f96380b721110653be6",
+    "study.js": "d26e6fd789066f5c7de6eedf8dda36cd56789e6b39660332231f508079c96894",
+    "study.css": "5504fa0e4c8e608d2325e6a5e0cc64c9e03d55c4ebc60f4dfae04cccc0b1cd02",
     "context.js": "5a56f0b5fbe99e402d5e82cae5a9d7c2c7f5a387de1491f0510c2a5da8ea5fd3",
     "phonetics.js": "9fb192c4a4f00c5276bf7323fa93fc76a2f7851c80f499ea42096e8a505dac96",
     "phones/dictionary.bin": "6c823c56b27877f9e06ad19c2db4e3d19cb524016a16fb97c7dc5d079cbf16ef",

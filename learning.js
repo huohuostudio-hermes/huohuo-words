@@ -1,6 +1,5 @@
-/* Direct, opt-in phone learning. The API key lives only in this open document.
-   IndexedDB holds a counter, display preference and verified lessons. No raw
-   source is stored here. User-selected stars belong to the encrypted backup. */
+/* Opt-in direct learning. Keep the device credential separate from lessons,
+   progress, exports and the Mac bridge. Only an explicit request opens it. */
 (() => {
   "use strict";
   const APP_PAGE="https://huohuostudio-hermes.github.io/huohuo-words/";
@@ -9,7 +8,8 @@
   const S=LessonSchema,model=LessonProvider,enc=new TextEncoder();
   const name="huohuo-lessons-v1:"+new URL("./",location.href).pathname;
   const jobs=new Map(),active=new Set(),meterKey="direct-use-v1";
-  let db,opening,theme="studio",fault=false,epoch=0,secret="",showing=false;
+  const credentialKey="deepseek-device-v1";
+  let db,opening,theme="studio",fault=false,epoch=0,savedId="",showing=false;
   const fresh=()=>({calls:0,input:0,output:0,estimate:0,reserved:0,halted:false});
   let meter=fresh();
   const messages={
@@ -21,7 +21,8 @@
     meter:"没有收到完整用量，已保留这次的预估额度。",service:"请从原来的火火英语库图标打开。",model:"这把密钥暂时不能使用当前模型。",
     disabled:"在线拓展已停用。",storage:"无法使用本机储存，为避免重复计费，已暂停新请求。",changed:"页面已切换，本次未发送。",
     duplicate:"这一组与已有例句重复，原内容已保留。",code:"请填写 DeepSeek 专用 API 密钥。",
-    locked:"本机用量记录异常，已暂停新请求。原有内容不受影响。"
+    locked:"本机用量记录异常，已暂停新请求。原有内容不受影响。",
+    vault:"无法在本机保存或读取密钥。请检查网站储存空间，或在设置中更换密钥。"
   };
   const explain=e=>Object.hasOwn(messages,e?.message)?messages[e.message]:"暂时无法完成，请稍后重试。";
   const require=(ok,code="format")=>{if(!ok)throw Error(code);};
@@ -47,7 +48,9 @@
     Number.isSafeInteger(m[k])&&m[k]>=0) && typeof m.halted==="boolean";
   const capped=m=>m.halted || m.calls>=MAX_CALLS || m.estimate+m.reserved>=MAX_COST;
   async function sync(){
-    const [p,m]=await Promise.all([get("state","theme"),get("state",meterKey)]);
+    const [p,m,record]=await Promise.all([get("state","theme"),get("state",meterKey),
+      configured?get("state",credentialKey):null]);
+    savedId=record?.id||"";
     theme=p==="daily"?"daily":"studio";
     meter=m===undefined?fresh():usable(m)?m:{...fresh(),halted:true};
   }
@@ -65,7 +68,30 @@
     return opening;
   }
   const ready=()=>init().catch(()=>null);
-  const enabled=()=>configured && !!secret && !fault;
+  const enabled=()=>configured && !!savedId && !fault;
+  // This protects the stored bytes, not against code running on this origin.
+  // A fresh non-exportable key and IV per replacement, in one atomic record.
+  async function seal(value){
+    try{
+      const key=await crypto.subtle.generateKey({name:"AES-GCM",length:256},false,["encrypt","decrypt"]);
+      const iv=crypto.getRandomValues(new Uint8Array(12));
+      const body=await crypto.subtle.encrypt({name:"AES-GCM",iv,additionalData:enc.encode(APP_PAGE)},key,enc.encode(value));
+      return {id:id(),key,iv,body};
+    }catch{throw Error("vault");}
+  }
+  async function credential(expected){
+    require(configured,"service");
+    const r=await get("state",credentialKey);
+    require(expected && r?.id===expected,"changed");
+    try{
+      require(r.key.extractable===false && r.iv.length===12);
+      const raw=await crypto.subtle.decrypt({name:"AES-GCM",iv:r.iv,additionalData:enc.encode(APP_PAGE)},r.key,r.body);
+      const value=new TextDecoder().decode(raw);
+      new Uint8Array(raw).fill(0);
+      require(model.accepts(value));
+      return value;
+    }catch{throw Error("vault");}
+  }
   // Read and reserve in ONE durable read/write transaction, including across tabs.
   // Never wait for the model before counting the attempt. A crash or uncertain
   // timeout leaves the entire upper estimate reserved, even after clearing cache.
@@ -97,11 +123,21 @@
     for(const field of document.querySelectorAll("input.l-code"))field.value="";
   }
   function forget(){
-    secret="";showing=false;epoch++;clearFields();
+    savedId="";showing=false;epoch++;clearFields();
     for(const c of active)c.abort();
   }
+  let changes;
+  // Some browsing modes permit local storage but restrict cross-tab channels.
+  // Every send still checks the current record even without notifications.
+  try{if(configured && window.BroadcastChannel)changes=new BroadcastChannel(name);}catch{}
+  async function refresh(){
+    forget();
+    try{await init();await sync();}catch{fault=true;}
+    await mount();
+  }
+  if(changes)changes.onmessage=refresh;
   window.addEventListener("pagehide",forget);
-  window.addEventListener("pageshow",e=>{if(e.persisted){forget();mount();}});
+  window.addEventListener("pageshow",e=>{if(e.persisted)refresh();});
   function check(valid){
     require(configured,"service");require(enabled(),"disabled");
     require(navigator.onLine!==false,"offline");require(valid()&&!document.hidden,"changed");
@@ -110,8 +146,10 @@
     check(valid);
     const amount=model.ceiling(q);
     require(Number.isSafeInteger(amount)&&amount>0&&amount<=MAX_COST,"budget");
+    const expected=savedId;
     await account(amount);
-    try{check(valid);}
+    let secret;
+    try{secret=await credential(expected);check(valid);}
     catch(e){await account(amount,{unsent:true,charge:0});throw e;}
     const token=epoch,controller=new AbortController();
     const timer=setTimeout(()=>controller.abort(),30000);
@@ -122,7 +160,6 @@
     // If persistence now fails, the earlier reservation still counts.
     await account(amount,response).catch(()=>{});
     if(token!==epoch)throw Error("disabled");
-    if(response.error==="authorization")forget();
     if(response.error)throw Error(response.error==="network"&&navigator.onLine===false?"offline":response.error);
     return response.result;
   }
@@ -200,11 +237,10 @@
     if(fault)return '<p class="s-foot">'+messages.storage+'</p>';
     if(!configured)return '<p class="s-foot l-off">预览中不接收密钥。请在原图标里使用 DeepSeek。</p>';
     if(capped(meter))return '<p class="s-foot l-off">'+messages.budget+'</p>';
-    return '<div class="l-consent"><p>手机直连 DeepSeek。主动拓展时才发送选词、所在短句或义项和例句偏好。不会发送笔记、其他收藏或录音。</p>'+
-      '<p>按用量计费，回答可能有误。本机试用 '+trial()+'。查词、朗读和重看缓存不计次。</p>'+
-      '<label>DeepSeek 专用 API 密钥<input class="l-code" type="password" name="deepseek" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="132" placeholder="粘贴或用 iPhone「密码」填入"></label>'+
-      '<small>仅本次打开有效，网页不保存密钥。</small>'+
-      control(inCard?"allow":"enable",inCard?"同意并拓展":"启用本次直连","l-primary")+'</div>';
+    return '<div class="l-consent"><p>仅主动拓展时发送选词、短句或义项和例句偏好给 DeepSeek。按量计费，本机试用 '+trial()+'。查词和发音免费。</p>'+
+      '<label>DeepSeek API 密钥<input class="l-code" type="password" name="deepseek" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="132" placeholder="粘贴或用 iPhone「密码」填入"></label>'+
+      '<small>加密保存在本机，下次自动使用。可在设置中移除。</small>'+
+      control(inCard?"allow":"enable",inCard?"保存并拓展":"保存并启用","l-primary")+'</div>';
   }
   const panel=()=>'<section class="panel" id="learning-panel"><h3>语境拓展</h3><div id="l-settings"></div></section>';
   async function mount(note=""){
@@ -219,10 +255,10 @@
       '<p class="t-muted">'+(meter.reserved?'预留 '+money(meter.reserved)+'。':"")+
       (capped(meter)?'已停止新增调用。':"")+'输入 '+meter.input+' · 输出 '+meter.output+' tokens。仅统计本机，实际费用以 DeepSeek 账单为准。</p>':"";
     const count=(index||[]).reduce((n,x)=>n+x.count,0);
-    box.innerHTML='<div class="t-between"><span class="t-strong">DeepSeek · '+(enabled()?"本次已启用":!configured?"本机预览":"未启用")+'</span>'+
-      (configured&&!fault&&(enabled()||!capped(meter))?control(enabled()?"pause":"consent",enabled()?"停用":showing?"收起":"启用"):"")+'</div>'+
-      (!configured || fault || !enabled() && showing?consent():"")+
-      (enabled()?'<div class="t-between"><span class="t-muted">关闭网页后需重新填入</span>'+control("test","检测连接")+'</div>':"")+usage+
+    box.innerHTML='<div class="t-between"><span class="t-strong">DeepSeek · '+(enabled()?"已保存到本机":!configured?"本机预览":"未启用")+'</span>'+
+      (configured&&!fault&&!capped(meter)?control("consent",showing?"收起":enabled()?"更换密钥":"启用"):"")+'</div>'+
+      (!configured || fault || showing?consent():"")+
+      (enabled()?'<div class="t-between">'+control("test","检测连接")+control("pause","移除密钥")+'</div>':"")+usage+
       (configured?'<div class="t-between"><span>例句偏好</span><select class="l-theme" aria-label="例句偏好"><option value="studio">音乐与录音</option><option value="daily" '+(theme==="daily"?"selected":"")+'>日常生活</option></select></div>':"")+
       '<div class="t-between"><span class="t-muted">本机缓存 · '+count+' 份</span>'+(count?control("clear","清理缓存"):"")+'</div>'+
       '<p role="status" class="t-muted" id="l-notice">'+esc(note)+'</p>';
@@ -237,9 +273,15 @@
     const token=epoch;
     try{
       await init();await sync();
+      const record=await seal(value);
       require(valid() && !document.hidden && token===epoch,"changed");
       require(!capped(meter),"budget");
-      secret=value;showing=false;
+      await write(state=>state.put(record,credentialKey)).catch(()=>{throw Error("vault");});
+      changes?.postMessage("changed");
+      require(await credential(record.id)===value,"vault");
+      require(token===epoch,"changed");
+      savedId=record.id;showing=false;
+      navigator.storage?.persist?.().catch(()=>{});
     }finally{button.disabled=false;}
   }
   async function test(){
@@ -247,11 +289,12 @@
     const token=epoch,c=new AbortController(),timer=setTimeout(()=>c.abort(),9000);
     active.add(c);
     try{
-      await model.test(secret,c.signal);
+      const value=await credential(savedId);
+      check(()=>token===epoch);
+      await model.test(value,c.signal);
       require(token===epoch,"disabled");
     }catch(e){
       if(token!==epoch)throw Error("disabled");
-      if(e.message==="authorization")forget();
       if(Object.hasOwn(messages,e.message))throw e;
       throw Error(c.signal.aborted?"timeout":"network");
     }finally{active.delete(c);clearTimeout(timer);}
@@ -262,8 +305,11 @@
     let note="";
     try{
       if(act==="consent")showing=!showing;
-      if(act==="enable"){await submit(b,()=>b.isConnected);note="已启用。轻点「检测连接」可核对密钥，不生成内容。";}
-      if(act==="pause"){forget();note="已停用，网页已清除密钥。收藏、缓存和用量不变。";}
+      if(act==="enable"){await submit(b,()=>b.isConnected);note="已启用，下次自动使用。";}
+      if(act==="pause" && confirm("移除本机的 DeepSeek 密钥？收藏、缓存和用量保留。")){
+        await write(state=>state.delete(credentialKey));
+        forget();changes?.postMessage("changed");note="已停用，已移除本机密钥。";
+      }
       if(act==="test"){await test();note="连接正常。只核对了模型列表，没有生成内容。";}
       if(act==="clear" && confirm("清除拓展缓存？收藏、来源、笔记、进度和用量会保留。")){
         await clear();note="已清理缓存，收藏和用量未变。";

@@ -8,9 +8,6 @@
   const icons={
     play:'<path fill="currentColor" stroke="none" d="M6 4.7a1.2 1.2 0 011.84-1L21 11a1.2 1.2 0 010 2L7.84 20.3A1.2 1.2 0 016 19.3Z"/>',
     pause:'<path stroke-width="4" d="M8 5v14m8-14v14"/>',
-    prev:'<path d="M5 5v14m14-14L9 12l10 7z"/>', next:'<path d="M19 5v14M5 5l10 7-10 7z"/>',
-    repeat:'<path d="M17 3l3 3-3 3M4 11V9a3 3 0 013-3h13M7 21l-3-3 3-3m13-2v2a3 3 0 01-3 3H4"/>',
-    again:'<path d="M4 10a8 8 0 111.3 7M4 4v6h6"/>',
     list:'<path d="M8 6h13M8 12h13M8 18h13M3 6h.1M3 12h.1M3 18h.1"/>',
     arrow:'<path d="M14 5l-7 7 7 7"/>',right:'<path d="M9 5l7 7-7 7"/>',
     keep:'<path d="M4 15v5h16v-5M12 3v13m-5-5 5 5 5-5"/>',
@@ -25,11 +22,6 @@
     return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
   };
   const timeText=ts=>new Date(ts).toLocaleTimeString("zh-CN",{hour:"2-digit",minute:"2-digit",hour12:false});
-  const clock=(n,total)=>{
-    const tenths=Math.max(0,Math.round(n*10));
-    return Math.floor(tenths/600)+":"+String(Math.floor(tenths/10)%60).padStart(2,"0")+
-      (total>0 && total<10?"."+tenths%10:"");
-  };
   const prefs=()=>progress.listening ||= {reviews:{}};
   const review=id=>(prefs().reviews||={})[id]||={};
   const pinned=id=>!!progress.listening?.reviews?.[id]?.saved;
@@ -42,7 +34,7 @@
   const moreObserver=window.IntersectionObserver && new IntersectionObserver(entries=>{
     for(const entry of entries)if(entry.isIntersecting && entry.target.isConnected)entry.target.click();
   },{rootMargin:"400px"});
-  let player, blobUrl, generation=0, timer, endAt, mode="idle", message="", seek=0, lastSaved=-1;
+  let player, blobUrl, generation=0, mode="idle", message="", seek=0, lastSaved=-1;
   let audioContext, source, sourceBegan=0, sourceTick, preferBuffer=false;
   let route="",localLabel="",spokenAt=0,playedDuration=0;
   const clips=r=>Object.values(r.audio).flatMap(map=>Object.values(map));
@@ -51,9 +43,8 @@
     return {count:audio.length,saved:audio.filter(store.has).length,
       pending:audio.filter(m=>m.state==="waiting").length};
   }
-  const timed=()=>route!=="speech" && (route==="cache" || store.has(clip()) || !!(store.homeAvailable && clip()?.duration));
   const knownDuration=()=>route==="cache"?playedDuration:route==="speech"?0:playedDuration || clip()?.duration || 0;
-  const elapsed=()=>source?Math.max(0,Math.min(source.buffer.duration,audioContext.currentTime-sourceBegan)):player?.currentTime||0;
+  const elapsed=()=>route==="speech"?0:source?Math.max(0,Math.min(source.buffer.duration,audioContext.currentTime-sourceBegan)):player?.currentTime||0;
   function stopSource() {
     clearInterval(sourceTick);
     if(!source)return;
@@ -63,14 +54,13 @@
     source=null;
   }
   let loadSequence=0, noteTimer;
-  let reveal, hintLevel=0, viewKey="", deferred=false, gapLeft=0;
+  let reveal, hintLevel=0, viewKey="", deferred=false;
   let backgrounded=false, sleepTimer;
   const guessing=()=>prefs().hideZh!==false;
   function fresh(){reveal=undefined;hintLevel=0;viewKey="";}
   const row=()=>rows[idx];
   const clip=()=>row()?.audio[scope]?.[voice];
-  const gap=()=>prefs().gap??2;
-  const listening=()=>["playing","loading","gap"].includes(mode);
+  const listening=()=>mode==="playing"||mode==="loading";
   function summary() {
     const items=store.list(), count=items.length+Reader.saved().length;
     const current=items.find(r=>r.id===progress.listening?.position?.id);
@@ -168,10 +158,9 @@
   function stop(persist=true) {
     if(persist && row() && active && (mode==="playing"||mode==="paused"))
       remember(mode==="playing"?elapsed():seek);
-    generation++;gapLeft=0;
+    generation++;
     if(route==="speech" && !Reader.active)Reader.silence();
     route="";localLabel="";spokenAt=0;playedDuration=0;
-    clearInterval(timer);
     stopSource();
     if(player) {
       player.ontimeupdate=player.onended=player.onerror=player.onloadedmetadata=player.onpause=null;
@@ -294,7 +283,7 @@
     Reader.set(r,scope,freeze,backToSource);
     const header=heading(listPosition?"library":"back",listPosition?"":`<button class="t-link" data-action="library" id="t-library">${icon("list",17)} 列表</button>`);
     const text=r[scope], observations=prefs().reviews?.[r.id]||{}, feedback=observations.feedback, tiny=text.length>100;
-    const content=`<section id="t-player" class="t-player">
+    const content=`<section id="t-player" class="t-player" aria-label="我的收集" aria-keyshortcuts="ArrowLeft ArrowRight">
       <div class="t-between"><span class="t-meta"></span>
         <button class="t-link" data-action="pin" id="t-pin">${icon(pinned(r.id)?"check":"keep",16)}${pinned(r.id)?"已保存":"存离线"}</button></div>
       ${r.sentence?`<div class="t-scope">${["text","sentence"].map(k=>`<button data-action="scope" data-value="${k}" aria-pressed="${scope===k}">${k==="text"?kind[r.kind]:"原句"}</button>`).join("")}</div>`:""}
@@ -306,16 +295,10 @@
       <div class="t-voices" aria-label="选择发音">${voices.map(v=>`<button data-action="voice" data-value="${v}" id="voice-${v}" aria-pressed="${v===voice}"><i></i>${fmt(v)}</button>`).join("")}</div>
       <div class="t-muted t-availability" id="t-source"></div>
       <div id="s-outside" role="status"></div>
-      <div class="t-track"><span id="t-now">0:00</span><input id="t-seek" type="range" min="0" step="0.01" value="0" max="1" aria-label="播放位置"><span id="t-end">0:00</span></div>
       <div class="t-controls">
-        <button class="t-icon" data-action="again" id="t-again" aria-label="重听">${icon("again")}</button>
-        <button class="t-icon" data-action="prev" id="t-prev" aria-label="上一条">${icon("prev",24)}</button>
         <button id="t-play" class="t-main-button" data-action="play" aria-label="播放">${icon("play",28)}</button>
-        <button class="t-icon" data-action="next" id="t-next" aria-label="下一条">${icon("next",24)}</button>
-        <button class="t-icon" data-action="repeat" id="t-repeat" aria-label="单条循环" aria-pressed="${!!prefs().loop}">${icon("repeat")}</button>
       </div>
       <div class="t-message" role="status" id="t-message"></div>
-      <label class="t-gap">跟读留白<select id="t-gap" aria-label="跟读留白">${[0,2,4,6,8].map(n=>`<option value="${n}" ${n===gap()?"selected":""}>${n?n+" 秒":"不留白"}</option>`).join("")}</select></label>
     </section>
     <section class="t-feedback">
       <button data-action="feedback" data-value="again" aria-pressed="${feedback==="again"}">再练练</button>
@@ -333,22 +316,6 @@
   }
   function updateQueue(){
     document.querySelector("#t-player .t-meta").textContent=`${idx+1} / ${rows.length} · ${kind[row().kind]}`;
-    by("t-prev").disabled=idx===0;
-    by("t-next").disabled=idx===rows.length-1;
-  }
-  function timeline() {
-    if(!by("t-seek"))return;
-    const known=knownDuration();
-    const total=source?.buffer.duration||(!preferBuffer && player?.duration>0 &&
-      Number.isFinite(player.duration) && Math.abs(player.duration-known)<.25?player.duration:known);
-    const current=mode==="playing"?elapsed():mode==="gap"||gapLeft?total:seek;
-    const input=by("t-seek");
-    input.max=String(total||1);
-    input.value=String(current);
-    input.disabled=!total;
-    input.style.setProperty("--played", Math.min(100,current/(total||1)*100)+"%");
-    by("t-now").textContent=clock(current,total);
-    by("t-end").textContent=clock(total,total);
   }
   function refreshPlayer() {
     if(!active || !row() || !by("t-player"))return;
@@ -365,7 +332,6 @@
     output.textContent=inSpeech?"系统朗读":localLabel || (prepared ? original+" · 已下载" :
       m?.state==="ready" && store.homeAvailable?"正在接收 "+fmt(voice)+" 录音":
       Reader.canReadLocally?"系统朗读":"本机暂无这条录音");
-    by("t-player").dataset.timed=String(timed());
     const pin=by("t-pin"),status=availability([row()]);
     const keep=pinned(row().id),done=status.count>0 && status.count===status.saved;
     const pinText=keep?(done?"已保存":status.saved?"已存 "+status.saved+"/"+status.count:"待补齐"):"存离线";
@@ -383,48 +349,47 @@
     const b=by("t-play");
     b.setAttribute("aria-label",listening()?"暂停":seek>0?"继续播放":"播放");
     b.innerHTML=icon(listening()?"pause":"play",27);
-    by("t-message").textContent=message || (mode==="loading"?(route==="speech"?"正在启动朗读…":"正在取音频…"):
-      mode==="paused"?(gapLeft?"跟读留白已暂停":"已暂停"):
-      mode==="playing"?(route==="speech"?"正在朗读":"正在播放"):seek>0?"继续上次的位置":"");
-    timeline();
+    const statusLine=by("t-message");
+    statusLine.classList.toggle("is-hint",!message);
+    const label=message || (rows.length>1?"左滑下一条 · 右滑上一条":"");
+    if(statusLine.textContent!==label)statusLine.textContent=label;
   }
-  function gapStart() {
-    mode="gap";endAt=Date.now()+(gapLeft||gap()*1000);gapLeft=0;
-    const tick=()=>{
-      if(!active||mode!=="gap")return;
-      const s=Math.ceil((endAt-Date.now())/1000);
-      if(s>0){message="轮到你跟读 · "+s+" 秒";refreshPlayer();return;}
-      clearInterval(timer);
-      if(prefs().loop)play();
-      else if(idx+1<rows.length)move(1);
-      else {mode="idle";message="已听完，随时可以再听一次";remember(0);refreshPlayer();}
-    };
-    clearInterval(timer);
-    timer=setInterval(tick,200);tick();
+  function completed(turn) {
+    if(!current(turn))return;
+    if(idx+1<rows.length)return move(1);
+    ++generation;
+    clearInterval(sourceTick);
+    mode="idle";message="";remember(0);refreshPlayer();
   }
   function advance(turn) {
     if(turn!==generation||mode!=="playing")return;
-    timeline();
     if(route==="speech")return;
     const position=elapsed();
     if(Math.abs(position-lastSaved)>=2){lastSaved=position;remember(position);}
+  }
+  async function bounded(task,ms) {
+    let timeout;
+    try {
+      return await Promise.race([task,new Promise((_,reject)=>{
+        timeout=setTimeout(()=>reject(Error("音频准备超时")),ms);
+      })]);
+    } finally {clearTimeout(timeout);}
   }
   // Some WebKit builds report ended at 1 ms despite a full duration at loadedmetadata.
   // Decode the same verified bytes locally. Never advance the queue on a false end.
   async function buffered(turn,data,seconds) {
     if(turn!==generation||!active)return;
-    mode="loading";preferBuffer=true;
+    mode="loading";clearInterval(sourceTick);
     player.onended=player.ontimeupdate=player.onpause=player.onerror=player.onloadedmetadata=null;
     player.pause();
     release();
-    let timeout;
     try {
       const AudioAPI=window.AudioContext||window.webkitAudioContext;
       if(!AudioAPI || knownDuration()>180)throw Error();
       if(!audioContext || audioContext.state==="closed")audioContext=new AudioAPI();
-      if(audioContext.state!=="running")await Promise.race([audioContext.resume(),
-        new Promise((_,reject)=>{timeout=setTimeout(()=>reject(Error()),1500);})]);
-      const buffer=await audioContext.decodeAudioData(data.slice(0));
+      if(audioContext.state!=="running")await bounded(audioContext.resume(),1500);
+      if(!current(turn))return;
+      const buffer=await bounded(audioContext.decodeAudioData(data.slice(0)),3000);
       if(turn!==generation||!active)return;
       if(knownDuration() && Math.abs(buffer.duration-knownDuration())>.25 || audioContext.state!=="running")throw Error();
       playedDuration=buffer.duration;
@@ -440,9 +405,10 @@
         const full=elapsed()+.09>=buffer.duration && performance.now()-started+120>=(buffer.duration-position)*1000;
         stopSource();
         if(!full){mode="paused";message="播放被中断，请点播放继续";refreshPlayer();return;}
-        remember(0);gapStart();
+        completed(turn);
       };
       node.start(0,position);
+      preferBuffer=true;
       mode="playing";remember(position);refreshPlayer();
       let tick=audioContext.currentTime, last=performance.now();
       sourceTick=setInterval(()=>{
@@ -450,13 +416,14 @@
         if(audioContext.currentTime>tick){tick=audioContext.currentTime;last=performance.now();}
         if(performance.now()-last>1750 || audioContext.state!=="running"){
           pause();message="音频已暂停，请检查输出后继续";refreshPlayer();
-        } else advance(turn);
-      },100);
+        } else if(tick-sourceBegan>buffer.duration+.5)node.onended();
+        else advance(turn);
+      },250);
     } catch {
       if(turn!==generation||!active)return;
-      stopSource();
+      stopSource();preferBuffer=false;
       useSpeech(turn,Reader.todayAudio(row(),scope,voice),0,true);
-    } finally {clearTimeout(timeout);}
+    }
   }
   const current=turn=>turn===generation && active && !Reader.active && !document.hidden && !backgrounded;
   function useSpeech(turn,plan,offset=0,broken=false) {
@@ -481,7 +448,7 @@
           message="朗读没启动。请再点播放，或检查静音与媒体音量";
           refreshPlayer();return;
         }
-        remember(0);gapStart();
+        completed(turn);
       }
     });
     if(!available && valid()){
@@ -495,10 +462,9 @@
   async function play(seconds=0,resuming=false) {
     if(!row() || Reader.active || backgrounded || document.hidden)return;
     const offset=resuming && route==="speech"?spokenAt:0;
-    Reader.silence();Reader.preparePlayback();gapLeft=0;
+    Reader.silence();Reader.preparePlayback();
     if(!player)prime();
     flushNote();
-    clearInterval(timer);
     stopSource();
     const turn=++generation,card=row(),part=scope,v=voice,m=clip();
     player.onended=player.ontimeupdate=player.onpause=player.onerror=player.onloadedmetadata=null;
@@ -506,7 +472,9 @@
     mode="loading";message="";seek=seconds;lastSaved=-1;
     route="";localLabel="";playedDuration=0;spokenAt=0;
     refreshPlayer();
-    const plan=Reader.todayAudio(card,part,v);
+    let plan;
+    try{plan=Reader.todayAudio(card,part,v);}
+    catch{mode="idle";message="无法准备这条发音，请重试";refreshPlayer();return;}
     const atHome=store.homeAvailable && navigator.connection?.type!=="cellular";
     // The play gesture is also the speech gesture. Never wait for a missing
     // home service or a synthetic timer before starting a local voice.
@@ -514,23 +482,20 @@
       store.ensure(card,part,v).catch(()=>{});
     let data;
     try {
-      if(store.has(m))data=await store.ensure(card,part,v).catch(()=>null);
+      // Share a single deadline across IndexedDB, local caches and a possible
+      // download. A slow operation may finish caching, never start late audio.
+      const deadline=performance.now()+(plan.canSpeak?1250:3500);
+      const read=task=>bounded(task,deadline-performance.now()).catch(()=>null);
+      const cached=store.has(m);
+      if(cached)data=await read(store.ensure(card,part,v));
       if(!current(turn))return;
-      if(!data && plan.possible){
-        const local=await plan.read().catch(()=>null);
+      if(!data && plan.possible && performance.now()<deadline){
+        const local=await read(plan.read());
         if(!current(turn))return;
         if(local){data=local.data;localLabel=local.label;route="cache";}
       }
-      if(!data && (store.has(m) || atHome && m?.state==="ready")){
-        // Continue storing a slow verified download, but never replace a
-        // reading already under way or speak over the next item.
-        let timeout;
-        const requested=store.ensure(card,part,v).catch(()=>null);
-        try{
-          data=plan.canSpeak?await Promise.race([requested,
-            new Promise(resolve=>timeout=setTimeout(()=>resolve(null),1250))]):await requested;
-        }finally{clearTimeout(timeout);}
-      }
+      if(!data && !cached && atHome && m?.state==="ready" && performance.now()<deadline)
+        data=await read(store.ensure(card,part,v));
       if(!current(turn))return;
       if(!data)return useSpeech(turn,plan,offset);
       if(!route){route="recording";playedDuration=m?.duration||0;}
@@ -540,36 +505,44 @@
       const wav=new Uint8Array(data,0,Math.min(4,data.byteLength)).join()==="82,73,70,70";
       blobUrl=URL.createObjectURL(new Blob([data],{type:wav?"audio/wav":"audio/mpeg"}));
       let recovering=false;
-      const recover=()=>{
+      const recover=(offset=seconds)=>{
         if(!current(turn)||recovering)return;
         recovering=true;
-        buffered(turn,data,seconds);
+        buffered(turn,data,offset);
       };
       player.onloadedmetadata=()=>{
         if(!current(turn))return;
         if(route==="cache" && Number.isFinite(player.duration))playedDuration=player.duration;
         if(seconds>0 && seconds<player.duration-.08)player.currentTime=seconds;
-        timeline();
       };
       player.ontimeupdate=()=>advance(turn);
       player.onended=()=>{
         if(!current(turn))return;
         if(!knownDuration() || player.currentTime+.12<knownDuration() || player.duration+.12<knownDuration())return recover();
-        remember(0);gapStart();
+        completed(turn);
       };
       player.onpause=()=>{
         if(!current(turn)||player.ended||mode!=="playing"||!player.paused)return;
-        mode="paused";remember(player.currentTime);refreshPlayer();
+        pause();
       };
-      player.onerror=recover;
+      player.onerror=()=>recover();
       player.src=blobUrl;
+      // Some media players neither reject play() nor advance the clock. Recover
+      // from verified bytes at the last position, without waiting for an event.
+      let tick=0,last=performance.now();
+      sourceTick=setInterval(()=>{
+        if(!current(turn)||recovering)return;
+        if(player.currentTime>tick){tick=player.currentTime;last=performance.now();}
+        else if(performance.now()-last>=1750)recover(tick||seconds);
+      },300);
       try{await player.play();}
       catch(err){if(recovering)return;if(err.name==="NotSupportedError")return recover();throw err;}
-      if(!current(turn)||recovering||mode==="gap")return;
+      if(!current(turn)||recovering)return;
       mode="playing";
       remember(seconds);refreshPlayer();
     } catch(e) {
       if(!current(turn))return;
+      clearInterval(sourceTick);
       if(e.name==="NotAllowedError" && data){
         mode="idle";message="请轻点播放继续";refreshPlayer();return;
       }
@@ -578,22 +551,61 @@
   }
   function pause() {
     if(!listening())return;
-    if(mode==="gap")gapLeft=Math.max(1,endAt-Date.now());
     const position=route==="speech"?0:mode==="playing"?elapsed():mode==="loading"?seek:0;
     ++generation;
     if(route==="speech")Reader.silence();
     stopSource();
-    player.pause();clearInterval(timer);
+    player.pause();
     mode="paused";message="";remember(position);refreshPlayer();
   }
-  function move(step) {
+  function move(step,manual=false) {
     if(idx+step<0 || idx+step>=rows.length)return;
     flushNote();stop(false);fresh();
+    if(manual)prime();
     idx+=step;
     if(scope==="sentence" && !row().sentence)scope="text";
     voice=preferredVoice();
     render();remember(0);play();
   }
+  // Keep taps on individual words native. Vertical movement and pinch gestures
+  // belong to Safari, including the scrollable text of a long sentence.
+  let swipe,skipClick=false;
+  document.addEventListener("pointerdown",e=>{
+    swipe=null;skipClick=false;
+    const card=e.target.closest("#t-player");
+    if(!card || !e.isPrimary || e.button!==0 || Reader.active)return;
+    swipe={card,id:e.pointerId,x:e.clientX,y:e.clientY};
+  },true);
+  document.addEventListener("pointermove",e=>{
+    if(!swipe || e.pointerId!==swipe.id)return;
+    const dx=Math.abs(e.clientX-swipe.x),dy=Math.abs(e.clientY-swipe.y);
+    if(Math.max(dx,dy)>10)skipClick=true;
+    if(dy>12 && dy>=dx)swipe=null;
+  },true);
+  document.addEventListener("pointercancel",()=>{swipe=null;},true);
+  document.addEventListener("pointerup",e=>{
+    if(!swipe || e.pointerId!==swipe.id)return;
+    const {card,x,y}=swipe;swipe=null;
+    const dx=e.clientX-x,dy=e.clientY-y;
+    if(Math.abs(dx)<48 || Math.abs(dx)<Math.abs(dy)*1.5)return;
+    skipClick=true;
+    if(!card.isConnected || Reader.active || document.getSelection()?.isCollapsed===false)return;
+    move(dx<0?1:-1,true);
+  },true);
+  document.addEventListener("click",e=>{
+    if(skipClick && e.detail && e.target.closest("#t-player")){
+      e.preventDefault();e.stopImmediatePropagation();
+    }
+    skipClick=false;
+  },true);
+  document.addEventListener("keydown",e=>{
+    if(!["ArrowLeft","ArrowRight"].includes(e.key) || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey ||
+      !by("t-player") || Reader.active || e.target!==document.body && !e.target.closest("#t-player"))return;
+    e.preventDefault();
+    if(e.repeat)return;
+    move(e.key==="ArrowRight"?1:-1,true);
+    by("t-play")?.focus({preventScroll:true});
+  });
   function flushNote(){if(noteTimer){clearTimeout(noteTimer);noteTimer=null;save();}}
 
   function dialog(title,body,buttons,action) {
@@ -814,10 +826,10 @@
         try {await store.sync(true);if(active)refresh("data");}
         finally {b.disabled=false;}
         return;
-      case "next":return move(1);
-      case "prev":return move(-1);
-      case "again":prime();return play();
-      case "play":if(listening())pause();else if(gapLeft){Reader.silence();gapStart();}else{prime();await play(seek,mode==="paused");}return;
+      case "play":
+        if(listening())pause();
+        else{prime();await play(seek,mode==="paused");}
+        return;
       case "scope":
         if(!row()?.[value])return;
         stop(false);scope=value;render();prime();remember(0);return play();
@@ -834,8 +846,6 @@
         else refresh("device");
         return;
       }
-      case "repeat":
-        prefs().loop=!prefs().loop;save();b.setAttribute("aria-pressed",String(prefs().loop));return;
       case "feedback":{
         const owner=review(row().id);
         owner.feedback=owner.feedback===value?"":value;
@@ -875,18 +885,8 @@
       review(row().id).note=e.target.value;
       clearTimeout(noteTimer);noteTimer=setTimeout(flushNote,350);
     }
-    if(e.target.id==="t-seek"){
-      const target=Number(e.target.value);
-      if(mode==="playing"&&source){play(target);return;}
-      if(mode==="gap"||mode==="loading")pause();
-      gapLeft=0;seek=target;
-      if(mode==="playing")player.currentTime=target;
-      timeline();
-    }
   });
   document.addEventListener("change",e=>{
-    if(e.target.id==="t-gap"){prefs().gap=Number(e.target.value);save();}
-    if(e.target.id==="t-seek")remember(seek);
     if(e.target.id==="t-note")flushNote();
   });
   function hidden() {
@@ -911,5 +911,6 @@
     if(browsing || by("t-home"))refresh("data");
   });
   window.Today={start,home,collection,open,leave,connection,settingsReady,backup,restore,undo,
-    get active(){return active;},get state(){return mode;}};
+    get active(){return active;},get state(){return mode;},
+    get elapsed(){return mode==="playing"?elapsed():seek;},get duration(){return knownDuration();}};
 })();

@@ -101,7 +101,7 @@ html.studying,html.studying body {overflow:hidden;overscroll-behavior:none}
 .s-actions{display:flex;align-items:center;gap:20px;margin-top:2px;color:#efcf91}
 #study-card .s-actions button,.s-example .s-actions button,#study-card .s-refresh,#study-card .s-reveal{font-size:.84rem}
 #study-card .s-refresh,#study-card .s-reveal{color:var(--s-gold);width:100%}
-.s-speaking svg {animation:s-pulse 1s ease-in-out infinite}
+#study-card #s-hear.s-speaking{background:#ffedc3;box-shadow:0 0 0 4px #ffda9022}
 @keyframes s-in{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
 @keyframes s-slide{from{opacity:.4;transform:translateY(22px)}to{opacity:1;transform:none}}
 @keyframes s-pop{0%{transform:scale(.8)}50%{transform:scale(1.17)}100%{transform:scale(1)}}
@@ -161,7 +161,7 @@ html.studying,html.studying body {overflow:hidden;overscroll-behavior:none}
 #study-card #s-sheet:has(.s-disclose[aria-expanded=true]) .s-title{padding-bottom:10px}
 #study-card .l-control,#learning-panel .l-control{color:var(--accent2);font-size:.86rem;min-height:42px}
 #study-card button:disabled,#learning-panel button:disabled{opacity:.55;cursor:wait}
-.l-consent{background:#efc8790c;border:1px solid #efc87926;border-radius:18px;padding:15px 16px 12px;margin:4px 0 14px}
+.l-consent{padding:4px 0 12px;margin:0 0 6px}
 .l-consent p,.l-off,.l-error,.l-wait,.l-snapshot,.l-options{font-size:.87rem;line-height:1.65;color:#d4cdbf;margin:0 0 10px}
 .l-consent label{color:#d8c6a1;font-size:.81rem}
 .l-consent small{display:block;margin:7px 0 0;font-size:.77rem;line-height:1.5;color:#bcb4a6}

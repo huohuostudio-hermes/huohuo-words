@@ -2838,7 +2838,7 @@ function renderMe(){
     </div>
     <div class="panel">
       <h3>学习进度备份</h3>
-      <p class="t-muted">包含收藏、掌握情况、分类、隐藏记录、跟读笔记和偏好。音频和配对密钥单独保存在本机。</p>
+      <p class="t-muted">包含收藏、掌握情况、分类、隐藏记录、笔记和偏好。音频、配对和 API 密钥不随进度导出。</p>
       <button class="btn" id="progress-export" onclick="exportData()">导出加密备份</button>
       <button class="btn" id="progress-import" onclick="importData()">恢复备份或旧版进度</button>
       <button class="btn" id="progress-rollback" onclick="Today.undo()">恢复导入前的进度</button>
@@ -2868,10 +2868,10 @@ function setDailyInput(v){
 function exportData(){return Today.backup();}
 function importData(){return Today.restore();}
 function updateApp(btn){return AppUpdates.manual(btn);}
-const APP_VERSION="3.4.0";
+const APP_VERSION="3.5.0";
 const APP_NOTES=[
-  "打开「我的收集」，所有收藏都在一张列表里。点一条就能听或学。",
-  "支持中英文搜索。点首页右侧的播放键，接着上次听。"
+  "我的收集只留播放和暂停。左滑下一条，右滑上一条。",
+  "点词发音不再长等 Mac。语境拓展密钥加密保存在本机，重开自动使用。"
 ];
 function renderNotes(notes){
   const arr=(notes||[]).filter(n=>n);

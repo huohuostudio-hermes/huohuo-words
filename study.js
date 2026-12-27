@@ -243,8 +243,13 @@
     const section=get("s-content").querySelector('[aria-expanded="true"].s-disclose')?.parentNode,box=get("s-content");
     if(!section)return;
     const dy=section.getBoundingClientRect().top-box.getBoundingClientRect().top;
-    if(reset || section.getBoundingClientRect().top>box.getBoundingClientRect().bottom-85 ||
-      (dy>0 && section.getBoundingClientRect().bottom>box.getBoundingClientRect().bottom))box.scrollTop+=dy;
+    if(reset || dy<0 || section.getBoundingClientRect().bottom>box.getBoundingClientRect().bottom){
+      // Keep full lines above the open section when there is room for them.
+      box.scrollTop+=dy;
+      const gloss=box.querySelector(".s-gloss");
+      if(gloss && gloss.getBoundingClientRect().top<box.getBoundingClientRect().top &&
+         gloss.getBoundingClientRect().bottom>box.getBoundingClientRect().top)box.scrollTop=0;
+    }
   }
   function accept(f,task,groups,cache=false){
     const last=groups.at(-1);
@@ -381,7 +386,10 @@
       (r.expression?'<h4>表达与修饰</h4><p>'+esc(r.expression)+'</p>':"")+'</div>';
   }
   function expand(f,tab){
-    resetJob(f);silence();
+    resetJob(f);
+    // Reading a definition must not cancel a just-tapped word, including
+    // while its recording is loading. Sounds from a collapsed row can stop.
+    if(repeat?.button!==get("s-hear"))silence();
     f.tab=f.tab===tab?"":tab;
     adjust(f);
     if(f.tab && f.tab!=="practice")explore(f);
@@ -398,7 +406,7 @@
   async function lessonAction(b,f){
     if(!f || f.busy)return;
     const act=b.dataset.learn;
-    silence();
+    if(repeat?.button!==get("s-hear") || act==="sense" || act==="choose")silence();
     switch(act){
       case "allow":{
         const turn=++f.turn;
@@ -506,7 +514,7 @@
         utterance=u;systemRetry=false;
         job.button?.classList.add("s-speaking");
         if(!events)status("正在启动系统朗读…");
-        systemTimer=setTimeout(()=>finish(true,true),3300);
+        systemTimer=setTimeout(()=>finish(true,true),events?3300:1400);
         if(speechSynthesis.paused)speechSynthesis.resume();
         speechSynthesis.speak(u);
       }catch{finish(true,true);}
@@ -515,7 +523,7 @@
     return true;
   }
 
-  let context,node,ticket=0,timer,repeat=null;
+  let context,node,ticket=0,watch,repeat=null,waiting=false;
   function status(text,again=false) {
     const target=get("s-status")||get("s-outside");
     if(!target)return;
@@ -523,9 +531,9 @@
     if(again && repeat)target.insertAdjacentHTML("beforeend",button("retry","重试发音","重试"));
   }
   function silence() {
-    ++ticket;clearTimeout(timer);clearTimeout(systemTimer);systemRetry=false;
+    ++ticket;clearInterval(watch);clearTimeout(systemTimer);systemRetry=false;waiting=false;
     if(utterance){
-      utterance.onstart=utterance.onend=utterance.onerror=null;utterance=null;
+      utterance.onstart=utterance.onboundary=utterance.onend=utterance.onerror=null;utterance=null;
       try{speechSynthesis.cancel();}catch{}
     }
     if(node){node.onended=null;try{node.stop();}catch{}node.disconnect();node=null;}
@@ -652,17 +660,15 @@
     if(sample && (v==="heart" || !PrivateStore.paired || navigator.onLine===false))
       return {data:await Phones.bytes(f.sound.sound),label:v==="heart"?"Heart · 整词示范":"Heart 示范 · "+name(v)+" 未缓存"};
     if(!valid())throw Error();
-    if(!PrivateStore.paired || navigator.onLine===false || away() && !unit && localVoice())throw Error("offline");
+    if(!PrivateStore.paired || navigator.onLine===false || away() && !unit && localVoice()){
+      if(sample)return {data:await Phones.bytes(f.sound.sound),label:"Heart · 整词示范"};
+      throw Error("offline");
+    }
     status("正在向 Mac 请求 "+label+"…");
     try {
-      // A short deadline applies to the home challenge only. Once it answers,
-      // allow time for a cold Ryan / Aiden renderer to synthesize the sentence.
-      const request=PrivateStore.studySound(spec,true,sample?3700:!unit && localVoice()?1700:8000);
-      let timeout,result;
-      try {
-        result=await Promise.race([request,new Promise((_,reject)=>
-          timeout=setTimeout(()=>reject(Error("late")),12000))]);
-      } finally {clearTimeout(timeout);}
+      // The caller bounds the whole operation. A slow recording may still fill
+      // the private cache for next time, but can never interrupt a fallback.
+      const result=await PrivateStore.studySound(spec,true,sample?3700:!unit && localVoice()?1700:8000);
       return {data:result.data,label:label+" · "+result.origin};
     } catch(e) {
       if(sample && valid())return {data:await Phones.bytes(f.sound.sound),label:"Heart 示范 · "+name(v)+" 暂不可用",retry:true};
@@ -673,55 +679,85 @@
     if(window.Today?.active)suspend?.();
     else if(typeof stopPublicAudio==="function")stopPublicAudio();
   }
-  function audition(job,delay=0,manual=false) {
+  function audition(job,manual=false) {
+    const impatient=repeat?.button===job.button && repeat?.voice===job.voice && (waiting||systemRetry);
     pauseOther();silence();
     if(document.hidden)return;
     const turn=ticket,valid=()=>turn===ticket && !document.hidden;
     repeat=job;
     preparePlayback();
-    if((manual || directSpeech(job)) && speakSystem(job,valid))return;
+    if((manual || impatient || directSpeech(job)) && speakSystem(job,valid))return;
     try {
       if(!context || context.state==="closed")context=new (window.AudioContext||window.webkitAudioContext)();
       if(context.state!=="running")context.resume().catch(()=>{});
     } catch {if(!speakSystem(job,valid))status("请轻点喇叭重试",true);return;}
-    const go=async()=>{
-      if(!valid())return;
-      job.button?.classList.add("s-speaking");
-      let late;
-      try {
-        const {data,label,retry}=await resolveAudio(job,valid);
-        if(!valid())return;
+    const word=!!job.frame?.word && !job.unit && !job.sequence;
+    const fast=word && !!systemText(job) && !!localVoice();
+    const owner=context,loading=()=>valid() && waiting;
+    waiting=true;
+    job.button?.classList.add("s-speaking");
+    const prepare=async()=>{
+        const {data,label,retry}=await resolveAudio(job,loading);
+        if(!loading())return;
         const parts=Array.isArray(data)?data:[data];
-        const buffers=await Promise.all(parts.map(bytes=>context.decodeAudioData(bytes.slice(0))));
+        const buffers=await Promise.all(parts.map(bytes=>owner.decodeAudioData(bytes.slice(0))));
         let buffer=buffers[0];
         if(buffers.length>1){
           // Keep independently recorded phonemes separate, never slice the word.
-          const gap=Math.round(context.sampleRate*.075);
-          buffer=context.createBuffer(1,buffers.reduce((n,x)=>n+x.length,0)+gap*(buffers.length-1),context.sampleRate);
+          const gap=Math.round(owner.sampleRate*.075);
+          buffer=owner.createBuffer(1,buffers.reduce((n,x)=>n+x.length,0)+gap*(buffers.length-1),owner.sampleRate);
           let at=0;
           for(const part of buffers){buffer.copyToChannel(part.getChannelData(0),0,at);at+=part.length+gap;}
         }
-        if(!valid())return;
-        if(context.state!=="running")await Promise.race([context.resume(),new Promise((_,reject)=>late=setTimeout(()=>reject(Error("tap")),1400))]);
-        if(!valid())return;
-        node=context.createBufferSource();
-        node.buffer=buffer;node.connect(context.destination);
-        node.onended=()=>{if(valid()){job.button?.classList.remove("s-speaking");node.disconnect();node=null;}};
-        node.start();
-        status(label,!!retry);
-      } catch(e) {
-        if(!valid())return;
-        job.button?.classList.remove("s-speaking");
-        if(!["uncertain","missing","tap"].includes(e.message) && speakSystem(job,valid))return;
-        status(e.message==="uncertain"?"读法未确定，可听原句":e.message==="missing"?"暂无单独示范，可听整词":e.message==="tap"?"请轻点喇叭继续":
-          e.message==="offline"?"暂无匹配的本机英语朗读或缓存，可连接 Mac 重试":"暂未取到发音，系统朗读不可用，可检查 Mac 后重试",!["uncertain","missing"].includes(e.message));
-      } finally{clearTimeout(late);}
+        if(!loading())return;
+        if(owner.state!=="running")await owner.resume();
+        if(owner.state!=="running" || !buffer.duration)throw Error("tap");
+        return {buffer,label,retry};
     };
-    if(delay)timer=setTimeout(go,delay);else go();
+    const fail=e=>{
+      if(!valid())return;
+      waiting=false;
+      clearInterval(watch);
+      if(node){node.onended=null;try{node.stop();}catch{}node.disconnect();node=null;}
+      job.button?.classList.remove("s-speaking");
+      if(!["uncertain","missing"].includes(e.message) && speakSystem(job,valid))return;
+      status(e.message==="uncertain"?"读法未确定，可听原句":e.message==="missing"?"暂无单独示范，可听整词":
+        e.message==="offline"?"暂无匹配的本机英语朗读或缓存，可连接 Mac 重试":"暂未取到发音，可检查 Mac 后重试",!["uncertain","missing"].includes(e.message));
+    };
+    // Bound storage, the home renderer, decoding and resume together. A word
+    // with a safe local reading should never wait for a cold sentence renderer.
+    let late;
+    const timeout=new Promise((_,reject)=>{
+      late=setTimeout(()=>reject(Error("late")),fast?850:word?3600:12000);
+    });
+    Promise.race([prepare(),timeout]).then(result=>{
+      if(!loading() || !result)return;
+      waiting=false;
+      const {buffer,label,retry}=result;
+      const current=node=owner.createBufferSource();
+      current.buffer=buffer;current.connect(owner.destination);
+      const start=owner.currentTime;
+      let last=start,tick=performance.now();
+      current.onended=()=>{
+        if(!valid() || node!==current)return;
+        if(owner.currentTime-start+.09<buffer.duration)return fail(Error("early"));
+        clearInterval(watch);
+        job.button?.classList.remove("s-speaking");current.disconnect();node=null;
+      };
+      current.start();
+      status(label,!!retry);
+      watch=setInterval(()=>{
+        if(!valid() || node!==current)return;
+        if(owner.currentTime>last){last=owner.currentTime;tick=performance.now();}
+        // A lost end event after a complete clip must not trigger a second reading.
+        if(last>start+buffer.duration+.5)current.onended();
+        else if(performance.now()-tick>800)fail(Error("stalled"));
+      },200);
+    }).catch(fail).finally(()=>clearTimeout(late));
   }
-  function readWord(f=top(),delay=0) {
-    if(f?.word)audition({frame:f,voice,button:get("s-hear")},delay);
-    else if(f)audition({source:f.source,voice,button:get("s-hear")},delay);
+  function readWord(f=top()) {
+    if(f?.word)audition({frame:f,voice,button:get("s-hear")});
+    else if(f)audition({source:f.source,voice,button:get("s-hear")});
   }
   function example(e,i,id,visible=false,deepRow=false) {
     PrivateStore.studyAvailable({text:e.sentence,voice:root?voice:preferredVoice(),ipa:""});
@@ -797,7 +833,12 @@
       const error=get("s-error")?.textContent;
       box.innerHTML=content;
       const updated=box.querySelector(".s-title");
-      if(previous.outerHTML!==updated.outerHTML)previous.replaceWith(updated);
+      if(previous.querySelector("#s-hear")?.classList.contains("s-speaking"))
+        updated.querySelector("#s-hear")?.classList.add("s-speaking");
+      if(previous.outerHTML!==updated.outerHTML){
+        if(repeat?.button===previous.querySelector("#s-hear"))repeat.button=updated.querySelector("#s-hear");
+        previous.replaceWith(updated);
+      }
       else updated.remove();
       if(error)get("s-error").textContent=error;
       box.scrollTop=f.scroll;
@@ -867,7 +908,7 @@
     } else frames.pop();
     frames.push(f);
     draw(true);
-    if(play)readWord(f,125);
+    if(play)readWord(f);
     // Hydrate a first tap made while the local dictionary is still unpacking.
     if(f.word && !f.sound.ipa)Phones.ready.then(()=>{
       if(top()!==f || !root || f.tab || f.starred)return;
@@ -951,7 +992,7 @@
           const refreshed=analyze(f.source,f.start);
           if(refreshed?.sound.ipa)display(refreshed);
         }}).catch(()=>{});
-        audition(job,0,systemRetry);
+        audition(job,systemRetry);
       }
       return;
     }
