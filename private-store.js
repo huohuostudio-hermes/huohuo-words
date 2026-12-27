@@ -1,0 +1,405 @@
+/* Private stars never enter WORDS, the public SW, analytics, browser speech, or a URL. */
+(() => {
+  "use strict";
+  const VOICES = ["ryan","aiden","heart"], SCOPES = ["text","sentence"];
+  const uuid = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/, token = /^[0-9a-f]{32}$/;
+  const hex = /^[0-9a-f]{64}$/, utf8 = new TextEncoder(), decoder = new TextDecoder("utf-8",{fatal:true});
+  const maxFile = 64*1024*1024, autoBudget = 48*1024*1024;
+  const dbName = "huohuo-private-v1:" + new URL("./",location.href).pathname;
+  let db, opening, device, stream, cursor=0, lastSync=0, clearedAt=0, syncing, loadingMedia;
+  let state="尚未配对", paused=false, mediaEpoch=0, lastAttempt=0, fault=false;
+  let hooks = {}, cards = new Map(), sizes = new Map();
+  const requests = new Map();
+  const require = (condition,message) => { if (!condition) throw Error(message || "私人数据校验未通过"); };
+  const str = x => typeof x === "string" && x.length <= 24000;
+  const validTime = x => Number.isSafeInteger(x) && x > 0 && x < 1e14;
+  const changes = (what="status") => hooks.change?.(what);
+  function info(s) { state = s; changes(); }
+  function bytes64(array) {
+    let s = "";
+    for (let i=0;i<array.length;i+=8192) s += String.fromCharCode(...array.subarray(i,i+8192));
+    return btoa(s);
+  }
+  async function verified(data,hash,n) {
+    require(data.byteLength === n && n > 0 && n <= 12*1024*1024);
+    const digest = new Uint8Array(await crypto.subtle.digest("SHA-256",data));
+    require(Array.from(digest,x=>x.toString(16).padStart(2,"0")).join("") === hash, "音频不完整，稍后重试");
+    return data;
+  }
+  function request(r) {
+    return new Promise((resolve,reject) => {
+      r.onsuccess = () => resolve(r.result);
+      r.onerror = () => reject(r.error);
+    });
+  }
+  function transact(names,work,mode="readwrite") {
+    return new Promise((resolve,reject) => {
+      const tx = db.transaction(names,mode);
+      const stores = Object.fromEntries(names.map(k=>[k,tx.objectStore(k)]));
+      tx.oncomplete = () => resolve();
+      tx.onabort = () => reject(tx.error || Error("存储空间不足，本次同步未写入"));
+      try { work(stores,tx); } catch (error) { tx.abort(); reject(error); }
+    });
+  }
+  function get(store,key) { return request(db.transaction(store).objectStore(store).get(key)); }
+  function readAll(store) { return request(db.transaction(store).objectStore(store).getAll()); }
+  async function startup() {
+    require(window.isSecureContext && window.indexedDB && window.crypto?.subtle,
+      "需要在安全网页中打开私人收藏");
+    const openingDB = indexedDB.open(dbName,1);
+    openingDB.onupgradeneeded = () => {
+      const d = openingDB.result;
+      d.createObjectStore("meta");
+      d.createObjectStore("cards",{keyPath:"id"});
+      d.createObjectStore("media");
+      d.createObjectStore("sizes",{keyPath:"sha256"});
+    };
+    db = await request(openingDB);
+    db.onversionchange = () => db.close();
+    const [pair,saved,position,date,contents,manifest,cutoff] = await Promise.all([
+      get("meta","device"),get("meta","stream"),get("meta","cursor"),get("meta","lastSync"),
+      readAll("cards"),readAll("sizes"),get("meta","clearedAt")]);
+    device = pair;
+    stream = saved;
+    cursor = position || 0;
+    lastSync = date || 0;
+    clearedAt = cutoff || 0;
+    cards = new Map(contents.map(r=>[r.id,r]));
+    sizes = new Map(manifest.map(m=>[m.sha256,m.bytes]));
+    state = device ? "已配对" : stream ? "已导入离线包" : "尚未配对";
+    fault = false;
+    changes("data");
+  }
+  function open(callbacks) {
+    if (callbacks) hooks = callbacks;
+    if (!opening) opening = startup().catch(e => {
+      opening = null; fault = true;
+      info("浏览器未能打开私人储存，原记录已保留");
+      throw e;
+    });
+    return opening;
+  }
+  function validate(row) {
+    require(row && uuid.test(row.id) && uuid.test(row.revision) && typeof row.favorite === "boolean"
+      && validTime(row.updated) && validTime(row.created) && validTime(row.seq));
+    if (!row.favorite) return;
+    require(validTime(row.starredAt) && VOICES.includes(row.voice)
+      && ["word","sentence","phrase"].includes(row.kind) &&
+      ["text","meaning","sentence","translation","ipa"].every(k=>str(row[k])) &&
+      row.text.trim() && Array.isArray(row.examples) && row.examples.length<=64 &&
+      row.examples.every(e=>str(e.sentence)&&str(e.translation)));
+    for (const scope of SCOPES) {
+      require(row.audio?.[scope] && typeof row.audio[scope] === "object");
+      for (const [name,m] of Object.entries(row.audio[scope])) {
+        require(VOICES.includes(name) && ["ready","failed","waiting","onDemand"].includes(m.state));
+        if (m.state === "ready") require(m.voice === name && str(m.model) && hex.test(m.sha256)
+          && hex.test(m.wavSha256) && Number.isSafeInteger(m.bytes) && m.bytes>0 && m.bytes<=12*1024*1024
+          && ["generated","original"].includes(m.source) && Number.isFinite(m.duration) && m.duration>0);
+      }
+    }
+  }
+  function permittedEndpoint(s) {
+    const u = new URL(s.trim());
+    require(u.protocol === "https:" && u.pathname === "/" && !u.hash && !u.search &&
+      !u.username && !u.password && (/^([a-z0-9-]+\.)local$/.test(u.hostname) ||
+      /^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|127\.0\.0\.1$)/.test(u.hostname)
+        && /^\d+(\.\d+){3}$/.test(u.hostname)),
+      "请填写 Mac 的家庭网 HTTPS 地址，不能使用公网地址");
+    return u.origin;
+  }
+  async function post(host,path,body,binary=false) {
+    const controller = new AbortController();
+    const timer = setTimeout(()=>controller.abort(),binary?24000:8000);
+    try {
+      const r = await fetch(permittedEndpoint(host)+path,{method:"POST",cache:"no-store",
+        mode:"cors",credentials:"omit",redirect:"error",referrerPolicy:"no-referrer",
+        headers:{"Content-Type":"application/json"},body:JSON.stringify(body),signal:controller.signal});
+      if (r.status===401) throw Error("设备未获授权或配对码已失效");
+      require(r.status===200, "Mac 暂时无法提供这条内容");
+      if (!binary) return await r.json();
+      require(/^audio\/mpeg/.test(r.headers.get("Content-Type")||"") &&
+        Number(r.headers.get("Content-Length")) <= 12*1024*1024);
+      return await r.arrayBuffer();
+    } finally { clearTimeout(timer); }
+  }
+  async function signed(path,payload) {
+    const d = device;
+    require(d,"尚未配对，已下载的内容仍可播放");
+    const {challenge} = await post(d.host,"/v1/challenge",{id:d.id});
+    require(/^[0-9a-f]{48}$/.test(challenge));
+    const message = JSON.stringify(payload);
+    const value = ["Huohuo/1",location.origin,d.id,challenge,path,message].join("\n");
+    const sig = await crypto.subtle.sign({name:"ECDSA",hash:"SHA-256"},d.key,utf8.encode(value));
+    const data = await post(d.host,path,{id:d.id,challenge,message,
+      signature:bytes64(new Uint8Array(sig))},path==="/v1/sound");
+    require(device===d, "设备已更改，请重试");
+    return data;
+  }
+  async function pair(host,code) {
+    await open();
+    require(!device,"请先解除现有配对");
+    host=permittedEndpoint(host);
+    require(/^[a-f0-9]{16}$/i.test(code.trim().replace(/-/g,"")),"请填写 16 位配对码");
+    const keys = await crypto.subtle.generateKey({name:"ECDSA",namedCurve:"P-256"},false,["sign","verify"]);
+    const publicKey = bytes64(new Uint8Array(await crypto.subtle.exportKey("raw",keys.publicKey)));
+    // Fail before consuming a single-use code when the browser cannot persist CryptoKey.
+    await transact(["meta"],({meta})=>{meta.put(keys.privateKey,"check-key");meta.delete("check-key");});
+    const result = await post(host,"/v1/pair",{code,publicKey});
+    require(token.test(result.id) && token.test(result.stream));
+    const candidate = {id:result.id,host,key:keys.privateKey};
+    device = candidate;
+    try {
+      require(!stream || stream===result.stream,"这台 Mac 的资料库与现有收藏不同，已停止合并");
+      await transact(["meta"],({meta})=>{meta.put(candidate,"device");meta.put(result.stream,"stream");});
+      stream = result.stream;
+    } catch(error) {
+      await signed("/v1/leave",{}).catch(()=>{});
+      device = undefined;
+      throw error;
+    }
+    changes("device");
+    return sync(true);
+  }
+  async function disconnect() {
+    await open();
+    let revoked = !device;
+    if (device) {
+      try { revoked = (await signed("/v1/leave",{})).removed; } catch {}
+    }
+    await transact(["meta"],({meta})=>meta.delete("device"));
+    device = undefined;
+    mediaEpoch++;
+    info(revoked ? "已解除配对，保留本机内容" : "仅本机已断开，请在 Mac 撤销旧设备");
+    changes("device");
+    return revoked;
+  }
+  function list() {
+    return Array.from(cards.values()).filter(c=>c.favorite).sort((a,b)=>b.starredAt-a.starredAt || a.id.localeCompare(b.id));
+  }
+  function clips(row) {
+    return SCOPES.flatMap(scope=>[row.voice,...VOICES.filter(v=>v!==row.voice)]
+      .map(v=>row.audio[scope][v]).filter(m=>m?.state==="ready"));
+  }
+  async function apply(batch,media=new Map(),online=false) {
+    require(batch.schema===1 && token.test(batch.stream) && Array.isArray(batch.records)
+      && batch.records.length <= (online?32:1000) && (!stream || batch.stream===stream),
+      "来源或版本不一致，现有收藏未改动");
+    let checkpoint = online ? cursor : 0;
+    const ids = new Set(), incoming = [];
+    for (const row of batch.records) {
+      validate(row);
+      require(!ids.has(row.id));
+      ids.add(row.id);
+      if (online) { require(row.seq > checkpoint); checkpoint=row.seq; }
+      const existing = cards.get(row.id);
+      if (!existing || row.seq > existing.seq) incoming.push(row);
+    }
+    if (online) require(checkpoint===batch.cursor && typeof batch.more==="boolean" &&
+      (!batch.more || batch.records.length));
+    const now = Date.now();
+    await transact(["cards","meta","media","sizes"],(stores,tx)=>{
+      // A second tab must not take the cursor back or overwrite a later unstar.
+      const live = stores.meta.get("cursor");
+      live.onsuccess = () => {
+        if ((live.result||0)!==cursor) {tx.abort();return;}
+        const origin = stores.meta.get("stream");
+        origin.onsuccess = () => {
+          if (origin.result && origin.result!==batch.stream) {tx.abort();return;}
+          for (const row of incoming) {
+            const latest=stores.cards.get(row.id);
+            latest.onsuccess=()=>{
+              if (latest.result && latest.result.seq>row.seq) tx.abort();
+              else stores.cards.put(row);
+            };
+          }
+          for (const [sha256,data] of media) {
+            stores.media.put(data,sha256);
+            stores.sizes.put({sha256,bytes:data.byteLength});
+          }
+          stores.meta.put(batch.stream,"stream");
+          if (online) {
+            stores.meta.put(checkpoint,"cursor");
+            stores.meta.put(now,"lastSync");
+          }
+        };
+      };
+    });
+    if (online) {cursor=checkpoint;lastSync=now;}
+    stream=batch.stream;
+    for (const row of incoming) cards.set(row.id,row);
+    for (const [hash,data] of media) sizes.set(hash,data.byteLength);
+    if (incoming.length || media.size) changes("data");
+  }
+  function recent(row) {
+    const day = new Date(); day.setHours(0,0,0,0); day.setDate(day.getDate()-6);
+    return row.starredAt>=day.getTime();
+  }
+  const pinned = row => !!hooks.pinned?.(row.id);
+  const usage = () => Array.from(sizes.values()).reduce((a,b)=>a+b,0);
+  async function remove(keys,cutoff=0) {
+    await transact(["media","sizes","meta"],stores=>{
+      for(const key of keys) {stores.media.delete(key);stores.sizes.delete(key);}
+      if (cutoff) stores.meta.put(cutoff,"clearedAt");
+    });
+    for (const key of keys) sizes.delete(key);
+    if (cutoff) clearedAt=cutoff;
+    changes("cache");
+  }
+  function retained() {
+    const keep=new Set();
+    let total=0;
+    for(const r of list().sort((a,b)=>Number(pinned(b))-Number(pinned(a)))) {
+      for(const clip of clips(r)) {
+        if (keep.has(clip.sha256)) continue;
+        if (pinned(r) || recent(r) && total+clip.bytes<=autoBudget) {
+          keep.add(clip.sha256);
+          if (!pinned(r)) total+=clip.bytes;
+        }
+      }
+    }
+    return keep;
+  }
+  async function trim(keep=retained()) {
+    const stale=Array.from(sizes.keys()).filter(key=>!keep.has(key));
+    if(stale.length) await remove(stale);
+  }
+  async function download(clip,epoch=mediaEpoch,persist=true) {
+    require(clip?.state==="ready","这条声音还没准备好");
+    const hash=clip.sha256;
+    if (requests.has(hash)) {
+      const operation=requests.get(hash);
+      if(persist)operation.persist=true;
+      return operation.promise;
+    }
+    const operation={persist};
+    const pending=(async()=>{
+      if (sizes.has(hash)) {
+        try {return await verified(await get("media",hash),hash,clip.bytes);}
+        catch {await remove([hash]);}
+      }
+      require(device && navigator.onLine!==false,"这条声音尚未下载，连接 Mac 后再试");
+      const data=await verified(await signed("/v1/sound",{sha256:hash}),hash,clip.bytes);
+      require(epoch===mediaEpoch, "本次下载已取消");
+      if(!operation.persist)return data;
+      await transact(["media","sizes"],stores=>{
+        stores.media.put(data,hash);
+        stores.sizes.put({sha256:hash,bytes:data.byteLength});
+      });
+      sizes.set(hash,data.byteLength);
+      changes("cache");
+      return data;
+    })().finally(()=>requests.delete(hash));
+    operation.promise=pending;
+    requests.set(hash,operation);
+    return pending;
+  }
+  async function fill(keep) {
+    if (loadingMedia) await loadingMedia.catch(()=>{});
+    if (paused || !device || document.hidden) return;
+    const epoch=mediaEpoch;
+    loadingMedia=(async()=>{
+      const rows = list().filter(r=>pinned(r)||recent(r)&&r.starredAt>clearedAt);
+      for (const row of rows) {
+        for(const m of clips(row)) {
+          if (epoch!==mediaEpoch || document.hidden || paused) return;
+          if (!sizes.has(m.sha256) && keep.has(m.sha256)) await download(m,epoch);
+        }
+      }
+    })().finally(()=>{loadingMedia=null;});
+    return loadingMedia;
+  }
+  async function sync(force=false) {
+    await open();
+    if (syncing) return syncing;
+    if (!device || (!force && (document.hidden || Date.now()-lastAttempt<15000))) return false;
+    lastAttempt=Date.now();
+    syncing=(async()=>{
+      if (navigator.onLine===false) {info("离线中，可听已下载的声音");return false;}
+      info("正在连接 Mac…");
+      try {
+        do {
+          const batch=await signed("/v1/changes",{after:cursor});
+          await apply(batch,new Map(),true);
+          if (!batch.more) break;
+        } while (!document.hidden);
+        const keep=retained();
+        await trim(keep);
+        info("收藏已更新，正在检查音频…");
+        await fill(keep);
+        info(document.hidden ? "回到前台继续下载" : paused ? "已暂停下载" : "已与 Mac 同步");
+        return true;
+      } catch(error) {
+        info(error.name==="QuotaExceededError" ? "储存空间不足，原记录已保留" :
+          error.message?.includes("授权") ? "配对已失效，请解除后重新配对" :
+          "同步未完成，已保留本机内容");
+        return false;
+      }
+    })().finally(()=>{syncing=null;changes();});
+    return syncing;
+  }
+  async function fromPackage(file,password) {
+    await open();
+    require(!syncing && !loadingMedia, "请等本次同步完成再导入");
+    require(file && file.size<=maxFile && file.size>52,"请选择不超过 64 MB 的私人离线包");
+    const bytes=new Uint8Array(await file.arrayBuffer());
+    require(decoder.decode(bytes.slice(0,8))==="HHPRIV1\n","不是私人收藏包");
+    let batch;
+    try {
+      const pass=await crypto.subtle.importKey("raw",utf8.encode(password),"PBKDF2",false,["deriveKey"]);
+      const key=await crypto.subtle.deriveKey({name:"PBKDF2",salt:bytes.slice(8,24),iterations:600000,
+        hash:"SHA-256"},pass,{name:"AES-GCM",length:256},false,["decrypt"]);
+      const data=await crypto.subtle.decrypt({name:"AES-GCM",iv:bytes.slice(24,36),
+        additionalData:bytes.slice(0,36)},key,bytes.slice(36));
+      batch=JSON.parse(decoder.decode(data));
+    } catch {throw Error("口令不正确或离线包已损坏，现有数据未改动");}
+    require(Array.isArray(batch.records) && batch.records.length>0 && batch.records.length<=1000);
+    const refs=new Map(), media=new Map(), saved=new Set();
+    for(const row of batch.records) {
+      validate(row);
+      if (!row.favorite || (cards.get(row.id)?.seq||0)>row.seq) continue;
+      for(const m of clips(row)) {
+        if (Object.hasOwn(batch.media,m.sha256)) {
+          refs.set(m.sha256,m.bytes);
+          saved.add(row.id);
+        }
+      }
+    }
+    for (const [hash,n] of refs) {
+      const raw=Uint8Array.from(atob(batch.media[hash]),c=>c.charCodeAt(0)).buffer;
+      media.set(hash,await verified(raw,hash,n));
+    }
+    await apply(batch,media);
+    hooks.saved?.([...saved]);
+    info("已导入 " + batch.records.length + " 条记录和 " + media.size + " 份音频");
+    changes("data");
+  }
+  async function ensure(row,scope,voice) {
+    const clip=row.audio?.[scope]?.[voice];
+    if (clip?.state==="ready") return download(clip,mediaEpoch,
+      sizes.has(clip.sha256)||pinned(row)||(recent(row)&&retained().has(clip.sha256)));
+    require(device && navigator.onLine!==false,"这条声音尚未下载，连接 Mac 后再试");
+    if (clip?.state==="onDemand" || clip?.state==="failed") {
+      await signed("/v1/request",{id:row.id,scope,voice});
+      throw Error("已请 Mac 准备这条声音，稍后点同步");
+    }
+    throw Error("Mac 正在准备这条声音，稍后点同步");
+  }
+  async function pin(row) {
+    let missing=0;
+    for(const scope of SCOPES) for(const [voice,m] of Object.entries(row.audio[scope])) {
+      if(m.state==="ready") await download(m);
+      else {
+        missing++;
+        if (device && ["onDemand","failed"].includes(m.state)) await signed("/v1/request",{id:row.id,scope,voice});
+      }
+    }
+    return missing;
+  }
+  window.PrivateStore = {open,list,sync,pair,disconnect,fromPackage,ensure,pin,trim,usage,
+    has: m=>!!m && sizes.has(m.sha256), get paired(){return !!device;},get host(){return device?.host;},
+    get lastSync(){return lastSync;},get status(){return state;},get busy(){return !!syncing;},
+    get fault(){return fault;},get paused(){return paused;},
+    async clear() {mediaEpoch++;await remove([...sizes.keys()],Date.now());},
+    pause(flag) {paused=flag;if (paused) {mediaEpoch++;info("已暂停下载");} else sync(true);}
+  };
+})();

@@ -8,20 +8,23 @@
     > - 定义……
     > - 听觉例子：……
 
-用法：python3 sync_words.py   （在同目录生成 words.js）
+用法：python3 sync_words.py --source 公开笔记目录 --out 隔离目录/words.js。只读显式来源，不探测网络。
 """
 import hashlib
 import json
 import os
 import re
-import urllib.parse
-import urllib.request
-from concurrent.futures import ThreadPoolExecutor
-from urllib.error import HTTPError
+import argparse
+import unicodedata
+from pathlib import Path
 
-VAULT = "/Users/xingyan/Library/Mobile Documents/iCloud~md~obsidian/Documents/火火知识库"
+if __package__:
+    from .catalog import Invalid, check_dir, digest, encoded, parse_words, publish, safe_read, words_bytes
+else:
+    from catalog import Invalid, check_dir, digest, encoded, parse_words, publish, safe_read, words_bytes
+
+VAULT = Path.home() / "Library/Mobile Documents/iCloud~md~obsidian/Documents/火火知识库"
 WORD_DIR = os.path.join(VAULT, "英语学习")
-SOURCE_DIR = os.path.join(WORD_DIR, "原文语境")
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "words.js")
 
 MARK_RE = re.compile(r"</?mark[^>]*>", re.IGNORECASE)
@@ -550,18 +553,26 @@ def categorize(word: str, zh: str, definition: str) -> str:
                 return cat
     return DEFAULT_CAT
 
-def parse_file(path: str) -> list:
-    with open(path, "r", encoding="utf-8") as f:
-        lines = f.read().splitlines()
+def parse_file(path: str, lines=None) -> list:
+    if lines is None:
+        lines = public_lines(Path(path))
 
     source = os.path.basename(path).replace(".md", "")
     words = []
     cur = None  # dict under construction
+    contexts = []
+
+    def finish():
+        if cur is None:
+            return
+        for text, translation in contexts:
+            words.append(dict(cur, context=text, contextZh=translation))
+        contexts.clear()
+        words.append(cur)
 
     for line in lines:
         if HEADER_RE.match(line):
-            if cur is not None:
-                words.append(cur)
+            finish()
             cur = {"word": "", "ipa": "", "translit": "", "zh": "",
                    "def": "", "example": "", "context": "", "contextZh": "",
                    "category": "音乐英语", "source": source}
@@ -589,11 +600,14 @@ def parse_file(path: str) -> list:
         if cur is not None and line.startswith("> - "):
             bullet = clean(line[4:])
             if bullet.startswith("原文："):
+                if cur["context"]:
+                    contexts.append((cur["context"], cur["contextZh"]))
+                    cur["contextZh"] = ""
                 cur["context"] = bullet[len("原文："):].strip()
             elif bullet.startswith("翻译："):
                 cur["contextZh"] = bullet[len("翻译："):].strip()
             elif re.match(r"^(?:听觉)?例子", bullet):
-                cur["example"] = bullet
+                cur["example"] = "\n".join(filter(None, (cur["example"], bullet)))
             elif not cur["def"]:
                 cur["def"] = bullet
             else:
@@ -601,13 +615,12 @@ def parse_file(path: str) -> list:
             continue
 
         # 空行或非条目内容：结束当前条目（但不丢，等下一个 header 时已 append）
-    if cur is not None:
-        words.append(cur)
+    finish()
 
     return words
 
 
-def parse_source_file(path: str) -> list:
+def parse_source_file(path: str, lines=None) -> list:
     """解析「原文语境」目录下的长句记录文件。
 
     格式：
@@ -615,8 +628,8 @@ def parse_source_file(path: str) -> list:
         > - 翻译：整段中文
         > - 分支：why ｜ 为什么
     """
-    with open(path, "r", encoding="utf-8") as f:
-        lines = f.read().splitlines()
+    if lines is None:
+        lines = public_lines(Path(path))
     date = os.path.basename(path).replace(".md", "")
     sources = []
     cur = None
@@ -656,103 +669,192 @@ def split_inline_translation(text):
     return text.strip(), ""
 
 
-def _youdao_ok(word: str) -> bool:
-    """有道 dictvoice 美音是否可用（返回有效 MP3）。500 = 词库没有 = 发不出。"""
-    url = "https://dict.youdao.com/dictvoice?audio=" + urllib.parse.quote(word) + "&type=1"
-    try:
-        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
-        data = urllib.request.urlopen(req, timeout=6).read()
-        return len(data) >= 500 and data[:1] not in (b"{", b"<")
-    except HTTPError:
-        return False
-    except Exception:
-        return True  # 网络异常：不确定，按「有道能发」处理，避免误预生成
+def private_path(path):
+    parts = Path(path).parts
+    # /private/tmp and /private/var are the canonical macOS temporary roots.
+    if parts[:2] == ("/", "private"):
+        parts = parts[2:]
+    for part in parts:
+        norm = unicodedata.normalize("NFKC", part).strip().casefold()
+        if ("speakflow" in norm or norm in {"private", "私人", "私人收藏", "私有", "私有收藏",
+                                            "火火私藏", "huohuo-private", "huohuo-bridge"}
+                or norm.endswith(".private.md")):
+            return True
+    return False
 
 
-def main():
-    all_words = []
-    for root, dirs, files in os.walk(WORD_DIR):
-        # 「原文语境」是长句记录，不是词条，跳过（由 parse_source_file 单独解析）
-        dirs[:] = [d for d in dirs if d != "原文语境"]
-        for fn in sorted(files):
-            if fn.endswith(".md"):
-                all_words.extend(parse_file(os.path.join(root, fn)))
+# A renamed note, pasted callout under "我的笔记", or a frontmatter-only export is
+# still private. Check the whole file BEFORE either legacy callout parser sees it.
+PRIVATE = re.compile(
+    r"(?im)^\s*[\"']?(?:(?:source|来源)[\"']?\s*:\s*[\"']?speak\s*flow\b|"
+    r"speakflow[_-]id[\"']?\s*:|tags[\"']?\s*:\s*\[?[\"']?speakflow\b|"
+    r"(?:private|个人私有)[\"']?\s*:\s*[\"']?(?:true|yes|1)\b|"
+    r"(?:publish|public)[\"']?\s*:\s*[\"']?(?:false|no|0)\b)|"
+    r"<!--\s*(?:speak\s*flow|private)\b|#speakflow\b"
+)
 
-    sources = []
-    for src_dir in (SOURCE_DIR,):
-        if os.path.isdir(src_dir):
-            for root, dirs, files in os.walk(src_dir):
-                for fn in sorted(files):
-                    if fn.endswith(".md"):
-                        sources.extend(parse_source_file(os.path.join(root, fn)))
 
-    # 去重：按小写单词去重，保留第一条
+def public_lines(path):
+    if private_path(path) or path.is_symlink() or path.resolve() != path.absolute():
+        return []
+    data = safe_read(path, max_size=16 * 1024 * 1024).decode("utf-8-sig")
+    normalized = re.sub(r"[\u200b-\u200d\ufeff]", "", unicodedata.normalize("NFKC", data))
+    if PRIVATE.search(normalized):
+        return []
+    return data.splitlines()
+
+
+def _raise(error):
+    raise error
+
+
+def public_files(directory):
+    """Follow no directory links, skip private branches before walking their contents."""
+    directory = check_dir(directory)
+    if private_path(directory):
+        raise Invalid("不能将私有目录用作公开来源")
+    result = {}
+    for root, dirs, files in os.walk(directory, followlinks=False, onerror=_raise):
+        base = Path(root)
+        dirs[:] = sorted(n for n in dirs if not n.startswith(".")
+                         and not private_path(n) and not (base / n).is_symlink())
+        for filename in sorted(files):
+            path = base / filename
+            if filename.startswith(".") and filename.endswith(".md.icloud") and not private_path(filename):
+                raise Invalid("检测到尚未下载的云端笔记，等待本地来源完整")
+            if (filename.startswith(".") or not filename.endswith(".md")
+                    or private_path(filename) or path.is_symlink()):
+                continue
+            info = path.lstat()
+            if info.st_nlink != 1:
+                raise Invalid("拒绝多重链接的笔记")
+            result[path] = (info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns, info.st_ctime_ns)
+    return result
+
+
+def collect(directory):
+    root = check_dir(directory)
+    initial = public_files(root)
+    words, sources = [], []
+    for path in initial:
+        lines = public_lines(path)
+        if not lines:
+            continue
+        parts = path.relative_to(root).parts
+        if parts[0] == "原文语境":
+            sources.extend(parse_source_file(path, lines))
+        elif "原文语境" not in parts:
+            words.extend(parse_file(path, lines))
+    if initial != public_files(root):
+        raise Invalid("扫描时来源发生变化，下次重试")
+    return words, sources
+
+
+def unique_by_value(values):
     seen = set()
-    unique = []
-    skipped = 0
-    for w in all_words:
-        key = w["word"].strip().lower()
-        if not key:
-            continue
-        if key in SKIP_WORDS:
-            skipped += 1
-            continue
-        if key in seen:
-            skipped += 1
-            continue
-        seen.add(key)
-        w["category"] = categorize(w["word"], w["zh"], w["def"])
-        unique.append(w)
+    for value in values:
+        key = digest(encoded(value))
+        if key not in seen:
+            seen.add(key)
+            yield value
 
-    # 预判有道发不出的词：含空格短语直接判失败；不含空格的词并发探测美音是否 500
-    nospace = [w for w in unique if " " not in w["word"]]
-    if nospace:
-        with ThreadPoolExecutor(max_workers=8) as ex:
-            nospace_ok = list(ex.map(lambda w: _youdao_ok(w["word"]), nospace))
-        nospace_ok_map = {w["word"].strip().lower(): ok for w, ok in zip(nospace, nospace_ok)}
-    else:
-        nospace_ok_map = {}
 
-    for i, w in enumerate(unique):
-        w["id"] = i + 1
-        word = w["word"].strip()
-        key = word.lower()
-        # 有道 dictvoice 发不出的词（含空格短语 + 美音 500 的专有名词/乐器名）→ 记本地神经语音文件名
-        if " " in word or not nospace_ok_map.get(key, True):
-            w["audioFile"] = hashlib.sha1(key.encode("utf-8")).hexdigest()[:16]
+def sense_id(key, item):
+    fields = ("ipa", "translit", "zh", "def", "example", "context", "contextZh")
+    return digest(encoded([key] + [item.get(k, "") for k in fields]))[:24]
 
-    # 给「源自」补译文：先拆内联括号中文，再匹配「原文语境」的整句翻译
+
+def compile_words(directory, previous=None):
+    """Keep the old headword/progress key, preserve each distinct sense and context."""
+    old_words, old_sources = parse_words(previous) if previous is not None else ([], [])
+    old = {w["word"].strip().lower(): w for w in old_words}
+    next_id = max((int(w.get("id", 0)) for w in old_words), default=0) + 1
+    candidates, source_rows = collect(directory)
+    sources = list(unique_by_value(source_rows))
+    if old_sources and not sources:
+        raise Invalid("原文语境意外为空，保留上版")
     trans_map = {}
     for src in sources:
         key = re.sub(r"\s+", " ", src.get("text", "")).strip().lower()
         if key and src.get("translation"):
             trans_map[key] = src["translation"]
-    for w in unique:
-        ctx = (w.get("context") or "").strip()
-        if not ctx or (w.get("contextZh") or "").strip():
+
+    groups = {}
+    for w in candidates:
+        key = w["word"].strip().lower()
+        if not key or key in SKIP_WORDS:
             continue
-        rest, inline = split_inline_translation(ctx)
-        if inline:
+        w["category"] = categorize(w["word"], w["zh"], w["def"])
+        ctx = w.get("context", "").strip()
+        if ctx and not w.get("contextZh", "").strip():
+            rest, inline = split_inline_translation(ctx)
             w["context"] = rest
-            w["contextZh"] = inline
+            w["contextZh"] = inline or trans_map.get(re.sub(r"\s+", " ", ctx).lower(), "")
+        sid = sense_id(key, w)
+        groups.setdefault(key, {}).setdefault(sid, w)
+
+    result = []
+    for key, variants in groups.items():
+        existing = old.get(key)
+        prior = {}
+        if existing:
+            # Avoid orphaning old favorites and progress when the source changes case.
+            preferred = existing["word"]
+            ident = existing["id"]
+            prior = {sense_id(key, value): value for value in existing.get("senses", [existing])}
+            first = sense_id(key, existing)
+            # Adding an earlier dated note must not change the existing default sense.
+            if first in variants:
+                variants = {first: variants[first], **variants}
         else:
-            key = re.sub(r"\s+", " ", ctx).strip().lower()
-            if key in trans_map:
-                w["contextZh"] = trans_map[key]
+            preferred = next(iter(variants.values()))["word"]
+            ident = next_id
+            next_id += 1
+        senses = []
+        for sid, variant in variants.items():
+            sense = dict(variant, senseId=sid)
+            if prior.get(sid, {}).get("audioFile"):
+                sense["audioFile"] = prior[sid]["audioFile"]
+            elif not senses and (not existing or existing.get("ipa", "") == sense["ipa"]):
+                # Keep the deployed filename and old single-word playback behavior.
+                # New entries get local audio without service probes or HTTP.
+                if not existing or existing.get("audioFile") or " " in key or len(variants) > 1:
+                    if existing and existing.get("audioFile") and not existing.get("senses"):
+                        sense["audioFile"] = existing["audioFile"]
+                    else:
+                        sense["audioFile"] = hashlib.sha1(key.encode("utf-8")).hexdigest()[:16]
+            else:
+                sense["audioFile"] = digest(encoded(["public-sense-v1", key, sid]))[:16]
+            senses.append(sense)
+        head = dict(senses[0], id=ident, word=preferred)
+        del head["senseId"]
+        if len(senses) > 1:
+            head["senses"] = senses
+        result.append(head)
+    if not result:
+        raise Invalid("公开词表为空，保留上版")
+    return words_bytes(result, sources)
 
-    js = "window.WORDS = " + json.dumps(unique, ensure_ascii=False, indent=2) + ";\n"
-    js += "window.SOURCES = " + json.dumps(sources, ensure_ascii=False, indent=2) + ";\n"
-    with open(OUT, "w", encoding="utf-8") as f:
-        f.write(js)
 
-    # 统计
-    from collections import Counter
-    cats = Counter(w["category"] for w in unique)
-    print(f"解析到 {len(all_words)} 条，去重后 {len(unique)} 条（跳过重复 {skipped} 条）")
-    print(f"解析到 {len(sources)} 条长句记录")
-    print("分类统计：", dict(cats))
-    print("输出：", OUT)
+def main():
+    args = argparse.ArgumentParser(description="本地解析原有公开单词和原文语境，零联网")
+    args.add_argument("--source", type=Path, default=Path(WORD_DIR))
+    args.add_argument("--out", type=Path, default=Path(OUT))
+    options = args.parse_args()
+    os.umask(0o077)
+    if options.out.resolve().is_relative_to(options.source.resolve()):
+        raise Invalid("输出不能放在输入目录内")
+    previous = safe_read(options.out) if options.out.exists() else None
+    data = compile_words(options.source, previous)
+    changed = publish(options.out, data)
+    words, sources = parse_words(data)
+    print(json.dumps({"words": len(words), "sources": len(sources),
+                      "senses": sum(len(w.get("senses", [w])) for w in words),
+                      "changed": changed}, ensure_ascii=False))
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except (OSError, ValueError, KeyError, TypeError, AttributeError, RuntimeError):
+        raise SystemExit("公开词表未写入。请检查公开来源、目录状态及旧词表，原记录保留。")

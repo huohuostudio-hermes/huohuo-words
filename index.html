@@ -187,7 +187,7 @@ mark,.hl{background:rgba(230,184,74,.22);color:var(--accent2);padding:1px 3px;bo
 .selcount{flex:1;font-size:14px;font-weight:700;color:var(--accent2)}
 .chk{width:22px;height:22px;border-radius:7px;border:1.5px solid var(--border2);flex:0 0 auto;display:grid;place-items:center;font-size:14px;font-weight:800;color:#000}
 .chk.on{background:var(--accent);border-color:var(--accent)}
-.datehead{display:flex;align-items:center;gap:8px;margin:14px 2px 2px;font-size:13px;font-weight:800;color:var(--accent2);letter-spacing:.3px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.datehead{display:flex;align-items:center;gap:8px;margin:14px 2px 2px;font-size:13px;line-height:18px;font-weight:800;color:var(--accent2);letter-spacing:.3px;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .datehead .darrow{font-size:11px;color:var(--accent);flex:0 0 auto;transition:transform .18s}
 .datehead .dcnt{margin-left:auto;font-size:12px;font-weight:700;color:var(--muted)}
 
@@ -228,9 +228,9 @@ nav button .badge{position:absolute;transform:translate(14px,-4px);background:va
 .gcaption{position:absolute;left:10px;right:10px;bottom:10px;z-index:3;display:none;align-items:center;gap:8px;
   background:rgba(13,16,32,.85);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid var(--border2);
   border-radius:14px;padding:8px 12px;font-size:14px}
-.gcaption .cap-w{font-weight:800;color:var(--text)}
+.gcaption .cap-w{font-weight:800;color:var(--text);max-width:52%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .gcaption .cap-z{flex:1;color:var(--muted);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.gcaption .cap-d{flex:0 0 auto;background:var(--accent);border:none;color:#fff;border-radius:8px;padding:5px 10px;font-size:12px;font-weight:700;cursor:pointer}
+.gcaption .cap-d{flex:0 0 auto;background:var(--accent);border:none;color:#1a1206;border-radius:8px;padding:5px 10px;font-size:12px;font-weight:700;cursor:pointer}
 .tagsec{margin-top:14px;border-top:1px solid var(--border);padding-top:12px}
 .tagsec .chips{flex-wrap:wrap;overflow-x:visible;padding-bottom:0;margin-bottom:0}
 /* ===== 详情卡片：收藏角标 + 动作按钮 + 左右滑动 ===== */
@@ -260,18 +260,15 @@ nav button .badge{position:absolute;transform:translate(14px,-4px);background:va
 .lock-err{color:var(--bad);font-size:13px;min-height:20px;margin-top:10px}
 .lock.shake{animation:lockshake .4s}
 @keyframes lockshake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-10px)}40%,80%{transform:translateX(10px)}}
-.umodal{position:fixed;inset:0;z-index:9998;background:rgba(0,0,0,.72);backdrop-filter:blur(4px);
-  display:flex;align-items:center;justify-content:center;padding:24px}
-.umodal-card{width:100%;max-width:320px;background:var(--card);border:1.5px solid var(--accent);
-  border-radius:18px;padding:26px 22px;text-align:center;box-shadow:0 0 40px rgba(230,184,74,.25)}
-.umodal-card .lock-logo{font-size:44px}
-.umodal-card .btn{margin-top:10px}
-.umodal-card .btn.ghost{background:transparent;border-color:var(--border2);color:var(--muted);box-shadow:none}
+#update-available{display:flex;gap:10px;align-items:center;padding:8px 14px;margin:16px 0;font-size:13px;
+  color:var(--muted);background:var(--card);border:1px solid var(--border);border-radius:14px}
+#update-available span{flex:1}
+#update-available button{border:none;background:transparent;min-height:40px;color:var(--accent2);font-size:14px;cursor:pointer}
 .update-notes{background:var(--card2);border:1px solid var(--border2);border-radius:12px;padding:12px 14px;margin:10px 0 12px;text-align:left}
 .update-notes .un-title{font-size:11px;color:var(--accent2);font-weight:700;letter-spacing:.5px;margin-bottom:8px}
 .unote{font-size:13.5px;color:var(--muted);line-height:1.6;padding:3px 0}
 .unote b{color:var(--accent2);font-weight:700;margin-right:5px}
-.update-notes.modal-notes{margin:6px 0 4px;max-height:190px;overflow-y:auto}
+
 
 /* ===== 滑动删除 / 拖拽 ===== */
 .witem-wrap{position:relative;overflow:hidden;border-radius:14px}
@@ -364,6 +361,8 @@ nav button .badge{position:absolute;transform:translate(14px,-4px);background:va
 .pc-actions .btn.fav-on{color:var(--accent2);border-color:var(--accent);background:#0a0a0a}
 
 </style>
+<link rel="stylesheet" href="today.css">
+<meta name="referrer" content="no-referrer">
 </head>
 <body>
 <div id="lock" class="lock" style="display:none">
@@ -374,16 +373,6 @@ nav button .badge{position:absolute;transform:translate(14px,-4px);background:va
     <input id="lockInput" class="lock-input" type="password" inputmode="numeric" autocomplete="off" placeholder="••••••" onkeydown="if(event.key==='Enter')tryUnlock()">
     <button class="btn primary" onclick="tryUnlock()">解锁</button>
     <div id="lockErr" class="lock-err"></div>
-  </div>
-</div>
-<div id="updateModal" class="umodal" style="display:none">
-  <div class="umodal-card">
-    <div class="lock-logo">🆕</div>
-    <div class="lock-title">发现新版本</div>
-    <div id="updateVer" class="lock-sub" style="margin-bottom:0">有新版本上线</div>
-    <div id="updateNotes" class="update-notes modal-notes"></div>
-    <button class="btn primary" onclick="goSync()">去同步</button>
-    <button class="btn ghost" onclick="dismissUpdate()">稍后再说</button>
   </div>
 </div>
 <div id="app">
@@ -400,6 +389,7 @@ nav button .badge{position:absolute;transform:translate(14px,-4px);background:va
       <button id="gearBtn" class="gear" onclick="renderMe()" aria-label="设置">⚙️</button>
     </div>
   </header>
+  <div id="progress-warning" role="status" hidden></div>
   <main id="main"></main>
 </div>
 
@@ -415,10 +405,15 @@ nav button .badge{position:absolute;transform:translate(14px,-4px);background:va
   <div class="deck-stage" id="deckStage"></div>
 </div>
 
-<script src="words.js"></script>
+<script src="public-data.js"></script>
+<script src="progress.js"></script>
+<script src="private-store.js"></script>
+<script src="today.js"></script>
+<script src="updates.js"></script>
 <script>
 "use strict";
-const WORDS = window.WORDS || [];
+const WORDS = window.WORDS = window.WORDS || [];
+let libraryReady = WORDS.length > 0, libraryError = false;
 const CATS = ["全部","声音描述","乐器们","插件操作","音乐词汇","日常生活"];
 const LS_KEY = "huohuo-words-progress-v1";
 
@@ -426,6 +421,8 @@ function todayStr(){const d=new Date();return d.getFullYear()+"-"+String(d.getMo
 function addDays(s,n){const d=new Date(s+"T00:00:00");d.setDate(d.getDate()+n);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
 function $(s){return document.querySelector(s);}
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+// HTML character references are decoded before inline handlers run.
+function jsArg(s){return esc(JSON.stringify(String(s??"")).slice(1,-1).replace(/'/g,"\\u0027"));}
 let upperMode=false;
 try{upperMode=localStorage.getItem("huohuo-words-uppercase")==="1";}catch(e){}
 function dispWord(w){return upperMode?String(w).toUpperCase():String(w);}
@@ -435,13 +432,24 @@ function toggleUpper(view){
   if(view==="fav")renderFavs();
   else renderGroup(groupWordsOf(curGroupKind));
 }
-function speakArg(w){return "speak('" + String(w.word).replace(/\\/g,"\\\\").replace(/'/g,"\\'") + "')";}
+function speakArg(w){return "speak('"+jsArg(w.word)+"')";}
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 
 /* ---------- 用户自定义（隐藏/移标签） ---------- */
 function isHidden(w){return (progress.hidden||[]).includes(w.word)||(progress.permaHidden||[]).includes(w.word);}
 function catOf(w){return catName((progress.catOverride||{})[w.word]||w.category);}
-function allWords(){return WORDS.filter(w=>!isHidden(w));}
+function hiddenSet(){
+  if(!progress.hidden?.length&&!progress.permaHidden?.length)return null;
+  return new Set([...(progress.hidden||[]),...(progress.permaHidden||[])]);
+}
+function allWords(){
+  const hidden=hiddenSet();
+  return hidden?WORDS.filter(w=>!hidden.has(w.word)):WORDS.slice();
+}
+function inWordCategory(w,cat){
+  return cat==="全部"||catOf(w)===cat||
+    (!progress.catOverride?.[w.word]&&w.senses?.some(s=>s.category&&catName(s.category)===cat));
+}
 function hideWord(word){
   if(!progress.hidden)progress.hidden=[];
   if(!progress.hidden.includes(word))progress.hidden.push(word);
@@ -471,7 +479,7 @@ function resetWordCat(word){
 
 /* ---------- 收藏 ---------- */
 function isFav(w){return (progress.favs||[]).includes(w.word);}
-function favCount(){return allWords().filter(isFav).length;}
+function favCount(){return favWords().length;}
 function toggleFav(word){
   if(!progress.favs)progress.favs=[];
   if(progress.favs.includes(word))progress.favs=progress.favs.filter(x=>x!==word);
@@ -596,18 +604,18 @@ function renderCatManager(){
     const renamed=(progress.catNames||{})[c];
     return `<div class="catrow">
       <span class="catname">${esc(shown)}${renamed?`<span style="color:var(--faint);font-size:11px">（原名 ${esc(c)}）</span>`:""}</span>
-      <button class="btn" onclick="renameCat('${esc(c)}')">改名</button>
-      ${renamed?`<button class="btn" onclick="resetCatName('${esc(c)}')">还原</button>`:""}
+      <button class="btn" onclick="renameCat('${jsArg(c)}')">改名</button>
+      ${renamed?`<button class="btn" onclick="resetCatName('${jsArg(c)}')">还原</button>`:""}
     </div>`;
   }).join("");
   const deletedRows=base.filter(c=>deleted.includes(c)).map(c=>`<div class="catrow" style="opacity:.55">
     <span class="catname">${esc(catName(c))}</span>
-    <button class="btn" onclick="restoreBaseCat('${esc(c)}')">恢复</button>
+    <button class="btn" onclick="restoreBaseCat('${jsArg(c)}')">恢复</button>
   </div>`).join("");
   const customRows=custom.map(c=>`<div class="catrow">
     <span class="catname">${esc(c)}</span>
-    <button class="btn" onclick="renameCat('${esc(c)}')">改名</button>
-    <button class="btn warn" onclick="delCat('${esc(c)}')">删除</button>
+    <button class="btn" onclick="renameCat('${jsArg(c)}')">改名</button>
+    <button class="btn warn" onclick="delCat('${jsArg(c)}')">删除</button>
   </div>`).join("");
   $("#main").innerHTML=`
     <div class="topbar">
@@ -642,92 +650,133 @@ let gFullscreen=false;
 let gCtx=null;
 let gCanvasW=320;
 let gCanvasH=320;
-let gCache={key:null,words:null,edges:null,sph:null};
+let gCache={key:null,rows:[],edges:null,sph:null};
 let gpointers=new Map();
 let gDrag=null;
 let gPinch=null;
 let gRaf=null;
 const GF=3.2;
-const GRAPH_STOP=new Set("的了一是在中与和或及等为不有又都而其对这那之无高上下来去个种次用把被让向从里很更就也并或已地得么呢吧啊".split(""));
-const GRAPH_TSTOP=new Set(("the and for with that this from into when sound music audio used using which produce produces often also more than very like type types wave noise play played playing synth synthesizer drum drums make makes made one two can use via its are was has have not but you your all or in on of to a an as at by it be will would could should may might then them they their").split(" "));
-function wordSig(w){
-  const txt=(w.zh||"")+(w.def||"");
-  const c=new Set();
-  for(const ch of txt){ if(ch>="\u4e00"&&ch<="\u9fa5"&&!GRAPH_STOP.has(ch)) c.add(ch); }
-  const t=new Set();
-  const toks=(((w.word||"")+" "+(w.def||"")).toLowerCase().match(/[a-z][a-z0-9\-]{2,}/g)||[]);
-  for(let k of toks){ k=k.replace(/[^a-z0-9]/g,""); if(k.length>=3&&!GRAPH_TSTOP.has(k)) t.add(k); }
-  return {c,t};
-}
-function edgeScore(a,b){
-  let s=0;
-  for(const ch of a.c) if(b.c.has(ch)) s+=1;
-  for(const k of a.t) if(b.t.has(k)) s+=3;
-  return s;
-}
-function buildEdges(words){
-  const n=words.length, sigs=words.map(wordSig), map=new Map();
-  for(let i=0;i<n;i++){
-    const best=[];
-    for(let j=0;j<n;j++){
-      if(i===j)continue;
-      const s=edgeScore(sigs[i],sigs[j]);
-      if(s>0)best.push({j,s});
+// Inverted postings live only for this build. The worker gets public display fields,
+// never progress, private cards, audio, credentials, nor external dependencies.
+function graphCore(){
+  const skipHan=new Set("的了一是在中与和或及等为不有又都而其对这那之无高上下来去个种次用把被让向从里很更就也并或已地得么呢吧啊");
+  const skipLatin=new Set("the and for with that this from into when sound music audio used using which produce produces often also more than very like type types wave noise play played playing synth synthesizer drum drums make makes made one two can use via its are was has have not but you your all or in on of to a an as at by it be will would could should may might then them they their".split(" "));
+  function* steps(rows){
+    const n=rows.length, index=new Map(), signatures=[];
+    for(let i=0;i<n;i++){
+      const [word,zh,def]=rows[i], terms=new Set();
+      for(const ch of zh+def)if(ch>="\u4e00"&&ch<="\u9fa5"&&!skipHan.has(ch))terms.add(ch);
+      for(const token of (word+" "+def).toLowerCase().match(/[a-z][a-z0-9\-]{2,}/g)||[]){
+        const key=token.replace(/[^a-z0-9]/g,"");
+        if(key.length>=3&&!skipLatin.has(key))terms.add(key);
+      }
+      const sig=[];
+      for(const key of terms){
+        let p=index.get(key);
+        if(!p){p={ids:[],rank:0,weight:key.length===1?1:3};index.set(key,p);}
+        p.ids.push(i);sig.push(p);
+      }
+      signatures.push(sig);
+      if((i&127)===127)yield;
     }
-    best.sort((x,y)=>y.s-x.s);
-    for(const b of best.slice(0,3)){
-      if(b.s>=2){ const a=Math.min(i,b.j),bb=Math.max(i,b.j), key=a+"|"+bb;
-        if(!map.has(key)||map.get(key)<b.s) map.set(key,b.s); }
+    // At most 3 choices plus one component bridge per word.
+    const packed=new Uint32Array(n*12), chosen=new Int32Array(n*3).fill(-1);
+    const parent=new Int32Array(n).fill(-1);
+    let used=0, components=n;
+    function root(i){
+      while(parent[i]>=0){const j=parent[i];if(parent[j]>=0)parent[i]=parent[j];i=j;}
+      return i;
     }
+    function link(i,j,score,bridge=false){
+      let a=root(i),b=root(j);
+      if(a!==b){
+        if(parent[a]>parent[b])[a,b]=[b,a];
+        parent[a]+=parent[b];parent[b]=a;components--;
+      }else if(bridge)return;
+      packed[used++]=Math.min(i,j);packed[used++]=Math.max(i,j);packed[used++]=score;
+    }
+    const scores=new Uint32Array(n), touched=new Uint32Array(n), top=new Int32Array(3);
+    for(let i=0;i<n;i++){
+      let count=0;
+      for(const posting of signatures[i]){
+        const {ids,weight}=posting, pos=posting.rank++, size=ids.length;
+        // Exact matching on small dictionaries and rare terms. On very frequent
+        // terms use nearby postings in both directions, wrapping at the ends.
+        const limited=n>2048&&size>64, start=limited?pos+size-12:0, limit=limited?25:size;
+        for(let k=0;k<limit;k++){
+          const j=ids[limited?(start+k)%size:k];
+          if(j===i)continue;
+          if(!scores[j])touched[count++]=j;
+          scores[j]+=weight;
+        }
+      }
+      top.fill(-1);
+      for(let k=0;k<count;k++){
+        const j=touched[k],score=scores[j];
+        if(score<2)continue;
+        for(let pos=0;pos<3;pos++){
+          const t=top[pos];
+          if(t<0||score>scores[t]||(score===scores[t]&&j<t)){
+            for(let q=2;q>pos;q--)top[q]=top[q-1];
+            top[pos]=j;break;
+          }
+        }
+      }
+      for(let k=0;k<3;k++){
+        const j=top[k];if(j<0)break;
+        chosen[i*3+k]=j;
+        if(j<i && (chosen[j*3]===i||chosen[j*3+1]===i||chosen[j*3+2]===i))continue;
+        link(i,j,scores[j]);
+      }
+      for(let k=0;k<count;k++)scores[touched[k]]=0;
+      if((i&127)===127)yield;
+    }
+    // Reuse shared postings for component bridges. Only components without
+    // shared terms need a neutral connector. Never compare every component pair.
+    if(components>1){
+      let visits=0;
+      for(const {ids,weight} of index.values()){
+        for(let i=1;i<ids.length;i++){
+          link(ids[i-1],ids[i],weight,true);
+          if((++visits&2047)===0)yield;
+        }
+        if(components===1)break;
+      }
+      for(let i=1;i<n&&components>1;i++){
+        link(i-1,i,0,true);
+        if((i&2047)===0)yield;
+      }
+    }
+    return packed.slice(0,used);
   }
-  const edges=[...map].map(([k,s])=>{const p=k.split("|");return [Number(p[0]),Number(p[1]),s];});
-  const par=Array.from({length:n},(_,i)=>i);
-  const find=x=>{while(par[x]!==x){par[x]=par[par[x]];x=par[x];}return x;};
-  const uni=(a,b)=>{const ra=find(a),rb=find(b);if(ra!==rb)par[ra]=rb;};
-  for(const [i,j] of edges)uni(i,j);
-  const comp=new Map();
-  for(let i=0;i<n;i++){const r=find(i);if(!comp.has(r))comp.set(r,[]);comp.get(r).push(i);}
-  const comps=[...comp.values()];
-  for(let ci=1;ci<comps.length;ci++){
-    let bi=-1,bj=-1,bs=-1;
-    for(const i of comps[0])for(const j of comps[ci]){
-      const s=edgeScore(sigs[i],sigs[j]);
-      if(s>bs){bs=s;bi=i;bj=j;}
-    }
-    if(bi>=0)edges.push([bi,bj,bs]);
+  function build(rows){
+    const iter=steps(rows);
+    for(let step;;){step=iter.next();if(step.done)return step.value;}
   }
+  return {steps,build};
+}
+function graphRow(w){
+  let word=w.word||"", zh=w.zh||"", def=w.def||"";
+  for(const s of w.senses||[]){
+    if(s.word&&s.word!==w.word)word+=" "+s.word;
+    if(s.zh&&s.zh!==w.zh)zh+=" "+s.zh;
+    if(s.def&&s.def!==w.def)def+=" "+s.def;
+  }
+  return [word,zh,def,catOf(w)];
+}
+function unpackGraph(data){
+  const edges=[];
+  for(let i=0;i<data.length;i+=3)edges.push([data[i],data[i+1],data[i+2]]);
   return edges;
 }
+function buildEdges(words){return unpackGraph(graphCore().build(words.map(graphRow)));}
+// Retain the original planar helper for non-canvas consumers without n² relaxation.
 function layoutGraph(words,edges){
-  const n=words.length;
-  const pos=words.map(()=>{const a=Math.random()*Math.PI*2,r=Math.sqrt(Math.random())*240;return {x:500+Math.cos(a)*r,y:500+Math.sin(a)*r};});
-  const adj=Array.from({length:n},()=>[]);
-  for(const [i,j] of edges){adj[i].push(j);adj[j].push(i);}
-  const K=Math.max(150,70*Math.sqrt(n));
-  const iter=Math.max(60,Math.min(180,Math.round(14000/n)));
-  const repel=K*K;
-  for(let it=0;it<iter;it++){
-    for(let i=0;i<n;i++){let fx=0,fy=0;
-      for(let j=0;j<n;j++){if(i===j)continue;
-        let dx=pos[i].x-pos[j].x,dy=pos[i].y-pos[j].y;
-        let d2=dx*dx+dy*dy;if(d2<1)d2=1;
-        const f=repel/d2, d=Math.sqrt(d2);
-        fx+=dx/d*f; fy+=dy/d*f;}
-      pos[i].fx=fx;pos[i].fy=fy;}
-    for(let i=0;i<n;i++){let fx=pos[i].fx,fy=pos[i].fy;
-      for(const j of adj[i]){const dx=pos[j].x-pos[i].x,dy=pos[j].y-pos[i].y,d=Math.sqrt(dx*dx+dy*dy)||1,f=(d-95)*0.02;fx+=dx/d*f;fy+=dy/d*f;}
-      fx+=(500-pos[i].x)*0.012;fy+=(500-pos[i].y)*0.012;
-      pos[i].fx=fx;pos[i].fy=fy;}
-    const cool=Math.max(0.06,0.5*(1-it/iter));
-    for(let i=0;i<n;i++){pos[i].x+=pos[i].fx*cool*0.35;pos[i].y+=pos[i].fy*cool*0.35;
-      pos[i].x=Math.max(20,Math.min(980,pos[i].x));pos[i].y=Math.max(20,Math.min(980,pos[i].y));}
-  }
-  let minX=1e9,minY=1e9,maxX=-1e9,maxY=-1e9;
-  for(const p of pos){if(p.x<minX)minX=p.x;if(p.y<minY)minY=p.y;if(p.x>maxX)maxX=p.x;if(p.y>maxY)maxY=p.y;}
-  const spanX=maxX-minX||1,spanY=maxY-minY||1;
-  const size=Math.max(560,Math.ceil(Math.sqrt(n))*150);
-  const s=Math.min((size-140)/spanX,(size-140)/spanY);
-  for(const p of pos){p.x=(p.x-minX)*s+70;p.y=(p.y-minY)*s+70;}
+  const n=words.length,size=Math.max(560,Math.ceil(Math.sqrt(n))*150);
+  const pos=words.map((_,i)=>{
+    const angle=i*Math.PI*(3-Math.sqrt(5)),r=(size/2-70)*Math.sqrt((i+.5)/n);
+    return {x:size/2+r*Math.cos(angle),y:size/2+r*Math.sin(angle)};
+  });
   return {pos,size};
 }
 function matIdentity(){return [[1,0,0],[0,1,0],[0,0,1]];}
@@ -736,91 +785,125 @@ function matMul(a,b){const r=[[0,0,0],[0,0,0],[0,0,0]];for(let i=0;i<3;i++)for(l
 function cross(a,b){return {x:a.y*b.z-a.z*b.y, y:a.z*b.x-a.x*b.z, z:a.x*b.y-a.y*b.x};}
 function rotAxisAngle(ax,ang){const x=ax.x,y=ax.y,z=ax.z,c=Math.cos(ang),s=Math.sin(ang),t=1-c;
   return [[t*x*x+c,t*x*y-s*z,t*x*z+s*y],[t*x*y+s*z,t*y*y+c,t*y*z-s*x],[t*x*z-s*y,t*y*z+s*x,t*z*z+c]];}
-function relaxSphere(pts, n){
-  // 目标角距 = 球面 N 点均匀分布的理论角距（2*acos(1-2/n)），
-  // 取 0.85 倍留出收敛余地，间距比旧的 1.7/√n 大得多 → 词更分散、完整铺满球面。
-  // n>300（如「全部」词多时）改分桶：只对 27 邻格内的点推开，O(n²)→近似 O(n)，上千词也不卡。
-  const ideal = 2*Math.acos(Math.max(-1, Math.min(1, 1 - 2/n)));
-  const minAng = Math.max(0.05, Math.min(0.26, ideal*0.85));
-  const useBuckets = n > 300;
-  const cell = Math.max(0.05, 2*Math.sin(minAng/2));
-  const inv = 1/cell;
-  for(let it=0; it<40; it++){
-    let buckets = null;
-    if(useBuckets){
-      buckets = new Map();
-      for(let i=0;i<pts.length;i++){
-        const p=pts[i];
-        const k=Math.floor(p.x*inv)+','+Math.floor(p.y*inv)+','+Math.floor(p.z*inv);
-        (buckets.get(k)||buckets.set(k,[]).get(k)).push(i);
-      }
+function relaxSphere(pts,n){
+  // Only needed for unusual hand-placed points in tiny categories.
+  if(n<2||n>40)return;
+  const chord=2*Math.sin(.26/2);
+  for(let pass=0;pass<4;pass++){
+    for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){
+      const a=pts[i],b=pts[j],dx=a.x-b.x,dy=a.y-b.y,dz=a.z-b.z;
+      const d=Math.hypot(dx,dy,dz);
+      if(d<1e-6||d>=chord)continue;
+      const f=(chord-d)*.5/d;
+      a.x+=dx*f;a.y+=dy*f;a.z+=dz*f;
+      b.x-=dx*f;b.y-=dy*f;b.z-=dz*f;
     }
-    for(let i=0;i<pts.length;i++){
-      const a=pts[i];
-      if(useBuckets){
-        const cx=Math.floor(a.x*inv), cy=Math.floor(a.y*inv), cz=Math.floor(a.z*inv);
-        for(let ox=-1;ox<=1;ox++)for(let oy=-1;oy<=1;oy++)for(let oz=-1;oz<=1;oz++){
-          const arr=buckets.get((cx+ox)+','+(cy+oy)+','+(cz+oz));
-          if(!arr)continue;
-          for(let k=0;k<arr.length;k++){ const j=arr[k]; if(j===i)continue;
-            pushApart(a, pts[j], minAng);
-          }
-        }
-      } else {
-        for(let j=0;j<pts.length;j++){ if(j===i)continue; pushApart(a, pts[j], minAng); }
-      }
-    }
-    for(let i=0;i<pts.length;i++){
-      const m=Math.hypot(pts[i].x,pts[i].y,pts[i].z)||1;
-      pts[i].x/=m; pts[i].y/=m; pts[i].z/=m;
-    }
-  }
-  function pushApart(a, b, minAng){
-    const dx=a.x-b.x, dy=a.y-b.y, dz=a.z-b.z;
-    const d2=dx*dx+dy*dy+dz*dz;
-    const d=Math.sqrt(d2);
-    if(d<1e-6)return;
-    const ang=2*Math.asin(Math.min(1,d/2));
-    if(ang<minAng){
-      const f=(minAng-ang)*0.5;
-      a.x+=dx/d*f; a.y+=dy/d*f; a.z+=dz/d*f;
-    }
+    for(const p of pts){const m=Math.hypot(p.x,p.y,p.z)||1;p.x/=m;p.y/=m;p.z/=m;}
   }
 }
 function fibSphere(n){
-  // 黄金角螺旋：任何词数都均匀铺满球面（Fibonacci 球体），
-  // 避免力导向布局把词推到两极/边界造成的"上下拥挤"
-  const pts = [];
-  const golden = Math.PI * (3 - Math.sqrt(5));
+  // Midpoints of equal area bands avoid the crowded poles of endpoint sampling.
+  const pts=[],golden=Math.PI*(3-Math.sqrt(5));
   for(let i=0;i<n;i++){
-    const y = n>1 ? 1 - (i/(n-1))*2 : 0;
-    const r = Math.sqrt(1-y*y);
-    const th = golden*i;
-    pts.push({x:Math.cos(th)*r, y:y, z:Math.sin(th)*r});
+    const y=1-2*(i+.5)/n,r=Math.sqrt(1-y*y),theta=golden*i;
+    pts.push({x:Math.cos(theta)*r,y,z:Math.sin(theta)*r});
   }
+  // Nearby postings in large lists should not all lie on the same latitude.
+  // A reproducible permutation retains equal-area spacing and stable positions.
+  if(n>2048){
+    let seed=7283;
+    for(let i=n-1;i>0;i--){
+      seed=(Math.imul(seed,1664525)+1013904223)>>>0;
+      const j=seed%(i+1);[pts[i],pts[j]]=[pts[j],pts[i]];
+    }
+  }
+  relaxSphere(pts,n);
   return pts;
 }
-function buildSphere(force){
-  gWords = chainCat==="全部" ? allWords() : allWords().filter(w=>catOf(w)===chainCat);
-  const key = chainCat + "|" + gWords.map(w=>w.word).join(",");
-  if(!force && gCache.key===key){
-    gWords=gCache.words; gEdges=gCache.edges; gSph=gCache.sph;
-    if(!gRot) gRot = rotAxisAngle({x:1,y:0,z:0},-0.3);
-    if(gSelWord && !gWords.some(w=>w.word===gSelWord)) gSelWord=null;
-    return;
+let graphSequence=0,graphCancel=null,graphWatch=null,graphReturnY=null;
+function sameGraph(rows){
+  if(gCache.key!==chainCat||gCache.rows.length!==rows.length)return false;
+  for(let i=0;i<rows.length;i++){
+    const a=rows[i],b=gCache.rows[i];
+    if(a[0]!==b[0]||a[1]!==b[1]||a[2]!==b[2]||a[3]!==b[3])return false;
   }
-  gEdges = buildEdges(gWords);
-  gSph = fibSphere(gWords.length);
-  relaxSphere(gSph, gWords.length);
-  gRot = rotAxisAngle({x:1,y:0,z:0}, -0.3);
-  gSelWord = null;
-  gCache = {key, words:gWords.slice(), edges:gEdges, sph:gSph};
+  return true;
+}
+function prepareGraph(force){
+  gWords=chainWords();
+  const rows=gWords.map(graphRow);
+  if(!force&&sameGraph(rows)){
+    gEdges=gCache.edges;gSph=gCache.sph;
+    if(gCache.view){gRot=gCache.view.rot;gK=gCache.view.zoom;gSelWord=gCache.view.selection;}
+    return null;
+  }
+  gSph=fibSphere(rows.length);gEdges=[];
+  gRot=rotAxisAngle({x:1,y:0,z:0},-.3);gSelWord=null;
+  return rows;
+}
+function rememberGraph(rows,data){
+  gEdges=unpackGraph(data);
+  gCache={key:chainCat,rows,edges:gEdges,sph:gSph};
+}
+function buildSphere(force){
+  const rows=prepareGraph(force);
+  if(rows)rememberGraph(rows,graphCore().build(rows));
+}
+function leaveGraph(){
+  graphSequence++;
+  if(graphCancel)graphCancel();
+  graphCancel=null;
+  if(graphWatch)graphWatch.disconnect();
+  graphWatch=null;
+  if(gSph===gCache.sph)gCache.view={rot:gRot,zoom:gK,selection:gSelWord};
+  if(gRaf!==null&&typeof cancelAnimationFrame==="function")cancelAnimationFrame(gRaf);
+  gRaf=null;gCtx=null;gProj=null;gDrag=null;gPinch=null;gpointers.clear();
+}
+function connectGraph(rows,live,done){
+  // Same algorithm in both modes. File previews, restrictive worker policies
+  // and low-memory worker failures fall back to time-sliced main-thread work.
+  function sliced(){
+    if(!live())return;
+    const iter=graphCore().steps(rows);
+    let timer;
+    graphCancel=()=>clearTimeout(timer);
+    function run(){
+      if(!live())return;
+      const end=performance.now()+6;
+      do{
+        const step=iter.next();
+        if(step.done){graphCancel=null;done(step.value);return;}
+      }while(performance.now()<end);
+      timer=setTimeout(run,0);
+    }
+    timer=setTimeout(run,0);
+  }
+  if(rows.length<=64){done(graphCore().build(rows));return;}
+  if(typeof Worker!=="function"){sliced();return;}
+  let url,worker,timeout;
+  function dispose(){
+    if(timeout)clearTimeout(timeout);
+    if(worker){worker.onmessage=worker.onerror=worker.onmessageerror=null;worker.terminate();}
+    if(url)URL.revokeObjectURL(url);
+    graphCancel=null;
+  }
+  function failed(event){if(event&&event.preventDefault)event.preventDefault();dispose();sliced();}
+  try{
+    const task="self.onmessage=({data})=>{const result=graphCore().build(data);self.postMessage(result,[result.buffer]);}";
+    url=URL.createObjectURL(new Blob([graphCore.toString(),"\n",task],{type:"text/javascript"}));
+    worker=new Worker(url);graphCancel=dispose;
+    worker.onmessage=event=>{dispose();if(live())done(event.data);};
+    worker.onerror=failed;worker.onmessageerror=failed;
+    timeout=setTimeout(failed,30000);
+    worker.postMessage(rows);
+  }catch(_){failed();}
 }
 function sizeCanvas(){
   const c=document.querySelector("#graphcanvas");
   if(!c||!c.getContext)return;
   const wrap=c.parentElement;
-  const dpr=(typeof window!=="undefined"&&window.devicePixelRatio)||1;
+  // Only cap the graph's backing canvas. Text outside the graph stays native.
+  const dpr=Math.min(2,(typeof window!=="undefined"&&window.devicePixelRatio)||1);
   const w=wrap.clientWidth||320, h=wrap.clientHeight||320;
   c.width=Math.round(w*dpr); c.height=Math.round(h*dpr);
   c.style.width=w+"px"; c.style.height=h+"px";
@@ -829,53 +912,148 @@ function sizeCanvas(){
   gCanvasW=w; gCanvasH=h;
 }
 function renderGraph(){
-  if(!gCtx||!gWords||gWords.length===0)return;
-  const w=gCanvasW,h=gCanvasH;
-  gCtx.clearRect(0,0,w,h);
-  const cx=w/2, cy=h/2;
-  const Rpx=Math.min(w,h)*0.46*gK;
-  const P=gSph.map(p=>{
-    const q=matVec(gRot,p);
-    const f=GF/(GF-q.z);
-    return {sx:cx+q.x*Rpx*f, sy:cy-q.y*Rpx*f, factor:f, depth:(q.z+1)/2};
-  });
-  gProj=P;
-  gCtx.lineWidth=1;
-  for(const e of gEdges){
-    const a=P[e[0]],b=P[e[1]],d=(a.depth+b.depth)/2;
-    gCtx.strokeStyle="rgba(230,184,74,"+(0.08+0.32*d).toFixed(3)+")";
-    gCtx.beginPath();gCtx.moveTo(a.sx,a.sy);gCtx.lineTo(b.sx,b.sy);gCtx.stroke();
-  }
-  const reveal=labelReveal(gWords.length, gK);
-  const order=gWords.map((_,i)=>i).sort((a,b)=>P[a].depth-P[b].depth);
-  for(const i of order){
-    const w=gWords[i], p=P[i];
-    const st=cardState(w);
-    const col=st==="mastered"?"#fcd34d":st==="learning"?"#7fb4ff":"#a9a396";
-    const sel=gSelWord===w.word;
-    const alpha=0.35+0.65*p.depth;
-    const r=(sel?8:(gWords.length>800?3.5:gWords.length>300?4.2:gWords.length>100?5:5.5))*p.factor;
-    gCtx.globalAlpha=alpha;
-    gCtx.fillStyle=col;
-    gCtx.beginPath();gCtx.arc(p.sx,p.sy,r,0,Math.PI*2);gCtx.fill();
-    if(sel){
-      gCtx.strokeStyle="#fff";gCtx.lineWidth=2;
-      gCtx.beginPath();gCtx.arc(p.sx,p.sy,r+4,0,Math.PI*2);gCtx.stroke();
+  if(!gCtx||!gRot)return;
+  const ctx=gCtx,w=gCanvasW,h=gCanvasH,n=gWords.length;
+  ctx.clearRect(0,0,w,h);
+  if(!n){gProj=[];return;}
+  const moving=!!gPinch||!!(gDrag&&gDrag.moved),dense=n>1600;
+  const cx=w/2,cy=h/2,R=Math.min(w,h)*.46*gK;
+  const near=gRot[2],xx=gRot[0],yy=gRot[1];
+  const palette=["#a9a396","#7fb4ff","#fcd34d"];
+  const levels=moving?4:10, nodes=Array.from({length:levels*3},()=>[]);
+  const cell=Math.max(moving?5:2,Math.min(5,Math.sqrt(n)/30),Math.sqrt(w*h/(moving?5400:24000)));
+  const cols=Math.ceil(w/cell)+1;
+  const grid=dense?new Int32Array(cols*(Math.ceil(h/cell)+1)):null;
+  const radius=n>800?Math.max(.85,Math.min(3.5,R/Math.sqrt(n))):n>300?4.2:n>100?5:5.5;
+  // Reuse projected points and favour foreground points in each dense region.
+  // Every node is projected. Rotating or zooming changes the visible set.
+  if(!gProj||gProj.length!==n)gProj=Array.from({length:n},(_,i)=>({
+    sx:0,sy:0,depth:0,factor:1,draw:false,color:0,rank:0,jitter:(Math.imul(i,2654435761)>>>0)/42949672960
+  }));
+  const points=gProj;
+  let selected=-1;
+  for(let i=0;i<n;i++){
+    const {x,y,z}=gSph[i],qz=near[0]*x+near[1]*y+near[2]*z;
+    const p=points[i],f=GF/(GF-qz);
+    p.depth=(qz+1)*.5;p.factor=f;
+    p.sx=cx+(xx[0]*x+xx[1]*y+xx[2]*z)*R*f;
+    p.sy=cy-(yy[0]*x+yy[1]*y+yy[2]*z)*R*f;
+    p.draw=p.sx>=0&&p.sx<=w&&p.sy>=0&&p.sy<=h;
+    if(gWords[i].word===gSelWord)selected=i;
+    if(!p.draw||!grid)continue;
+    // Avoid a frozen square lattice when thousands of dots overlap. Stable
+    // depth tie-breaking follows each word, with a slight bias for studied words.
+    p.rank=p.depth+p.jitter+(cardOf(gWords[i])?.state ? .18 : 0);
+    const key=Math.floor(p.sy/cell)*cols+Math.floor(p.sx/cell);
+    if(grid[key]){
+      const j=grid[key]-1;
+      if(selected===j||(selected!==i&&points[j].rank>=p.rank)){p.draw=false;continue;}
+      points[j].draw=false;
     }
-    const la = sel ? 1 : reveal*Math.max(0, Math.min(1, (p.depth-0.28)/0.5));
-    if(la>0.03){
-      const base=gWords.length>1500?8:gWords.length>500?8.5:gWords.length>200?9.5:gWords.length>100?11.5:gWords.length>30?13:15;
-      const fs=Math.max(7,Math.min(20,base*p.factor*Math.sqrt(gK)));
-      gCtx.globalAlpha=Math.min(1, la);
-      gCtx.font="600 "+fs.toFixed(1)+'px -apple-system,"PingFang SC",sans-serif';
-      gCtx.textAlign="center";gCtx.textBaseline="top";
-      gCtx.fillStyle=col;
-      gCtx.fillText(w.word, p.sx, p.sy+r+3);
-    }
-    gCtx.globalAlpha=1;
+    grid[key]=i+1;
   }
+  for(let i=0;i<n;i++){
+    const p=points[i];if(!p.draw)continue;
+    const st=cardState(gWords[i]);
+    p.color=st==="mastered"?2:st==="learning"?1:0;
+    if(i!==selected)nodes[Math.min(levels-1,Math.floor(p.depth*levels))*3+p.color].push(i);
+  }
+  ctx.save();
+  const lines=[[],[],[],[],[]];
+  const budget=Math.max(600,Math.min(7200,Math.floor(w*h/(moving?165:50))));
+  const stride=dense||moving?Math.max(1,Math.ceil(gEdges.length/budget)):1;
+  // All neighbours of the selected node are always considered, regardless of LOD.
+  for(let i=0;i<gEdges.length;i+=selected===-1?stride:1){
+    const link=gEdges[i],a=link[0],b=link[1],emphasis=a===selected||b===selected;
+    if(!emphasis&&i%stride)continue;
+    const u=points[a],v=points[b];
+    if(!u.draw&&!v.draw)continue;
+    if(!emphasis&&gK>2&&(!u.draw||!v.draw))continue;
+    lines[emphasis?4:Math.min(3,Math.floor((u.depth+v.depth)*2))].push(a,b);
+  }
+  ctx.strokeStyle="#e6b84a";
+  for(let k=0;k<lines.length;k++){
+    const group=lines[k];if(!group.length)continue;
+    ctx.lineWidth=k===4?1.4:1;
+    ctx.globalAlpha=k===4 ? .85 : (.08+k*.09)*(n>500 ? .54 : 1);
+    ctx.beginPath();
+    for(let j=0;j<group.length;j+=2){
+      const u=points[group[j]],v=points[group[j+1]];
+      ctx.moveTo(u.sx,u.sy);ctx.lineTo(v.sx,v.sy);
+    }
+    ctx.stroke();
+  }
+  for(let k=0;k<nodes.length;k++){
+    const group=nodes[k];if(!group.length)continue;
+    ctx.fillStyle=palette[k%3];ctx.globalAlpha=.35+.65*Math.floor(k/3)/(levels-1);
+    ctx.beginPath();
+    for(const i of group){
+      const p=points[i],r=radius*p.factor;
+      ctx.moveTo(p.sx+r,p.sy);ctx.arc(p.sx,p.sy,r,0,Math.PI*2);
+    }
+    ctx.fill();
+  }
+  if(selected>=0&&points[selected].draw){
+    const p=points[selected],r=8*p.factor;
+    ctx.globalAlpha=1;ctx.fillStyle=palette[p.color];ctx.strokeStyle="#fff";ctx.lineWidth=2;
+    ctx.beginPath();ctx.arc(p.sx,p.sy,r,0,Math.PI*2);ctx.fill();
+    ctx.beginPath();ctx.arc(p.sx,p.sy,r+4,0,Math.PI*2);ctx.stroke();
+  }
+  const reveal=moving&&n>100?0:labelReveal(n,gK);
+  if(reveal>0||selected>=0){
+    ctx.textAlign="center";ctx.textBaseline="top";
+    ctx.lineWidth=2;ctx.lineJoin="round";ctx.strokeStyle="rgba(14,14,16,.72)";
+    const base=n>1500?8:n>500?8.5:n>200?9.5:n>100?11.5:n>30?13:15;
+    const boxes=[];
+    function label(i,sel){
+      const p=points[i],alpha=sel?1:reveal*Math.max(0,Math.min(1,(p.depth-.28)/.5));
+      if(!p.draw||alpha<=.03)return;
+      const fs=Math.round(Math.max(7,Math.min(20,base*p.factor*Math.sqrt(gK))));
+      const raw=gWords[i].word,limit=Math.floor((w-12)/(fs*.64));
+      const text=raw.length>limit?raw.slice(0,limit-1)+"…":raw;
+      const half=Math.min((w-12)*.5,Math.max(16,fs*text.length*.32));
+      const x=Math.max(half+4,Math.min(w-half-4,p.sx)),y=p.sy+(sel?8:radius)*p.factor+3;
+      if(y+fs>h-(selected>=0?60:0)||boxes.some(b=>Math.abs(x-b.x)<half+b.half+5&&Math.abs(y-b.y)<Math.max(fs,b.fs)+3))return;
+      boxes.push({x,y,fs,half});
+      ctx.globalAlpha=alpha;ctx.fillStyle=palette[p.color];
+      ctx.font="600 "+fs+'px -apple-system,"PingFang SC",sans-serif';
+      ctx.strokeText(text,x,y,half*2);ctx.fillText(text,x,y,half*2);
+    }
+    if(selected>=0)label(selected,true);
+    if(reveal>0)for(let k=nodes.length-1;k>=0;k--)for(const i of nodes[k])label(i,false);
+  }
+  ctx.restore();
 }
-function initGraph(){sizeCanvas();buildSphere(false);renderGraph();}
+function initGraph(sequence){
+  if(sequence!==graphSequence||graphCollapsed)return;
+  const canvas=$("#graphcanvas");
+  if(!canvas||!canvas.getContext)return;
+  const card=$("#graphCard");
+  if(gFullscreen)card.classList.add("fullscreen");
+  const chips=card.querySelector(".chips");
+  if(chips)chips.scrollLeft=graphChipsScrollX;
+  if(graphReturnY!==null){window.scrollTo(0,graphReturnY);graphReturnY=null;}
+  const live=()=>sequence===graphSequence&&canvas.isConnected&&!graphCollapsed;
+  if(typeof MutationObserver==="function"){
+    graphWatch=new MutationObserver(()=>{if(sequence===graphSequence&&!canvas.isConnected)leaveGraph();});
+    graphWatch.observe($("#main"),{childList:true});
+  }
+  sizeCanvas();
+  if(!gCtx)return;
+  const rows=prepareGraph(false),hint=card.querySelector(".ghint");
+  const ready=()=>{
+    renderGraph();updateCaption();
+    canvas.dataset.graphReady="true";
+    if(hint)hint.textContent=gWords.length?gWords.length+" 词":"这个分类暂无单词";
+  };
+  if(!rows){ready();return;}
+  canvas.dataset.graphReady="false";
+  if(rows.length>64){
+    if(hint)hint.textContent=rows.length+" 词 · 正在连接";
+    renderGraph();
+  }
+  connectGraph(rows,live,data=>{if(live()){rememberGraph(rows,data);ready();}});
+}
 function labelReveal(nWords, k){
   if(nWords<=30)return 1;
   return Math.max(0, Math.min(1, (k-1.1)/1.3));
@@ -888,13 +1066,16 @@ function requestRender(){
 }
 function hitTest(x,y){
   if(!gProj||!gWords)return null;
-  const order=gWords.map((_,i)=>i).sort((a,b)=>gProj[b].depth-gProj[a].depth);
-  for(const i of order){
+  let score=Infinity,hit=null;
+  for(let i=0;i<gProj.length;i++){
     const p=gProj[i];
-    const r=Math.max(16, 7*p.factor*1.8);
-    if(Math.hypot(x-p.sx,y-p.sy)<r)return gWords[i].word;
+    if(!p.draw)continue;
+    const d=(x-p.sx)**2+(y-p.sy)**2;
+    if(d>256)continue;
+    const rank=d+10*(1-p.depth);
+    if(rank<score){score=rank;hit=gWords[i].word;}
   }
-  return null;
+  return hit;
 }
 function focusWord(word){
   const i=gWords.findIndex(w=>w.word===word); if(i<0)return;
@@ -910,13 +1091,20 @@ function selectWord(word){
   renderGraph();
   updateCaption();
 }
+function openGraphDetail(){
+  if(!gSelWord)return;
+  saveGraphChipsScroll();
+  graphReturnY=getScrollY();
+  suppressClickUntil=0;
+  openDetail(gSelWord,"renderMenu");
+}
 function updateCaption(){
   const cap=document.querySelector("#gcaption"); if(!cap)return;
   if(gSelWord){
     const w=gWords.find(x=>x.word===gSelWord);
     if(w){
       cap.style.display="flex";
-      cap.innerHTML=`<span class="cap-w">${esc(w.word)}</span><span class="cap-z">${esc(w.zh||"")}</span><button class="cap-d" onclick="openDetail('${esc(w.word)}','renderMenu')">详情 ›</button>`;
+      cap.innerHTML=`<span class="cap-w">${esc(w.word)}</span><span class="cap-z">${esc(w.zh||"")}</span><button class="cap-d" onclick="openGraphDetail()">详情 ›</button>`;
       return;
     }
   }
@@ -924,22 +1112,21 @@ function updateCaption(){
 }
 function trackballVec(x,y){
   const cx=gCanvasW/2, cy=gCanvasH/2;
-  const Rpx=Math.min(gCanvasW,gCanvasH)*0.46;
+  const Rpx=Math.min(gCanvasW,gCanvasH)*.46*Math.max(1,gK/2);
   let tx=(x-cx)/Rpx, ty=-(y-cy)/Rpx;
   const d2=tx*tx+ty*ty; let tz;
   if(d2<=1)tz=Math.sqrt(1-d2); else {const d=Math.sqrt(d2);tx/=d;ty/=d;tz=0;}
   return {x:tx,y:ty,z:tz};
 }
 function graphCardInner(){
-  const cats=["全部",...catsList()];
-  const chips=cats.map(c=>`<div class="chip ${c===chainCat?"on":""}" onclick="setChainCat('${esc(c)}')">${esc(c)}</div>`).join("");
-  const words=chainCat==="全部"?allWords():allWords().filter(w=>catOf(w)===chainCat);
   if(graphCollapsed){
     return `<div class="graphhead" style="cursor:pointer" onclick="toggleGraph()">
       <div class="t2">🌐 词网（已收起）</div>
       <button class="fsbtn" onclick="event.stopPropagation();toggleGraph()">▾ 展开</button>
     </div>`;
   }
+  const cats=["全部",...catsList()];
+  const chips=cats.map(c=>`<div class="chip ${c===chainCat?"on":""}" data-cat="${esc(c)}" onclick="setChainCat(this.dataset.cat)">${esc(c)}</div>`).join("");
   return `<div class="graphhead">
       <div class="t2">🌐 词网</div>
       <div style="display:flex;gap:6px">
@@ -948,7 +1135,7 @@ function graphCardInner(){
       </div>
     </div>
     <div class="chips">${chips}</div>
-    <div class="graphwrap"><div class="ghint">${words.length} 词</div><canvas id="graphcanvas" onpointerdown="gDown(event)"></canvas><div class="gcaption" id="gcaption"></div></div>`;
+    <div class="graphwrap"><div class="ghint" role="status">正在展开词网</div><canvas id="graphcanvas" aria-label="旋转、双指缩放或点选单词" onpointerdown="gDown(event)"></canvas><div class="gcaption" id="gcaption"></div></div>`;
 }
 let graphChipsScrollX=0;
 function saveGraphChipsScroll(){const el=document.querySelector('#graphCard .chips');if(el)graphChipsScrollX=el.scrollLeft;}
@@ -962,8 +1149,17 @@ function setChainCat(c){
   }
   scheduleGraph();
 }
-function scheduleGraph(){setTimeout(initGraph,0);}
+function scheduleGraph(){
+  leaveGraph();
+  if(graphCollapsed)return;
+  const sequence=graphSequence;
+  setTimeout(()=>initGraph(sequence),0);
+}
 function gDown(e){
+  if(!gCtx||!gRot||!gWords.length)return;
+  if(e.currentTarget&&e.currentTarget.setPointerCapture){
+    try{e.currentTarget.setPointerCapture(e.pointerId);}catch(_){}
+  }
   gpointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
   if(gpointers.size===1){
     const c=document.querySelector("#graphcanvas");
@@ -975,7 +1171,7 @@ function gDown(e){
     gPinch=null;
   }else if(gpointers.size===2){
     const p=[...gpointers.values()];
-    gPinch={d0:Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y), k0:gK};
+    gPinch={d0:Math.max(1,Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y)), k0:gK};
     gDrag=null;
   }
 }
@@ -1002,18 +1198,22 @@ function gMove(e){
   }else if(gpointers.size===2&&gPinch){
     const p=[...gpointers.values()];
     const d=Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y);
-    gK=Math.min(5,Math.max(0.5,gPinch.k0*d/gPinch.d0));
+    const maxZoom=Math.max(5,Math.sqrt(gWords.length)/6);
+    gK=Math.min(maxZoom,Math.max(0.5,gPinch.k0*d/gPinch.d0));
     requestRender();
   }
 }
 function gUp(e){
+  if(!gpointers.has(e.pointerId))return;
   const d=gDrag;
+  const redraw=!!gPinch||!!(d&&d.moved);
   gpointers.delete(e.pointerId);
   if(gpointers.size<2)gPinch=null;
   if(gpointers.size===0){
-    if(d&&!d.moved&&d.hitWord)selectWord(d.hitWord);
+    if(e.type!=="pointercancel"&&d&&!d.moved&&d.hitWord)selectWord(d.hitWord);
     gDrag=null;
   }
+  if(redraw)requestRender();
 }
 function toggleFullscreen(){
   gFullscreen=!gFullscreen;
@@ -1021,13 +1221,19 @@ function toggleFullscreen(){
   if(card)card.classList.toggle("fullscreen",gFullscreen);
   const btn=document.querySelector("#fsBtn");
   if(btn)btn.textContent=gFullscreen?"✕":"⛶ 全屏";
-  setTimeout(()=>{sizeCanvas();renderGraph();},0);
+  setTimeout(resizeGraph,0);
 }
+function resizeGraph(){
+  if(!gCtx||!gCtx.canvas.isConnected)return;
+  sizeCanvas();requestRender();
+}
+if(typeof window.addEventListener==="function")window.addEventListener("resize",resizeGraph);
 
 /* ---------- 词网收起 ---------- */
-let graphCollapsed=false;
-try{graphCollapsed=localStorage.getItem("huohuo-words-graph-collapsed")==="1";}catch(e){}
+let graphCollapsed=true;
+try{graphCollapsed=localStorage.getItem("huohuo-words-graph-collapsed")!=="0";}catch(e){}
 function toggleGraph(){
+  if(!graphCollapsed){saveGraphChipsScroll();leaveGraph();gFullscreen=false;}
   graphCollapsed=!graphCollapsed;
   try{localStorage.setItem("huohuo-words-graph-collapsed",graphCollapsed?"1":"0");}catch(e){}
   const el=document.querySelector("#graphCard");
@@ -1139,7 +1345,10 @@ function handleUp(e){
   dragState=null;
   if(ds.words){
     if(chip){
-      for(const word of ds.words){const w=WORDS.find(x=>x.word===word);if(w&&chip!==catOf(w))setWordCat(word,chip);}
+      const selected=new Set(ds.words);
+      const overrides=progress.catOverride||(progress.catOverride={});
+      for(const w of WORDS)if(selected.has(w.word)&&chip!==catOf(w))overrides[w.word]=chip;
+      save();
       exitListSelect();
     }else{
       renderList();
@@ -1172,15 +1381,15 @@ function highlightDropChip(x,y){
 /* ---------- 进度持久化 ---------- */
 function normalize(p){
   p = p || {};
-  p.cards = p.cards || {};
+  p.cards = Object.assign(Object.create(null),p.cards||{});
   p.settings = p.settings || {};
   if(!p.settings.dailyNew) p.settings.dailyNew = 10;
   p.stats = p.stats || {};
   p.hidden = p.hidden || [];
   p.permaHidden = p.permaHidden || [];
-  p.catOverride = p.catOverride || {};
+  p.catOverride = Object.assign(Object.create(null),p.catOverride||{});
   p.favs = p.favs || [];
-  p.catNames = p.catNames || {};
+  p.catNames = Object.assign(Object.create(null),p.catNames||{});
   p.customCats = p.customCats || [];
   p.deletedCats = p.deletedCats || [];
   const t = todayStr();
@@ -1198,13 +1407,18 @@ function normalize(p){
 }
 let progress = load();
 function load(){
+  if(window.ProgressGuard)return ProgressGuard.load(normalize);
   try{
     const raw = JSON.parse(localStorage.getItem(LS_KEY));
     if(raw && raw.cards) return normalize(raw);
   }catch(e){}
   return normalize({cards:{}, settings:{dailyNew:10}, stats:{}});
 }
-function save(){localStorage.setItem(LS_KEY, JSON.stringify(progress));}
+function save(){
+  if(window.ProgressGuard)return ProgressGuard.save(progress);
+  // A partially delivered program must never bypass the progress write barrier.
+  return false;
+}
 function bumpStreak(){const s=progress.stats;const t=todayStr();if(s.lastDay===t)return;const y=addDays(t,-1);s.streak=(s.lastDay===y?(s.streak||0)+1:1);s.lastDay=t;}
 
 /* ---------- 卡片状态 ---------- */
@@ -1218,7 +1432,7 @@ function newCount(){return allWords().filter(isNew).length;}
 function studiedCount(){return allWords().filter(w=>cardOf(w)).length;}
 function todayLearned(){const t=todayStr();return allWords().filter(w=>{const c=cardOf(w);return c&&c.learnedOn===t;}).length;}
 function todayMastered(){const t=todayStr();return allWords().filter(w=>{const c=cardOf(w);return c&&c.masteredOn===t;}).length;}
-function chainWords(){return chainCat==="全部"?allWords():allWords().filter(w=>catOf(w)===chainCat);}
+function chainWords(){return chainCat==="全部"?allWords():allWords().filter(w=>inWordCategory(w,chainCat));}
 function pickNew(n){return shuffle(chainWords().filter(isNew)).slice(0,n||0);}
 function pickLearning(){return allWords().filter(isLearning);}
 function cardState(w){const c=cardOf(w);if(!c)return "new";return c.state==="mastered"?"mastered":"learning";}
@@ -1264,12 +1478,12 @@ function speak(word){
   const s=o?o.word:String(word||"").trim();
   if(!s)return;
   // 含空格词（有道发不出的短语/句子）用本地神经语音；失败回退系统 TTS
-  if(o&&o.audioFile){
-    if(navigator.onLine===false){speakTTS(s);return;}
+  if(o&&/^[a-f0-9]{16}$/.test(o.audioFile||"")){
     try{
       if(!audioEl)audioEl=new Audio();
       audioEl.onerror=function(){audioEl.onerror=null;speakTTS(s);};
-      audioEl.src="audio/"+o.audioFile+".mp3";
+      const meta=window.LibraryAssets?.current?.files[o.audioFile];
+      audioEl.src="audio/"+o.audioFile+".mp3"+(meta?"?h="+meta.sha256:"");
       const p=audioEl.play();
       if(p&&typeof p.catch==="function")p.catch(function(){speakTTS(s);});
     }catch(e){speakTTS(s);}
@@ -1333,16 +1547,28 @@ function retagInSession(cat){
   else renderSpell();
 }
 function renderMenu(){
+  const todayEntry=window.Today?.home()||"";
+  if(!libraryReady&&window.LibraryAssets){
+    $("#main").innerHTML=todayEntry+`<div id="loading-words" class="panel t-muted" role="status">${libraryError?'公开词表暂时无法加载，已下载的私人收藏仍可用。<button class="btn small" onclick="loadLibrary()">重试词表</button>':'正在打开词库…'}</div>`;
+    return;
+  }
   if(chainCat!=="全部" && !catsList().includes(chainCat))chainCat="全部";
   const bs=$("#brandSubWrap"); if(bs){ bs.style.display=""; updateWordCount(); }
   const target=progress.settings.dailyNew||10;
-  const learnedToday=todayLearned();
-  const studied=studiedCount();
-  const pending=learningCount();
-  const master=masteredCount();
-  const remain=newCount();
+  const hidden=hiddenSet(),today=todayStr();
+  let learnedToday=0,studied=0,pending=0,master=0,remain=0;
+  for(const w of WORDS){
+    if(hidden&&hidden.has(w.word))continue;
+    const card=cardOf(w);
+    if(!card){remain++;continue;}
+    studied++;
+    if(card.learnedOn===today)learnedToday++;
+    if(card.state==="learning")pending++;
+    if(card.state==="mastered")master++;
+  }
   $("#streakNum").textContent=progress.stats.streak||0;
   $("#main").innerHTML=`
+    ${todayEntry}
     <div class="overview">
       <div class="stat click" onclick="showTodayTarget()"><div class="num">${target}</div><div class="lbl">今日目标 ›</div></div>
       <div class="stat click" onclick="showGroup('learned')"><div class="num">${studied}</div><div class="lbl">已学习 ›</div></div>
@@ -1351,7 +1577,7 @@ function renderMenu(){
     </div>
     <div class="graphcard" id="graphCard">${graphCardInner()}</div>
     <div class="menu-card">${menuCardHTML(target,learnedToday,pending,remain,master)}</div>`;
-  updateBadge();
+  updateBadge(pending);
   if(!graphCollapsed)scheduleGraph();
 }
 function menuCardHTML(target,learnedToday,pending,remain,master){
@@ -1393,7 +1619,7 @@ function renderTodayTarget(){
   if(words.length===0){ul.innerHTML='<div class="empty">今天的新词都学完啦 🎉</div>';return;}
   ul.innerHTML=words.map(w=>{
     const dot={new:"new",learning:"learn",mastered:"master"}[cardState(w)];
-    return `<li class="worditem" onclick="openDetail('${esc(w.word)}','backToTodayTarget')">
+    return `<li class="worditem" onclick="openDetail('${jsArg(w.word)}','backToTodayTarget')">
       <span class="dot ${dot}"></span>
       <span class="w">${esc(w.word)}</span>
       <span class="z">${esc(w.zh)}</span></li>`;
@@ -1425,7 +1651,7 @@ function renderMCQ(){
   const w=session.mcqQueue[0];session.current=w;session.wordWrong=false;
   const opts=buildOptions(w);
   const keys="ABCD";
-  const tags=catsList().map(x=>`<div class="chip ${catOf(w)===x?"on":""}" onclick="retagInSession('${esc(x)}')">${esc(x)}</div>`).join("")+`<div class="chip newtag" onclick="openCatManager('resumeSession')">⚙️ 管理</div>`;
+  const tags=catsList().map(x=>`<div class="chip ${catOf(w)===x?"on":""}" onclick="retagInSession('${jsArg(x)}')">${esc(x)}</div>`).join("")+`<div class="chip newtag" onclick="openCatManager('resumeSession')">⚙️ 管理</div>`;
   $("#main").innerHTML=`
     <div class="topbar">
       <button class="backbtn" onclick="exitSession()">← 返回</button>
@@ -1578,7 +1804,7 @@ function renderExplain(wrong){
       <div class="qipa">${w.ipa?"/"+esc(w.ipa)+"/":""}</div>
       <div class="speakrow"><button class="speak" onclick="${speakArg(w)}">🔊</button></div>
       <div class="zh">${esc(w.zh)}</div>
-      <button class="detailbtn" onclick="openDetail('${esc(w.word)}','backToExplain')">📖 详情</button>
+      <button class="detailbtn" onclick="openDetail('${jsArg(w.word)}','backToExplain')">📖 详情</button>
       <div class="detail"><span class="k">定义</span>${esc(w.def||"")}</div>
       ${contextBlock(w)}
       ${w.example?`<div class="example"><span class="k" style="color:var(--muted);font-size:12px">🎧 例子</span>${esc(w.example)}</div>`:""}
@@ -1608,7 +1834,7 @@ function renderSpell(){
   const w=session.current;
   session.hintUsed=false;
   session.hintLevel=0;
-  const tags=catsList().map(x=>`<div class="chip ${catOf(w)===x?"on":""}" onclick="retagInSession('${esc(x)}')">${esc(x)}</div>`).join("")+`<div class="chip newtag" onclick="openCatManager('resumeSession')">⚙️ 管理</div>`;
+  const tags=catsList().map(x=>`<div class="chip ${catOf(w)===x?"on":""}" onclick="retagInSession('${jsArg(x)}')">${esc(x)}</div>`).join("")+`<div class="chip newtag" onclick="openCatManager('resumeSession')">⚙️ 管理</div>`;
   $("#main").innerHTML=`
     <div class="topbar">
       <button class="backbtn" onclick="exitSession()">← 返回</button>
@@ -1700,7 +1926,7 @@ function renderSpellExplain(){
       ${note}
       <div class="answerline"><b>${esc(dispWord(w.word))}</b>　${w.ipa?"/"+esc(w.ipa)+"/":""}</div>
       <div class="zh">${esc(w.zh)}</div>
-      ${session.spellExplainNote==="wrong"?`<button class="detailbtn" onclick="openDetail('${esc(w.word)}','backToSpellExplain')">📖 详情</button>`:""}
+      ${session.spellExplainNote==="wrong"?`<button class="detailbtn" onclick="openDetail('${jsArg(w.word)}','backToSpellExplain')">📖 详情</button>`:""}
       <div class="detail"><span class="k">定义</span>${esc(w.def||"")}</div>
       ${contextBlock(w)}
       ${w.example?`<div class="example"><span class="k" style="color:var(--muted);font-size:12px">🎧 例子</span>${esc(w.example)}</div>`:""}
@@ -1728,8 +1954,7 @@ function renderDone(){
     </div>`;
   updateBadge();
 }
-function updateBadge(){
-  const p=learningCount();
+function updateBadge(p=learningCount()){
   const b=$("#badgeStudy");
   if(!b)return;
   if(p>0){b.style.display="grid";b.textContent=p;}else{b.style.display="none";}
@@ -1744,6 +1969,85 @@ let chipsScrollX=0;
 function getScrollY(){return window.pageYOffset||document.documentElement.scrollTop||document.body.scrollTop||0;}
 function raf(fn){if(typeof requestAnimationFrame==="function")requestAnimationFrame(fn);else fn();}
 function saveChipsScroll(){const el=document.querySelector('#main .chips');if(el)chipsScrollX=el.scrollLeft;}
+// Recycle only DOM rows. Filtering, date groups, bulk operations and detail swipes
+// always use the complete result. Measure wrapped phrases so later rows stay reachable.
+let stopWordRows=null,wordRowHeights=new WeakMap(),wordRowWidth=0;
+function renderWordRows(box,rows,item,kind){
+  if(stopWordRows)stopWordRows();
+  if(rows.length<=80||!box.getBoundingClientRect){
+    box.innerHTML=rows.map(item).join("");
+    return;
+  }
+  const n=rows.length,tops=new Float64Array(n+1),key=kind+(upperMode?"-upper":"");
+  const estimate=kind==="list"?68:kind==="select"?58:55;
+  let begin=-1,end=-1,frame=null,watch=null;
+  function sum(from){
+    for(let i=from;i<n;i++){
+      const row=rows[i];
+      const step=typeof row==="string"?42:wordRowHeights.get(row)?.[key]||estimate;
+      tops[i+1]=tops[i]+step;
+    }
+  }
+  function at(y){
+    let l=0,r=n;
+    while(l+1<r){const mid=(l+r)>>1;if(tops[mid]<=y)l=mid;else r=mid;}
+    return l;
+  }
+  function draw(){
+    if(!box.isConnected){stop();return;}
+    if(dragState||(itemState?.mode==="swipe"&&itemState.el.isConnected)||selSwipeState?.active)return;
+    if(wordRowWidth!==box.clientWidth){
+      wordRowWidth=box.clientWidth;wordRowHeights=new WeakMap();sum(0);begin=-1;
+    }
+    const y=Math.max(0,-box.getBoundingClientRect().top),h=Math.max(320,window.innerHeight);
+    if(begin>=0&&(begin===0||y>=tops[begin]+h/2)&&(end===n||y+h*1.5<=tops[end]))return;
+    const anchor=at(y),was=tops[anchor];
+    begin=at(Math.max(0,y-h*1.5));end=Math.min(n,at(y+h*2.5)+1);
+    box.style.paddingTop=tops[begin]+"px";
+    box.style.paddingBottom=(tops[n]-tops[end])+"px";
+    box.innerHTML=rows.slice(begin,end).map(item).join("");
+    let changed=n;
+    for(let i=begin;i<end;i++){
+      const row=rows[i],el=box.children[i-begin];
+      if(typeof row==="string")continue;
+      const step=el.offsetHeight+8;
+      if(tops[i+1]-tops[i]!==step){
+        const memory=wordRowHeights.get(row)||{};
+        memory[key]=step;wordRowHeights.set(row,memory);changed=Math.min(changed,i);
+      }
+    }
+    if(changed<n){
+      sum(changed);
+      box.style.paddingBottom=(tops[n]-tops[end])+"px";
+      if(y>0&&tops[anchor]!==was)window.scrollBy(0,tops[anchor]-was);
+    }
+  }
+  function schedule(){if(frame===null)frame=requestAnimationFrame(()=>{frame=null;draw();});}
+  function stop(){
+    if(watch)watch.disconnect();
+    if(frame!==null)cancelAnimationFrame(frame);
+    window.removeEventListener("scroll",draw);
+    window.removeEventListener("resize",schedule);
+    window.removeEventListener("pointerup",schedule);
+    window.removeEventListener("pointercancel",schedule);
+    box.style.padding="";box.style.overflowAnchor="";
+    if(stopWordRows===stop)stopWordRows=null;
+  }
+  stopWordRows=stop;
+  if(typeof MutationObserver==="function"){
+    watch=new MutationObserver(()=>{if(!box.isConnected)stop();});
+    watch.observe($("#main"),{childList:true});
+  }
+  // Scroll events already give us the new native offset. Reconcile the range now:
+  // WebKit can deliver a restored offset before animation frames resume.
+  window.addEventListener("scroll",draw,{passive:true});
+  window.addEventListener("resize",schedule);
+  window.addEventListener("pointerup",schedule);
+  window.addEventListener("pointercancel",schedule);
+  box.style.overflowAnchor="none";
+  box.style.paddingBottom=n*estimate+"px";
+  sum(0);draw();
+}
 function openDetailFromList(word){
   listScrollY=getScrollY();
   restoreListScroll=true;
@@ -1755,7 +2059,7 @@ function renderList(){
   if(curCat!=="全部" && !catsList().includes(curCat))curCat="全部";
   saveChipsScroll();
   const main=$("#main");
-  const chips=["全部",...catsList()].map(c=>`<div class="chip ${c===curCat?"on":""}" onclick="setCat('${esc(c)}')">${esc(c)}</div>`).join("")+`<div class="chip newtag" onclick="openCatManager('renderList')">⚙️ 管理</div>`;
+  const chips=["全部",...catsList()].map(c=>`<div class="chip ${c===curCat?"on":""}" data-cat="${esc(c)}" onclick="setCat(this.dataset.cat)">${esc(c)}</div>`).join("")+`<div class="chip newtag" onclick="openCatManager('renderList')">⚙️ 管理</div>`;
   main.innerHTML=`
     <div class="topbar">
       ${listSelectMode?`<button class="backbtn" onclick="exitListSelect()">完成</button>`:""}
@@ -1785,54 +2089,49 @@ function renderList(){
     if(cc)cc.scrollLeft=chipsScrollX;
   });
 }
+function searchWord(w,q){
+  return (w.word||"").toLowerCase().includes(q)||(w.zh||"").toLowerCase().includes(q)||(w.def||"").toLowerCase().includes(q);
+}
 function renderListItems(){
-  const q=curQuery.trim().toLowerCase();
-  const list=[];
-  for(const w of WORDS){
-    if(isHidden(w))continue;
-    if(curCat!=="全部"&&catOf(w)!==curCat)continue;
-    if(q&&!(w.word.toLowerCase().includes(q)||w.zh.includes(q)||(w.def||"").toLowerCase().includes(q)))continue;
-    list.push(w);
+  const list=currentListWords(),box=$("#list"),q=curQuery.trim().toLowerCase();
+  if(!list.length){
+    if(stopWordRows)stopWordRows();
+    box.innerHTML='<div class="empty">没有匹配的单词</div>';return;
   }
-  const box=$("#list");
-  if(list.length===0){box.innerHTML='<div class="empty">没有匹配的单词</div>';return;}
-  if(listSelectMode){
-    box.innerHTML=list.map(w=>{
+  function item(w){
+    const name=esc(w.word),extra=w.senses?.find(s=>q?!searchWord(w,q)&&searchWord(s,q):curCat!=="全部"&&s.category&&catName(s.category)===curCat);
+    const gloss=esc(extra?.zh||w.zh),st=cardState(w);
+    const dot={new:"new",learning:"learn",mastered:"master"}[st];
+    if(listSelectMode){
       const on=listSelected.has(w.word);
-      const st=cardState(w);
-      const dot={new:"new",learning:"learn",mastered:"master"}[st];
-      return `<li class="worditem" onclick="toggleListWord('${esc(w.word)}')">
+      return `<li class="worditem" data-w="${name}" onclick="toggleListWord(this.dataset.w)">
         <span class="chk ${on?"on":""}">${on?"✓":""}</span>
         <span class="dot ${dot}"></span>
-        <span class="w">${esc(w.word)}</span>
-        <span class="z">${esc(w.zh)}</span></li>`;
-    }).join("");
-    return;
-  }
-  box.innerHTML=list.map(w=>{
-    const st=cardState(w);
-    const dot={new:"new",learning:"learn",mastered:"master"}[st];
+        <span class="w">${name}</span>
+        <span class="z">${gloss}</span></li>`;
+    }
     const opened=openSwipeWord===w.word;
     return `<div class="witem-wrap">
-      <div class="witem-del" onclick="confirmDelete('${esc(w.word)}')">删除</div>
-      <div class="worditem" style="transform:translateX(${opened?-82:0}px)"
-           onpointerdown="itemDown(event,'${esc(w.word)}')"
-           onpointermove="itemMove(event,'${esc(w.word)}')"
-           onpointerup="itemUp(event,'${esc(w.word)}')"
-           onpointercancel="itemUp(event,'${esc(w.word)}')"
-           onclick="openDetailFromList('${esc(w.word)}')">
+      <div class="witem-del" data-w="${name}" onclick="confirmDelete(this.dataset.w)">删除</div>
+      <div class="worditem" data-w="${name}" style="transform:translateX(${opened?-82:0}px)"
+           onpointerdown="itemDown(event,this.dataset.w)"
+           onpointermove="itemMove(event,this.dataset.w)"
+           onpointerup="itemUp(event,this.dataset.w)"
+           onpointercancel="itemUp(event,this.dataset.w)"
+           onclick="openDetailFromList(this.dataset.w)">
         <span class="dot ${dot}"></span>
-        <span class="w">${esc(w.word)}</span>
-        <span class="z">${esc(w.zh)}</span>
-        <span class="drag-handle" title="拖到其他单词本"
-              onpointerdown="handleDown(event,'${esc(w.word)}')"
+        <span class="w">${name}</span>
+        <span class="z">${gloss}</span>
+        <span class="drag-handle" title="拖到其他单词本" data-w="${name}"
+              onpointerdown="handleDown(event,this.dataset.w)"
               onpointermove="handleMove(event)"
               onpointerup="handleUp(event)"
               onpointercancel="handleUp(event)"
               onclick="event.stopPropagation()">⠿</span>
       </div>
     </div>`;
-  }).join("");
+  }
+  renderWordRows(box,list,item,listSelectMode?"select":"list");
 }
 function enterListSelect(){listSelectMode=true;listSelected=new Set();renderList();}
 function exitListSelect(){listSelectMode=false;listSelected=new Set();renderList();}
@@ -1853,11 +2152,12 @@ function actListSelected(mode){
 }
 function currentListWords(){
   const q=curQuery.trim().toLowerCase();
-  const list=[];
+  const list=[],hidden=hiddenSet();
+  if(!q&&!hidden&&curCat==="全部")return WORDS.slice();
   for(const w of WORDS){
-    if(isHidden(w))continue;
-    if(curCat!=="全部"&&catOf(w)!==curCat)continue;
-    if(q&&!(w.word.toLowerCase().includes(q)||w.zh.includes(q)||(w.def||"").toLowerCase().includes(q)))continue;
+    if(hidden&&hidden.has(w.word))continue;
+    if(!inWordCategory(w,curCat))continue;
+    if(q&&!searchWord(w,q)&&!w.senses?.some(s=>searchWord(s,q)))continue;
     list.push(w);
   }
   return list;
@@ -1882,12 +2182,12 @@ function hlText(text, word){
 }
 function sourceCard(s,w){
   const branchWords=[...new Set((s.branches||[]).map(b=>resolveWord(b.word)).filter(Boolean))];
-  const branchArr='['+branchWords.map(x=>`'${x.replace(/'/g,"\\'")}'`).join(',')+']';
+  const branchArr=esc(JSON.stringify(branchWords));
   const branches=(s.branches||[]).map(b=>{
     const kw=String(b.word||"");
     const zh=String(b.zh||"");
     const lbl=esc(kw)+(zh?" · "+esc(zh):"");
-    return `<span class="chip" style="cursor:pointer" onclick="event.stopPropagation();openBranchWord('${esc(kw)}','${esc(zh)}',${branchArr})">${lbl}</span>`;
+    return `<span class="chip" style="cursor:pointer" onclick="event.stopPropagation();openBranchWord('${jsArg(kw)}','${jsArg(zh)}',${branchArr})">${lbl}</span>`;
   }).join("");
   return `<div class="menu-card" style="padding:18px;margin-top:12px">
     <div style="font-size:14.5px;line-height:1.7">${hlText(s.text,w.word)}</div>
@@ -1907,7 +2207,7 @@ function renderSources(word, back){
   const backFn=back||"renderList";
   $("#main").innerHTML=`
     <div class="topbar">
-      <button class="backbtn" onclick="openDetail('${esc(w.word)}','${backFn}')">← 返回</button>
+      <button class="backbtn" onclick="openDetail('${jsArg(w.word)}','${backFn}')">← 返回</button>
       <div class="t">其他源自</div>
     </div>
     <div class="qcard" style="padding-bottom:14px">
@@ -1948,7 +2248,7 @@ function openBranchWord(bw, zh, branchWords){
 }
 function renderBranchWord(word, zh, back){
   const backFn=back||"backToSources";
-  const q=encodeURIComponent(String(word||"").trim());
+  const q=encodeURIComponent(String(word||"").trim()).replace(/'/g,"%27");
   const speakFn=speakArg({word:word});
   $("#main").innerHTML=`
     <div class="topbar">
@@ -1977,7 +2277,7 @@ let detailWords=[], detailIdx=-1, detailBack="renderList";
 let detailSwipeState=null;
 function detailCtxFor(back){
   if(back==="renderList")return currentListWords();
-  if(back==="renderMenu")return chainCat==="全部"?allWords():allWords().filter(w=>catOf(w)===chainCat);
+  if(back==="renderMenu")return chainWords();
   if(back==="renderFavs")return favWords();
   if(back==="renderGroupBack")return groupWordsOf(curGroupKind);
   if(back==="backToTodayTarget")return todayTargetWords();
@@ -2008,6 +2308,19 @@ function detailUp(e){
   }
 }
 function detailCancel(){detailSwipeState=null;}
+function otherSenses(w){
+  const senses=(w.senses||[]).slice(1);
+  if(!senses.length)return "";
+  return `<details class="more-meanings"><summary>其他释义与原句 · ${senses.length}</summary>${senses.map((s,i)=>`
+    <section><b>${esc(s.zh||s.word)}</b>
+    <button class="speak" aria-label="听这个词义的发音" onclick="playSense(${i+1})">🔊</button>
+    ${s.def?`<div class="detail">${esc(s.def)}</div>`:""}${contextBlock(s)}
+    ${s.example?`<div class="example">${esc(s.example)}</div>`:""}</section>`).join("")}</details>`;
+}
+function playSense(i){
+  const item=WORDS.find(x=>x.word===detailWord)?.senses?.[i];
+  if(item)speak(item);
+}
 function openDetail(word, back){
   if(Date.now()<suppressClickUntil)return;
   const w=WORDS.find(x=>x.word===word);if(!w)return;
@@ -2018,7 +2331,7 @@ function openDetail(word, back){
   const state=cardState(w);
   const stTxt={new:"未学习",learning:"已学习",mastered:"已拼写"}[state];
   const dateTxt=state==="mastered"?(c&&c.masteredOn?` · 拼写于 ${c.masteredOn}`:""):(state==="learning"&&c&&c.learnedOn?` · 学习于 ${c.learnedOn}`:"");
-  const tags=catsList().map(x=>`<div class="chip ${catOf(w)===x?"on":""}" onclick="reTag('${esc(w.word)}','${esc(x)}','${backFn}')">${esc(x)}</div>`).join("")+`<div class="chip newtag" onclick="openCatManager('resumeDetail')">⚙️ 管理</div>`;
+  const tags=catsList().map(x=>`<div class="chip ${catOf(w)===x?"on":""}" onclick="reTag('${jsArg(w.word)}','${jsArg(x)}','${backFn}')">${esc(x)}</div>`).join("")+`<div class="chip newtag" onclick="openCatManager('resumeDetail')">⚙️ 管理</div>`;
   const fav=isFav(w);
   const ctxList=detailCtxFor(backFn);
   const ctxIdx=ctxList.findIndex(x=>x.word===word);
@@ -2031,7 +2344,7 @@ function openDetail(word, back){
       <div class="t">单词详情</div>
     </div>
     <div class="qcard detailcard" onpointerdown="detailDown(event)" onpointerup="detailUp(event)" onpointercancel="detailCancel(event)">
-      <button class="card-fav ${fav?"on":""}" onclick="event.stopPropagation();toggleFav('${esc(w.word)}');openDetail('${esc(w.word)}','${backFn}')">${fav?"★":"☆"}</button>
+      <button class="card-fav ${fav?"on":""}" onclick="event.stopPropagation();toggleFav('${jsArg(w.word)}');openDetail('${jsArg(w.word)}','${backFn}')">${fav?"★":"☆"}</button>
       <div class="qword" style="font-size:30px">${esc(dispWord(w.word))}</div>
       <div class="qipa">${w.ipa?"/"+esc(w.ipa)+"/":""}</div>
       <div class="speakrow"><button class="speak" onclick="${speakArg(w)}">🔊</button></div>
@@ -2039,15 +2352,16 @@ function openDetail(word, back){
       <div class="detail"><span class="k">定义</span>${esc(w.def||"")}</div>
       ${contextBlock(w)}
       ${w.example?`<div class="example"><span class="k" style="color:var(--muted);font-size:12px">🎧 例子</span>${esc(w.example)}</div>`:""}
-      <button class="btn" style="margin:4px 0 10px" onclick="renderSources('${esc(w.word)}','${backFn}')">📚 其他源自${srcCount>0?` · ${srcCount} 处语境`:""}</button>
+      ${otherSenses(w)}
+      <button class="btn" style="margin:4px 0 10px" onclick="renderSources('${jsArg(w.word)}','${backFn}')">📚 其他源自${srcCount>0?` · ${srcCount} 处语境`:""}</button>
       <div style="color:var(--faint);font-size:12px;margin-top:6px">${stTxt}${dateTxt}</div>
       <div class="tagsec">
         <div class="chips">${tags}</div>
       </div>
       <div class="card-actions">
-        <button class="cardbtn" onclick="learnThis('${esc(w.word)}')">📖 学习</button>
-        <button class="cardbtn" onclick="reviewThis('${esc(w.word)}')">✏️ 拼写</button>
-        <button class="cardbtn warn" onclick="delWord('${esc(w.word)}','${backFn}')">🗑️ 删除</button>
+        <button class="cardbtn" onclick="learnThis('${jsArg(w.word)}')">📖 学习</button>
+        <button class="cardbtn" onclick="reviewThis('${jsArg(w.word)}')">✏️ 拼写</button>
+        <button class="cardbtn warn" onclick="delWord('${jsArg(w.word)}','${backFn}')">🗑️ 删除</button>
       </div>
     </div>`;
   speak(w);
@@ -2144,42 +2458,54 @@ function renderGroup(words){
     <ul class="wordlist" id="list"></ul>`;
   renderGroupItems(words);
 }
-function renderGroupItems(words){
-  const ul=$("#list");
-  if(words.length===0){ul.innerHTML='<div class="empty">这里还没有单词</div>';return;}
-  const groups=new Map();
+let datedReturn=null;
+function openDatedDetail(word,back){
+  datedReturn={back,y:getScrollY()};
+  openDetail(word,back);
+}
+function renderDatedRows(words,fav){
+  const box=$("#list"),dateOf=fav?favDateOf:groupDateOf;
+  const collapsed=fav?favCollapsed:groupCollapsed;
+  const selecting=fav?favSelectMode:groupSelectMode,selected=fav?favSelected:groupSelected;
+  const back=fav?"renderFavs":"renderGroupBack";
+  if(!words.length){
+    if(stopWordRows)stopWordRows();
+    box.innerHTML=fav?'<div class="empty">还没有收藏的单词<br>去单词详情页点 ☆ 收藏</div>':'<div class="empty">这里还没有单词</div>';
+    return;
+  }
+  const groups=new Map(),rows=[];
   for(const w of words){
-    const d=groupDateOf(w);
-    if(!groups.has(d)) groups.set(d,[]);
+    const d=dateOf(w);
+    if(!groups.has(d))groups.set(d,[]);
     groups.get(d).push(w);
   }
-  const dates=[...groups.keys()].sort().reverse();
-  const item=w=>{
-    const st=cardState(w);
-    const dot={new:"new",learning:"learn",mastered:"master"}[st];
-    if(groupSelectMode){
-      const on=groupSelected.has(w.word);
-      return `<li class="worditem" data-w="${esc(w.word)}" style="touch-action:none"
-        onpointerdown="selDown(event)" onpointermove="selMove(event)" onpointerup="selUp(event)" onpointercancel="selUp(event)"
-        onclick="toggleSelectWord('${esc(w.word)}')">
-        <span class="chk ${on?"on":""}">${on?"✓":""}</span>
-        <span class="dot ${dot}"></span>
-        <span class="w">${esc(dispWord(w.word))}</span>
-        <span class="z">${esc(w.zh)}</span></li>`;
+  for(const date of [...groups.keys()].sort().reverse()){
+    rows.push(date);
+    if(!collapsed.has(date))for(const w of groups.get(date))rows.push(w);
+  }
+  function item(w){
+    if(typeof w==="string"){
+      return `<li class="datehead" data-date="${esc(w)}" onclick="${fav?"toggleFavDate":"toggleGroupDate"}(this.dataset.date)"><span class="darrow">${collapsed.has(w)?"▸":"▾"}</span>${esc(fmtDate(w))}<span class="dcnt">${groups.get(w).length} 个</span></li>`;
     }
-    return `<li class="worditem" onclick="openDetail('${esc(w.word)}','renderGroupBack')">
+    const dot={new:"new",learning:"learn",mastered:"master"}[cardState(w)];
+    const on=selecting&&selected.has(w.word);
+    const toggle=fav?"toggleFavWord":"toggleSelectWord";
+    const action=selecting?toggle+"(this.dataset.w)":"openDatedDetail(this.dataset.w,'"+back+"')";
+    const swipe=selecting&&!fav?'style="touch-action:none" onpointerdown="selDown(event)" onpointermove="selMove(event)" onpointerup="selUp(event)" onpointercancel="selUp(event)"':"";
+    return `<li class="worditem" data-w="${esc(w.word)}" ${swipe} onclick="${action}">
+      ${selecting?`<span class="chk ${on?"on":""}">${on?"✓":""}</span>`:""}
       <span class="dot ${dot}"></span>
       <span class="w">${esc(dispWord(w.word))}</span>
       <span class="z">${esc(w.zh)}</span></li>`;
-  };
-  ul.innerHTML=dates.map(d=>{
-    const collapsed=groupCollapsed.has(d);
-    const head=`<li class="datehead" onclick="toggleGroupDate('${esc(d)}')"><span class="darrow">${collapsed?"▸":"▾"}</span>${fmtDate(d)}<span class="dcnt">${groups.get(d).length} 个</span></li>`;
-    if(collapsed) return head;
-    return head+groups.get(d).map(item).join("");
-  }).join("");
+  }
+  renderWordRows(box,rows,item,selecting?"select":"dated");
+  if(datedReturn&&datedReturn.back===back){
+    const y=datedReturn.y;datedReturn=null;
+    raf(()=>{if(box.isConnected)window.scrollTo(0,y);});
+  }
 }
-function renderGroupBack(){showGroup(curGroupKind);}
+function renderGroupItems(words){renderDatedRows(words,false);}
+function renderGroupBack(){renderGroup(groupWordsOf(curGroupKind));}
 function enterSelect(){groupSelectMode=true;groupSelected=new Set();renderGroup(groupWordsOf(curGroupKind));}
 function exitSelect(){groupSelectMode=false;groupSelected=new Set();renderGroup(groupWordsOf(curGroupKind));}
 function toggleSelectWord(word){
@@ -2261,7 +2587,11 @@ let favSelectMode=false;
 let favSelected=new Set();
 let favCollapsed=new Set();
 let favDeckTapTime=0;
-function favWords(){return allWords().filter(isFav);}
+function favWords(){
+  if(!progress.favs?.length)return [];
+  const fav=new Set(progress.favs),hidden=hiddenSet();
+  return WORDS.filter(w=>fav.has(w.word)&&!(hidden&&hidden.has(w.word)));
+}
 function favDateOf(w){
   const c=cardOf(w);
   if(!c) return "";
@@ -2317,39 +2647,7 @@ function renderFavs(){
     <div class="wordlist" id="list"></div>`;
   renderFavItems(words);
 }
-function renderFavItems(words){
-  const box=$("#list");
-  if(words.length===0){box.innerHTML='<div class="empty">还没有收藏的单词<br>去单词详情页点 ☆ 收藏</div>';return;}
-  const groups=new Map();
-  for(const w of words){
-    const d=favDateOf(w);
-    if(!groups.has(d)) groups.set(d,[]);
-    groups.get(d).push(w);
-  }
-  const dates=[...groups.keys()].sort().reverse();
-  const item=w=>{
-    const st=cardState(w);
-    const dot={new:"new",learning:"learn",mastered:"master"}[st];
-    if(favSelectMode){
-      const on=favSelected.has(w.word);
-      return `<li class="worditem" onclick="toggleFavWord('${esc(w.word)}')">
-        <span class="chk ${on?"on":""}">${on?"✓":""}</span>
-        <span class="dot ${dot}"></span>
-        <span class="w">${esc(dispWord(w.word))}</span>
-        <span class="z">${esc(w.zh)}</span></li>`;
-    }
-    return `<li class="worditem" onclick="openDetail('${esc(w.word)}','renderFavs')">
-      <span class="dot ${dot}"></span>
-      <span class="w">${esc(dispWord(w.word))}</span>
-      <span class="z">${esc(w.zh)}</span></li>`;
-  };
-  box.innerHTML=dates.map(d=>{
-    const collapsed=favCollapsed.has(d);
-    const head=`<li class="datehead" onclick="toggleFavDate('${esc(d)}')"><span class="darrow">${collapsed?"▸":"▾"}</span>${fmtDate(d)}<span class="dcnt">${groups.get(d).length} 个</span></li>`;
-    if(collapsed) return head;
-    return head+groups.get(d).map(item).join("");
-  }).join("");
-}
+function renderFavItems(words){renderDatedRows(words,true);}
 function enterFavSelect(){favSelectMode=true;favSelected=new Set();renderFavs();}
 function exitFavSelect(){favSelectMode=false;favSelected=new Set();renderFavs();}
 function toggleFavWord(word){if(favSelected.has(word))favSelected.delete(word);else favSelected.add(word);renderFavs();}
@@ -2372,6 +2670,10 @@ function cancelFavSelected(){
 
 /* ---------- 我的 ---------- */
 function renderMe(){
+  window.Today?.leave();
+  if(typeof leaveGraph==="function")leaveGraph();
+  session=null;
+  updateBrand("me");
   const main=$("#main");
   const s=progress.settings.dailyNew||10;
   main.innerHTML=`
@@ -2379,6 +2681,7 @@ function renderMe(){
       <button class="backbtn" onclick="switchTab('study')">← 返回</button>
       <div class="t">设置</div>
     </div>
+    ${window.Today?.connection()||""}
     <div class="panel">
       <h3>每日学习目标</h3>
       <div class="setting"><span class="lbl">每天学新词</span>
@@ -2394,11 +2697,7 @@ function renderMe(){
     </div>
     ${(progress.hidden||[]).length>0?`<div class="panel">
       <h3>已删除的单词（${progress.hidden.length}）</h3>
-      <div class="wordlist">${progress.hidden.map(wd=>`<div class="worditem" style="cursor:default">
-        <span class="w">${esc(wd)}</span>
-        <button class="btn small" style="flex:0 0 auto;width:auto;padding:8px 12px" onclick="unhideWord('${esc(wd)}');renderMe()">恢复</button>
-        <button class="btn small warn" style="flex:0 0 auto;width:auto;padding:8px 12px" onclick="permaDelete('${esc(wd)}');renderMe()">彻底删除</button>
-      </div>`).join("")}</div>
+      <div class="wordlist" id="hidden-list"></div>
     </div>`:""}
     <div class="panel">
       <h3>更新</h3>
@@ -2407,14 +2706,27 @@ function renderMe(){
         <div class="un-title">V${APP_VERSION} 更新说明</div>
         ${renderNotes(APP_NOTES)}
       </div>
-      <button class="btn primary" onclick="updateApp(this)">同步</button>
+      <p id="update-status" class="t-muted" role="status">${esc(window.AppUpdates?.status||"")}</p>
+      <button id="app-sync" class="btn primary" onclick="updateApp(this)">同步</button>
     </div>
     <div class="panel">
       <h3>学习进度备份</h3>
-      <button class="btn" onclick="exportData()">导出进度（复制到剪贴板）</button>
-      <button class="btn" onclick="importData()">导入进度</button>
+      <p class="t-muted">包含收藏、掌握情况、分类、隐藏记录、跟读笔记和偏好。音频和配对密钥单独保存在本机。</p>
+      <button class="btn" id="progress-export" onclick="exportData()">导出加密备份</button>
+      <button class="btn" id="progress-import" onclick="importData()">恢复备份或旧版进度</button>
+      <button class="btn" id="progress-rollback" onclick="Today.undo()">恢复导入前的进度</button>
+      <button class="btn" id="progress-legacy" onclick="Today.undo(true)">恢复升级前的进度</button>
+      <button class="btn" id="progress-raw" onclick="Today.backup(true)">保存原始记录</button>
     </div>
     <div style="color:var(--faint);font-size:12px;text-align:center;padding:10px 0 20px">单词来源：Obsidian 火火知识库 · 英语学习</div>`;
+  if(progress.hidden?.length){
+    renderWordRows($("#hidden-list"),progress.hidden.map(word=>({word})),({word})=>`<div class="worditem" style="cursor:default">
+      <span class="w">${esc(word)}</span>
+      <button class="btn small" style="flex:0 0 auto;width:auto;padding:8px 12px" data-word="${esc(word)}" onclick="unhideWord(this.dataset.word);renderMe()">恢复</button>
+      <button class="btn small warn" style="flex:0 0 auto;width:auto;padding:8px 12px" data-word="${esc(word)}" onclick="permaDelete(this.dataset.word);renderMe()">彻底删除</button>
+    </div>`,"hidden");
+  }
+  window.Today?.settingsReady();
 }
 function setDailyInput(v){
   let n=parseInt(v,10);
@@ -2424,48 +2736,14 @@ function setDailyInput(v){
   save();
   renderMe();
 }
-function exportData(){navigator.clipboard.writeText(JSON.stringify(progress)).then(()=>alert("已复制，可粘贴保存到笔记"));}
-function importData(){
-  const t=prompt("粘贴导出的进度 JSON：");
-  if(!t)return;
-  try{
-    const p=JSON.parse(t);
-    if(!p.cards)throw 0;
-    progress=normalize(p);
-    save();
-    renderMe();
-    alert("导入成功");
-  }catch(e){alert("格式不对");}
-}
-async function updateApp(btn){
-  if(btn){btn.disabled=true;btn.textContent="同步中…";}
-  try{
-    // 1. 更新 Service Worker（拉到最新 sw.js，skipWaiting 立即接管）
-    if(navigator.serviceWorker && navigator.serviceWorker.getRegistration){
-      const reg=await navigator.serviceWorker.getRegistration();
-      if(reg){
-        await reg.update();
-        if(reg.waiting && reg.waiting.postMessage){
-          reg.waiting.postMessage({type:"SKIP_WAITING"});
-        }
-      }
-    }
-    // 2. 清空所有旧缓存
-    if(typeof caches!=="undefined"){
-      try{
-        const keys=await caches.keys();
-        await Promise.all(keys.map(k=>caches.delete(k)));
-      }catch(e){}
-    }
-  }catch(e){}
-  // 3. 带时间戳强制绕过浏览器 HTTP 缓存重载
-  const base=location.href.split("#")[0].split("?")[0];
-  location.href=base+"?t="+Date.now();
-}
-/* ---------- 版本检测 / 更新弹窗 ---------- */
-const APP_VERSION="2.9"; // 当前版本号，改代码时同步 bump（与 version.json 一致）
+function exportData(){return Today.backup();}
+function importData(){return Today.restore();}
+function updateApp(btn){return AppUpdates.manual(btn);}
+const APP_VERSION="3.0.0";
 const APP_NOTES=[
-  "多选模式支持按住一个单词上下滑动批量选择（下滑选、上滑取消）"
+  "今日收藏可听三种声音，支持跟读、原句和离线保存。",
+  "词网按需加载，长列表和搜索更快，同词可保留多个原句。",
+  "备份可加密恢复，更新失败时保留上一份可用内容。"
 ];
 function renderNotes(notes){
   const arr=(notes||[]).filter(n=>n);
@@ -2481,34 +2759,25 @@ function verCmp(a,b){
   }
   return 0;
 }
-function showUpdateModal(ver, notes){
-  const m=$("#updateModal"); if(m)m.style.display="flex";
-  const v=$("#updateVer");
-  if(v)v.textContent=ver?("新版本 V"+ver):"有新版本上线";
-  const n=$("#updateNotes");
-  if(n)n.innerHTML=renderNotes(notes);
+function offerUpdate(ver){
+  const main=$("#main");
+  if(!main.querySelector(".overview")||$("#update-available"))return;
+  const block=document.createElement("aside");
+  block.id="update-available";
+  block.setAttribute("role","status");
+  block.innerHTML='<span></span><button onclick="goSync()">查看更新</button><button onclick="dismissUpdate()">稍后</button>';
+  block.firstElementChild.textContent=ver?"新版本 V"+ver+" 可用":"词表或发音有更新，下次打开生效";
+  main.append(block);
 }
 function dismissUpdate(){
-  const m=$("#updateModal"); if(m)m.style.display="none";
+  $("#update-available")?.remove();
 }
 function goSync(){
   dismissUpdate();
   renderMe();
+  $("#app-sync")?.scrollIntoView({block:"center"});
 }
-async function checkUpdate(){
-  // 只在 http(s) 且浏览器支持 fetch 时检测（vm 测试环境跳过）
-  if(typeof fetch!=="function" || typeof location==="undefined") return;
-  if(!location.protocol.startsWith("http")) return;
-  try{
-    const r=await fetch("./version.json?t="+Date.now(), {cache:"no-store"});
-    if(!r.ok) return;
-    const j=await r.json();
-    const latest=String(j.v||"0");
-    if(verCmp(latest,APP_VERSION)>0){
-      showUpdateModal(latest, j.notes);
-    }
-  }catch(e){}
-}
+function checkUpdate(){return window.AppUpdates?.poll();}
 
 /* ---------- 密码锁 ---------- */
 const PW_HASH="1875e9921945f51e3f39d59b252c6b741597333583ecab95adcdbc431f2c79a6";
@@ -2548,6 +2817,7 @@ async function tryUnlock(){
   }
 }
 function lockNow(){
+  window.Today?.leave();
   try{localStorage.removeItem(UNLOCK_KEY);}catch(e){}
   showLock();
 }
@@ -2561,11 +2831,13 @@ function checkLock(){
 /* ---------- 导航 ---------- */
 let tab="study";
 function switchTab(t){
+  window.Today?.leave();
+  if(t!=="study" && !libraryReady)t="study";
   session=null;
   tab=t;
   updateBrand(t);
   updateNav(t);
-  if(t==="study")renderStudy();
+  if(t==="study"){window.Today?.start();renderStudy();}
   else if(t==="list")renderList();
   else renderMe();
 }
@@ -2578,13 +2850,16 @@ function updateBrand(t){
   const b=$("#brandTitle");
   if(b)b.textContent = (t==="list") ? "Fly Studio的单词本" : "Fly Studio的英语库";
   const g=$("#gearBtn");
-  if(g)g.style.display = (t==="list") ? "grid" : "none";
+  if(g)g.style.display = (t==="list"||t==="study"||t==="today") ? "grid" : "none";
   const s=$("#brandSubWrap");
   if(s){ if(t==="study"||t==="list"){ s.style.display=""; updateWordCount(); } else s.style.display="none"; }
 }
 function updateWordCount(){
   const w=$("#brandSubWrap");
-  if(w && w.style.display!=="none"){ const s=$("#brandSub"); if(s)s.textContent="已收录 "+allWords().length+" 个单词"; }
+  if(w && w.style.display!=="none"){
+    const s=$("#brandSub"),n=(progress.hidden?.length||progress.permaHidden?.length)?allWords().length:WORDS.length;
+    if(s)s.textContent="已收录 "+n+" 个单词";
+  }
 }
 function toggleLibrary(){
   if(tab==="list")switchTab("study");
@@ -2651,13 +2926,13 @@ function renderDeckCard(animate){
       <div class="pc-backipa">${w.ipa?esc(w.ipa):""}</div>
       <div class="speakrow" style="margin:8px 0 4px"><button class="speak" onclick="event.stopPropagation();${speakArg(w)}">🔊</button></div>
       <div class="pc-zh">${esc(w.zh||"")}</div>
-      <button class="pc-detail" onclick="event.stopPropagation();deckDetail('${esc(w.word)}')">📖 详情 ›</button>
+      <button class="pc-detail" onclick="event.stopPropagation();deckDetail('${jsArg(w.word)}')">📖 详情 ›</button>
       ${w.def?`<div class="pc-def">${esc(w.def)}</div>`:""}
       <div class="pc-actions">
-        <button class="btn primary" onclick="event.stopPropagation();deckLearn('${esc(w.word)}')">📖 学习</button>
-        <button class="btn" onclick="event.stopPropagation();deckReview('${esc(w.word)}')">✏️ 拼写</button>
-        <button class="btn ${fav?"fav-on":""}" onclick="event.stopPropagation();deckFav('${esc(w.word)}')">${fav?"★ 收藏":"☆ 收藏"}</button>
-        <button class="btn warn" onclick="event.stopPropagation();delWordDeck('${esc(w.word)}')">🗑️ 删除</button>
+        <button class="btn primary" onclick="event.stopPropagation();deckLearn('${jsArg(w.word)}')">📖 学习</button>
+        <button class="btn" onclick="event.stopPropagation();deckReview('${jsArg(w.word)}')">✏️ 拼写</button>
+        <button class="btn ${fav?"fav-on":""}" onclick="event.stopPropagation();deckFav('${jsArg(w.word)}')">${fav?"★ 收藏":"☆ 收藏"}</button>
+        <button class="btn warn" onclick="event.stopPropagation();delWordDeck('${jsArg(w.word)}')">🗑️ 删除</button>
       </div>
     </div>`;
   stage.innerHTML=`<div class="pcard ${cardDeck.flipped?"flipped":""}${animate?" in":""}" onpointerdown="deckDown(event)" onpointerup="deckUp(event)" onclick="deckTap()"><div class="pcard-inner">${front}${back}</div></div>`;
@@ -2713,12 +2988,31 @@ if(document.addEventListener){
   document.addEventListener("pointerup",gUp);
   document.addEventListener("pointercancel",gUp);
 }
-if("serviceWorker" in navigator && location.protocol.startsWith("http")){
-  navigator.serviceWorker.register("sw.js").catch(()=>{});
+async function loadLibrary(){
+  if(!window.LibraryAssets||libraryReady)return;
+  libraryError=false;
+  try{
+    const bundle=await LibraryAssets.open();
+    if(libraryReady)return;
+    for(const w of bundle.words)WORDS.push(w);
+    window.SOURCES=bundle.sources;
+    bundle.words=WORDS;
+    libraryReady=true;
+    if($("#loading-words")){updateBrand("study");renderMenu();}
+    document.dispatchEvent(new Event("library-ready"));
+  }catch{
+    libraryError=true;
+    if($("#loading-words"))renderMenu();
+  }
 }
-save();
-checkLock();
-checkUpdate();
+if(!libraryReady&&!(window.ProgressGuard&&window.LibraryAssets&&window.PrivateStore&&window.Today&&window.AppUpdates)){
+  $("#app").innerHTML='<main><div class="panel"><h3>程序资源尚未完整下载</h3><p>本机进度未更改。请联网后重试，不需要清除数据。</p>'+
+    '<button id="retry-program" class="btn primary" onclick="location.reload()">重新打开</button></div></main>';
+  navigator.serviceWorker?.register("./sw.js",{updateViaCache:"none"}).catch(()=>{});
+}else{
+  checkLock();
+  if(window.LibraryAssets){loadLibrary();window.AppUpdates?.start(loadLibrary);}
+}
 </script>
 </body>
 </html>
