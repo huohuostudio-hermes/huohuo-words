@@ -26,7 +26,7 @@
       "已缓存 "+available+" / "+list.length;
     el("note").textContent=message || (batch ? "请保持页面打开。已保存的发音可断网播放。" :
       !list.length ? "还没有这组发音，请联网后点下方的「检查更新」。" :
-      bytes ? "仅下载缺少的发音，建议使用 Wi-Fi。中断后可继续。" :
+      bytes ? "按需补齐即可。换图标时，请先从旧图标完整备份，在这里恢复。" :
       "已缓存当前词表的发音。词表更新后可回这里补齐。");
   }
 
@@ -136,5 +136,47 @@
   }
   window.addEventListener("pagehide",()=>pause("已暂停，回到设置后可继续。"));
   window.addEventListener("offline",()=>pause("当前已离线，联网后可继续。"));
-  window.VoiceCache={mount,get busy(){return !!batch;}};
+  // Import URLs are always computed from the active verified public catalog.
+  // Untrusted backup metadata never becomes a URL, HTTP header or cache key.
+  async function transfer() {
+    if (batch) throw Error("请先暂停离线发音下载，再做完整备份或恢复。");
+    const data=await LibraryAssets.open();
+    if (!data || data.transient || !window.caches)
+      throw Error("词库尚未存到手机。请先联网打开一次，等词库加载完再试。");
+    const store=await caches.open(name), known=new Set((await store.keys()).map(k=>k.url));
+    const catalog=new Map(), entries=[];
+    for (const [id,m] of Object.entries(data.files)) {
+      if(!/^[a-f0-9]{16}$/.test(id)||!voices.includes(m.voice)||!/^[a-f0-9]{64}$/.test(m.sha256))continue;
+      const item={id,bytes:m.bytes,sha256:m.sha256};
+      const url=new URL("audio/"+id+".mp3?h="+m.sha256,root).href;
+      catalog.set(id,{...item,url});
+      if (known.has(url)) entries.push(item);
+    }
+    function match(item) {
+      const current=catalog.get(item.id);
+      if (current && current.bytes===item.bytes && current.sha256===item.sha256) return current.url;
+      return null;
+    }
+    async function read(item) {
+      const url=match(item), response=url && await store.match(url);
+      if(!response || response.status!==200 || !/^audio\/(mpeg|mp3)(?:;|$)/i.test(response.headers.get("Content-Type")||""))
+        throw Error("词库发音缓存不完整。请在旧图标里核验离线发音后重试。");
+      return response.arrayBuffer();
+    }
+    async function write(item,bytes) {
+      const url=match(item);
+      if(!url)throw Error("词库发音版本已变，请重新检查备份。");
+      // The caller has verified the audio against the manifest before writing.
+      // Replacing a matching entry is idempotent, including after an interruption.
+      if(known.has(url)){
+        const prior=await read(item).catch(()=>null);
+        const expected=new Uint8Array(bytes);
+        if(prior?.byteLength===item.bytes && new Uint8Array(prior).every((v,i)=>v===expected[i]))return;
+      }
+      await store.put(url,new Response(bytes,{headers:{"Content-Type":"audio/mpeg",
+        "Content-Length":String(item.bytes),"Accept-Ranges":"bytes"}}));
+    }
+    return {entries,match,read,write};
+  }
+  window.VoiceCache={transfer,mount,get busy(){return !!batch;}};
 })();

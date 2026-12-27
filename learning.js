@@ -36,11 +36,11 @@
       r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(Error("storage"));
     });
   }
-  function write(fn){
+  function write(fn,transferring=false){
     return new Promise((resolve,reject)=>{
       const tx=db.transaction(["state","results"],"readwrite");
       tx.oncomplete=()=>resolve();tx.onabort=()=>reject(Error("storage"));
-      try{fn(tx.objectStore("state"),tx.objectStore("results"),tx);}
+      try{if(!transferring && ProgressGuard.transfer.pending()) throw Error("storage");fn(tx.objectStore("state"),tx.objectStore("results"),tx);}
       catch{tx.abort();reject(Error("storage"));}
     });
   }
@@ -333,6 +333,79 @@
       write(state=>state.put(value,"theme")).then(()=>mount()).catch(e=>mount(explain(e)));
     }
   });
-  window.Learning=Object.freeze({ready,enabled,peek,generate,explain,control,consent,submit,panel,mount,
+  // Transfer only cached lesson groups, their display preference and the
+  // spent meter. Never enumerate state (it also contains the device vault).
+  const transferKey="full-restore-id";
+  function checkArchive(data) {
+    const ok=x=>{if(!x) throw Error("精读拓展缓存不完整，已停止。");};
+    ok(data && ["studio","daily"].includes(data.theme) && usable(data.meter) &&
+      Array.isArray(data.rows) && data.rows.length<=1000);
+    const seen=new Set();
+    let total=0;
+    return data.rows.map(({key,items})=>{
+      ok(/^[a-f0-9]{64}$/.test(key) && !seen.has(key) && Array.isArray(items) && items.length);
+      seen.add(key);
+      // As on first read, peek() checks the lesson against its actual query
+      // with LessonSchema.output before rendering anything from this store.
+      for (const v of items) ok(v && typeof v.provider==="string" && /^[a-zA-Z0-9 -]{1,32}$/.test(v.provider) &&
+        Number.isSafeInteger(v.round) && v.round>=0 && v.round<=1000000 &&
+        Number.isSafeInteger(v.at) && v.at>0 && v.result && typeof v.result==="object" && !Array.isArray(v.result));
+      const bytes=enc.encode(JSON.stringify(items)).length;
+      total+=bytes;ok(total<=5*1024*1024);
+      return {key,bytes,count:items.length};
+    });
+  }
+  const transfer={
+    async capture(){
+      await init();
+      if(jobs.size || active.size)throw Error("请等精读拓展结束后再备份。");
+      const index=(await get("state","index"))||[];
+      const rows=await Promise.all(index.map(async({key})=>({key,items:await get("results",key)})));
+      const current=(await get("state",meterKey))??fresh();
+      const data={rows,theme:(await get("state","theme"))??"studio",meter:current};
+      checkArchive(data);
+      return data;
+    },
+    validate:checkArchive,
+    async assertEmpty(){
+      await init();
+      if(jobs.size || active.size || (await get("state","index"))?.length || await get("state",meterKey) ||
+          await get("state",credentialKey) || await get("state",transferKey))
+        throw Error("这里已有拓展记录或密钥，请在新图标里恢复。");
+    },
+    async restore(data,token){
+      const index=checkArchive(data);
+      await transfer.assertEmpty();
+      await write((state,results,tx)=>{
+        const count=results.count(), cred=state.get(credentialKey),usage=state.get(meterKey),
+          marker=state.get(transferKey),theme=state.get("theme");
+        theme.onsuccess=()=>{
+          if(count.result || cred.result || usage.result || marker.result){tx.abort();return;}
+          state.put({token,theme:theme.result},transferKey);
+          for (const row of data.rows)results.add(row.items,row.key);
+          state.put(data.theme,"theme");
+          state.put(index,"index");
+          if(Object.keys(fresh()).some(k=>data.meter[k]!==fresh()[k]))state.put(data.meter,meterKey);
+        };
+      },true);
+    },
+    async settle(token,rollback){
+      await init();
+      await write((state,results,tx)=>{
+        const r=state.get(transferKey);
+        r.onsuccess=()=>{
+          if(!r.result)return;
+          if(r.result.token!==token){tx.abort();return;}
+          if(rollback){
+            results.clear();state.delete("index");state.delete(meterKey);
+            if(r.result.theme===undefined)state.delete("theme");else state.put(r.result.theme,"theme");
+          }
+          state.delete(transferKey);
+        };
+      },true);
+      await sync();
+    }
+  };
+  window.Learning=Object.freeze({transfer,ready,enabled,peek,generate,explain,control,consent,submit,panel,mount,
     get theme(){return theme;},get configured(){return configured;}});
 })();

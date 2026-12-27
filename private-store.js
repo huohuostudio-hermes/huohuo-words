@@ -40,13 +40,26 @@
       r.onerror = () => reject(r.error);
     });
   }
-  function transact(names,work,mode="readwrite") {
+  const transferMarker="full-restore-id";
+  function transact(names,work,mode="readwrite",transfer=false) {
     return new Promise((resolve,reject) => {
+      // A second tab must not pair or change the database between the private
+      // commit and the cross-store journal's commit/rollback.
+      const guard=!transfer && mode==="readwrite";
+      if (guard && !names.includes("meta")) names=[...names,"meta"];
       const tx = db.transaction(names,mode);
       const stores = Object.fromEntries(names.map(k=>[k,tx.objectStore(k)]));
       tx.oncomplete = () => resolve();
       tx.onabort = () => reject(tx.error || Error("存储空间不足，本次同步未写入"));
-      try { work(stores,tx); } catch (error) { tx.abort(); reject(error); }
+      const run=()=>{
+        try { work(stores,tx); } catch (error) { tx.abort(); reject(error); }
+      };
+      if (!guard) return run();
+      const pending=stores.meta.get(transferMarker);
+      pending.onsuccess=()=>{
+        if (pending.result!==undefined) {tx.abort();reject(Error("正在恢复完整备份，请稍后再试"));}
+        else run();
+      };
     });
   }
   function get(store,key) { return request(db.transaction(store).objectStore(store).get(key)); }
@@ -146,6 +159,7 @@
   }
   async function pair(host,code) {
     await open();
+    require(!window.FullBackup?.busy,"请等完整备份操作结束后再配对");
     require(!device,"请先解除现有配对");
     host=permittedEndpoint(host);
     require(/^[a-f0-9]{16}$/i.test(code.trim().replace(/-/g,"")),"请填写 16 位配对码");
@@ -342,6 +356,7 @@
   async function sync(force=false,attempt=0) {
     await open();
     if (syncing) return syncing;
+    if (window.FullBackup?.busy) return false;
     if (!device || (!force && (document.hidden || Date.now()-lastAttempt<15000))) return false;
     clearTimeout(followUp);
     lastAttempt=Date.now();
@@ -378,6 +393,7 @@
   }
   async function fromPackage(file,password) {
     await open();
+    require(!window.FullBackup?.busy,"请等完整备份操作结束后再导入");
     require(!syncing && !loadingMedia, "请等本次同步完成再导入");
     require(file && file.size<=maxFile && file.size>52,"请选择不超过 64 MB 的私人离线包");
     const bytes=new Uint8Array(await file.arrayBuffer());
@@ -516,7 +532,176 @@
     require(m && sizes.has(m.sha256));
     return verified(await get("media",m.sha256),m.sha256,m.bytes);
   }
-  window.PrivateStore = {open,list,sync,pair,disconnect,fromPackage,ensure,pin,trim,usage,studySound,studyAvailable,snapshot,
+
+  // Only export the protocol's card fields, never the device row or arbitrary
+  // meta keys. Withdrawals and media retained by a phone-only star are valid.
+  const transferStores=["meta","cards","media","sizes"];
+  const studyName=k=>typeof k==="string" && /^study:[a-f0-9]{64}$/.test(k);
+  const digestName=k=>typeof k==="string" && hex.test(k);
+  const allowed=(o,keys)=>o && Object.getPrototypeOf(o)===Object.prototype &&
+    Object.keys(o).every(k=>keys.includes(k));
+  const transferFields=["id","revision","favorite","created","updated","seq"];
+  const starFields=[...transferFields,"starredAt","text","meaning","sentence","translation",
+    "ipa","voice","kind","legacy","examples","audio"];
+  function validateTransfer(m) {
+    require(allowed(m,["stream","cursor","lastSync","clearedAt","cards","media","study"]) &&
+      Array.isArray(m.cards) && m.cards.length<=100000 && Array.isArray(m.media) &&
+      m.media.length<=600000 && Array.isArray(m.study) && m.study.length<=500 &&
+      [m.cursor,m.lastSync,m.clearedAt].every(v=>v===0||validTime(v)) &&
+      (m.stream===null ? !m.cards.length && !m.cursor && !m.lastSync :
+        typeof m.stream==="string" && token.test(m.stream)));
+    const ids=new Set(),lengths=new Map(),hashes=new Set(),names=new Set();
+    const match=(hash,n)=>{
+      require(digestName(hash) && Number.isSafeInteger(n) && n>0 &&
+        (!lengths.has(hash) || lengths.get(hash)===n));
+      lengths.set(hash,n);
+    };
+    for(const row of m.cards) {
+      require(allowed(row,row?.favorite?starFields:transferFields) && typeof row.id==="string" &&
+        typeof row.revision==="string" && !ids.has(row.id));
+      ids.add(row.id);
+      validate(row);
+      if(!row.favorite)continue;
+      require((row.legacy===undefined || typeof row.legacy==="boolean") &&
+        row.examples.every(e=>allowed(e,["sentence","translation"])) && allowed(row.audio,SCOPES));
+      for(const scope of SCOPES) {
+        require(allowed(row.audio[scope],VOICES));
+        for(const clip of Object.values(row.audio[scope])) {
+          if(clip.state==="ready") {
+            require(allowed(clip,["state","voice","source","model","duration","sha256","wavSha256","bytes"]) &&
+              digestName(clip.wavSha256));
+            match(clip.sha256,clip.bytes);
+          } else require(allowed(clip,["state"]));
+        }
+      }
+    }
+    for(const item of m.media) {
+      require(allowed(item,["sha256","bytes"]) && item.bytes<=12*1024*1024 && !hashes.has(item.sha256));
+      match(item.sha256,item.bytes);
+      hashes.add(item.sha256);
+    }
+    let total=0;
+    for(const item of m.study) {
+      require(allowed(item,["key","sha256","bytes"]) && studyName(item.key) &&
+        !names.has(item.key) && item.bytes>80);
+      match(item.sha256,item.bytes);
+      names.add(item.key);
+      total+=item.bytes;
+    }
+    require(total<=studyLimit);
+  }
+  async function captureTransfer(id) {
+    await open();
+    const tx=db.transaction(transferStores),meta=tx.objectStore("meta");
+    const [source,position,date,cutoff,index,pending,rows,media,keys]=await Promise.all([
+      ...["stream","cursor","lastSync","clearedAt","study-index",transferMarker].map(k=>request(meta.get(k))),
+      request(tx.objectStore("cards").getAll()),request(tx.objectStore("sizes").getAll()),
+      request(tx.objectStore("media").getAllKeys())]);
+    require(pending===undefined || (digestName(id) && pending===id),"请先完成上次恢复");
+    // Size keys and media keys are both returned in IndexedDB key order.
+    require(keys.length===media.length && media.every((m,i)=>m.sha256===keys[i]),"私人录音索引不完整");
+    const result={stream:source??null,cursor:position??0,lastSync:date??0,clearedAt:cutoff??0,
+      cards:rows,media,study:[]};
+    require(!index || Array.isArray(index) && index.length<=500);
+    for(const item of index||[]) {
+      require(studyName(item?.key));
+      const cached=await get("meta",item.key);
+      require(cached && item.bytes===cached.data?.byteLength,"点词录音不完整");
+      result.study.push({key:item.key,bytes:item.bytes,sha256:cached.digest});
+    }
+    validateTransfer(result);
+    return result;
+  }
+  async function checkTransferBytes(entry,data) {
+    require(data instanceof ArrayBuffer && data.byteLength===entry.bytes &&
+      await checksum(data)===entry.sha256,"备份中的私人录音不完整");
+    return data;
+  }
+  async function readTransfer(entry) {
+    await open();
+    require(digestName(entry?.sha256));
+    if(Object.hasOwn(entry,"key")) {
+      require(studyName(entry.key));
+      const cached=await get("meta",entry.key);
+      require(cached?.digest===entry.sha256,"点词录音已变化，请重新备份");
+      return checkTransferBytes(entry,cached.data);
+    }
+    return checkTransferBytes(entry,await get("media",entry.sha256));
+  }
+  // Serialize the empty-target check and writes in one transaction. A crash
+  // leaves either an empty DB or an entire snapshot tagged with this import ID.
+  async function transferTransaction(action,id,work) {
+    await open();
+    if(action!=="check")require(digestName(id));
+    const empty=action==="check" || action==="restore";
+    const occupied="这里已有私人收藏、录音或配对。请从新图标恢复，原资料未改动。";
+    const idle=()=>!device && !stream && !cards.size && !sizes.size && !studyBytes &&
+      !syncing && !loadingMedia && !requests.size && !studyJobs.size;
+    if(empty) require(idle(),occupied);
+    let changed=false,reason="";
+    await transact(transferStores,(s,tx)=>{
+      const counts=empty ? transferStores.map(k=>s[k].count()) : [];
+      const pair=s.meta.count("device"),marker=s.meta.get(transferMarker);
+      marker.onsuccess=()=>{
+        if(empty) {
+          if(!idle() || counts.some(r=>r.result)) {reason=occupied;tx.abort();return;}
+        } else {
+          if(marker.result===undefined)return;
+          if(marker.result!==id || pair.result || device) {
+            reason="恢复标记或配对已变化，已保留现有收藏";tx.abort();return;
+          }
+        }
+        if(action==="restore") {
+          s.meta.put(id,transferMarker);
+          work(s);
+        } else if(action==="undo") {
+          for(const store of transferStores)s[store].clear();
+        } else if(action==="finish")s.meta.delete(transferMarker);
+        changed=true;
+      };
+    },action==="check"?"readonly":"readwrite",true).catch(error=>{
+      throw reason ? Error(reason) : error;
+    });
+    return changed;
+  }
+  function adoptTransfer(m) {
+    clearTimeout(followUp);mediaEpoch++;reachable=false;
+    stream=m.stream??undefined;cursor=m.cursor;lastSync=m.lastSync;clearedAt=m.clearedAt;
+    cards=new Map(m.cards.map(row=>[row.id,row]));
+    sizes=new Map(m.media.map(item=>[item.sha256,item.bytes]));
+    setStudyIndex(m.study);inspected.clear();
+    state=stream?"已导入离线包":"尚未配对";
+  }
+  const transfer=Object.freeze({
+    capture:captureTransfer,read:readTransfer,validate:validateTransfer,
+    assertEmpty:()=>transferTransaction("check"),
+    async restore(meta,buffers,id) {
+      validateTransfer(meta);
+      const m=structuredClone(meta);
+      const data=new Map();
+      for(const entry of [...m.media,...m.study]) {
+        if(!data.has(entry.sha256))
+          data.set(entry.sha256,await checkTransferBytes(entry,buffers.get(entry.sha256)));
+      }
+      await transferTransaction("restore",id,s=>{
+        for(const row of m.cards)s.cards.add(row);
+        for(const item of m.media) {
+          s.media.add(data.get(item.sha256),item.sha256);
+          s.sizes.add(item);
+        }
+        for(const item of m.study)s.meta.add({data:data.get(item.sha256),digest:item.sha256},item.key);
+        if(m.study.length)s.meta.add(m.study.map(({key,bytes})=>({key,bytes})),"study-index");
+        for(const k of ["stream","cursor","lastSync","clearedAt"])if(m[k])s.meta.add(m[k],k);
+      });
+      adoptTransfer(m);
+    },
+    async undo(id) {
+      if(await transferTransaction("undo",id))
+        adoptTransfer({stream:null,cursor:0,lastSync:0,clearedAt:0,cards:[],media:[],study:[]});
+    },
+    finish:id=>transferTransaction("finish",id)
+  });
+  window.PrivateStore = {transfer,open,list,sync,pair,disconnect,fromPackage,ensure,pin,trim,usage,studySound,studyAvailable,snapshot,
     has: m=>!!m && sizes.has(m.sha256), get hasStudyCache(){return studyBytes>0;},
     get paired(){return !!device;},get host(){return device?.host;},
     get homeAvailable(){return !!device && reachable && !paused && navigator.onLine!==false;},

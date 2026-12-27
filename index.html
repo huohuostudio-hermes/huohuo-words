@@ -360,7 +360,16 @@ nav button .badge{position:absolute;transform:translate(14px,-4px);background:va
 .pc-actions .btn.warn{color:var(--accent2);border-color:var(--accent);background:#0a0a0a}
 .pc-actions .btn.fav-on{color:var(--accent2);border-color:var(--accent);background:#0a0a0a}
 
+.full-actions{display:flex;gap:10px}.full-actions .btn{flex:1;min-width:0;padding:13px 6px;margin:0;font-size:15px}
+.full-actions .btn+.btn{margin:0}#full-panel p:last-child{margin:12px 0 0;font-size:13px}
+#full-dialog [hidden]{display:none!important}#full-dialog .btn{white-space:normal}
+#full-dialog #full-submit{margin-top:16px}#full-dialog progress{width:100%;accent-color:var(--accent)}#full-dialog form{margin:0}
+#full-summary{padding:3px 0 12px;font-variant-numeric:tabular-nums}
+#full-summary div{display:flex;justify-content:space-between;gap:6px;margin:6px 0;font-size:14px;color:var(--soft)}
+#full-summary b{color:var(--text);text-align:right}
+#full-error:empty,#full-status:empty,#full-summary:empty{display:none}
 </style>
+
 <link rel="stylesheet" href="today.css">
 <link rel="stylesheet" href="study.css">
 <meta name="referrer" content="no-referrer">
@@ -419,6 +428,7 @@ nav button .badge{position:absolute;transform:translate(14px,-4px);background:va
 <script src="study.js"></script>
 <script src="today.js"></script>
 <script src="updates.js"></script>
+<script src="full-backup.js"></script>
 <script>
 "use strict";
 const WORDS = window.WORDS = window.WORDS || [];
@@ -2836,6 +2846,15 @@ function renderMe(){
       <p id="update-status" class="t-muted" role="status">${esc(window.AppUpdates?.status||"")}</p>
       <button id="app-sync" class="btn primary" onclick="updateApp(this)">检查更新</button>
     </div>
+    <div class="panel" id="full-panel">
+      <h3>换图标或换手机</h3>
+      <p class="t-muted">在旧图标里备份，在新图标里恢复。一起带走进度、笔记、收藏、精读拓展和已保存的声音。</p>
+      <div class="full-actions">
+        <button class="btn primary" id="full-export" onclick="FullBackup.open(false)">完整备份</button>
+        <button class="btn" id="full-import" onclick="FullBackup.open(true)">完整恢复</button>
+      </div>
+      <p class="t-muted">仅在空白入口恢复。Mac 需重新配对，API 密钥需重新填写。确认能离线播放后再处理旧图标。</p>
+    </div>
     <div class="panel">
       <h3>学习进度备份</h3>
       <p class="t-muted">包含收藏、掌握情况、分类、隐藏记录、笔记和偏好。音频、配对和 API 密钥不随进度导出。</p>
@@ -2868,9 +2887,10 @@ function setDailyInput(v){
 function exportData(){return Today.backup();}
 function importData(){return Today.restore();}
 function updateApp(btn){return AppUpdates.manual(btn);}
-const APP_VERSION="3.5.1";
+const APP_VERSION="3.6.0";
 const APP_NOTES=[
-  "主屏幕图标换成了 SpeakFlow 蓝紫原版。请保留现有入口和网站数据。"
+  "在旧图标里做完整备份，换到新图标后恢复进度、收藏和已下载的发音。",
+  "Mac 需重新配对，API 密钥需重新填写。核对完成前请保留旧图标。"
 ];
 function renderNotes(notes){
   const arr=(notes||[]).filter(n=>n);
@@ -3141,13 +3161,17 @@ async function loadLibrary(){
     if($("#loading-words"))renderMenu();
   }
 }
-if(!libraryReady&&!(window.ProgressGuard&&window.LibraryAssets&&window.VoiceCache&&window.PrivateStore&&window.Today&&window.AppUpdates)){
+if(!libraryReady&&!(window.ProgressGuard&&window.LibraryAssets&&window.VoiceCache&&window.PrivateStore&&window.Today&&window.AppUpdates&&window.FullBackup)){
   $("#app").innerHTML='<main><div class="panel"><h3>程序资源尚未完整下载</h3><p>本机进度未更改。请联网后重试，不需要清除数据。</p>'+
     '<button id="retry-program" class="btn primary" onclick="location.reload()">重新打开</button></div></main>';
   navigator.serviceWorker?.register("./sw.js",{updateViaCache:"none"}).catch(()=>{});
 }else{
-  checkLock();
-  if(window.LibraryAssets){loadLibrary();window.AppUpdates?.start(loadLibrary);}
+  function openLibraryApp(){
+    checkLock();
+    if(window.LibraryAssets){loadLibrary();window.AppUpdates?.start(loadLibrary);}
+  }
+  if(window.FullBackup?.interrupted()) FullBackup.recover(openLibraryApp);
+  else openLibraryApp();
 }
 </script>
 </body>

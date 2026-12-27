@@ -139,7 +139,7 @@
   function save(data) {
     if (readOnly) return false;
     try {
-      if (read(KEY) !== expected || read(JOURNAL) !== null) {
+      if (read(KEY) !== expected || read(JOURNAL) !== null || read(TRANSFER) !== null) {
         readOnly = true;
         show("其他窗口修改了进度，已暂停保存。请导出本页副本，再重新打开。");
         return false;
@@ -259,7 +259,50 @@
       return new TextDecoder().decode(result);
     } catch { throw Error("口令不正确或文件不完整"); }
   }
-  window.ProgressGuard = {load,save,compose,decode,restore,undo,download,lock,unlock,packKind,
+  // A full transfer only targets an unused installation. The journal is tiny
+  // (only the empty destination's previous state); no audio or credentials.
+  const TRANSFER = KEY + "-full-transfer";
+  function checkFresh(current) {
+    if (readOnly || unsaved || read(JOURNAL) || read(TRANSFER) || expected !== read(KEY))
+      throw Error("进度正在变动或未保存。请重新打开后再试。");
+    if (meaningful(current) || (expected && meaningful(validate(JSON.parse(expected)))) ||
+        read(LEGACY) || read(SAFETY))
+      throw Error("这里已有学习记录或恢复副本。请在新图标里恢复，原有内容未改动。");
+  }
+  const transfer = {
+    key,
+    checkFresh,
+    pending() {
+      const raw = read(TRANSFER);
+      if (!raw) return null;
+      const task = JSON.parse(raw);
+      check(/^[a-f0-9]{64}$/.test(task.id) && ["writing","done"].includes(task.phase) && object(task.before));
+      return task;
+    },
+    begin(id,current) {
+      checkFresh(current);
+      put(TRANSFER,JSON.stringify({id,phase:"writing",before:rawSnapshot()}));
+    },
+    commit(id,decoded,normalize) {
+      const task = transfer.pending();
+      check(task?.id===id && task.phase==="writing" && read(KEY)===task.before.progress);
+      const next=JSON.stringify(normalize(validate(decoded.progress)));
+      replace({progress:next,uppercase:decoded.preferences.uppercase?"1":"0",
+        collapsed:decoded.preferences.collapsed?"1":"0"});
+      put(TRANSFER,JSON.stringify({...task,phase:"done"}));
+      expected=next;
+    },
+    finish(id) {
+      const task=transfer.pending();
+      check(task?.id===id);
+      if (task.phase==="writing") {
+        replace(task.before);
+        expected=task.before.progress;
+      }
+      put(TRANSFER,null);
+    }
+  };
+  window.ProgressGuard = {transfer,load,save,compose,decode,restore,undo,download,lock,unlock,packKind,
     get raw() {return read(KEY);},get hasLegacy() {return !!read(LEGACY);},
     get hasUndo() {return !!read(SAFETY);},get blocked() {return readOnly || unsaved;},
     get message() {return warning;}};
