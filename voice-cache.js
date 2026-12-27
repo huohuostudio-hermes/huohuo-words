@@ -99,7 +99,7 @@
     panel=target;
     panel.innerHTML=`
       <h3>词库离线发音</h3>
-      <p class="t-muted">这里下载单词本和词网的发音。「今日收藏」的录音在下方单独显示。</p>
+      <p class="t-muted">这里下载单词本和词网的发音。「我的收集」的录音在下方单独显示。</p>
       <div class="setting t-gap" style="justify-content:space-between;border:none;padding:0 0 8px">
         <select id="voice-save-choice" aria-label="选择要离线保存的发音">
           <option value="all">全部三种</option>

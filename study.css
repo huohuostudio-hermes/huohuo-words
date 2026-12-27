@@ -6,7 +6,7 @@
 .t-player{background:radial-gradient(ellipse at 2% -10%,#30261780,transparent 51%),linear-gradient(154deg,#1c1a16,#111113 52%,#101012)}
 .s-token{cursor:pointer;touch-action:manipulation;transition:background .15s,color .15s;border-radius:.18em;
   -webkit-box-decoration-break:clone;box-decoration-break:clone}
-.s-token.clue,.s-token:active,.s-saved mark {background:#f9c76429;color:#ffda8a;box-shadow:0 0 0 .06em #f9c76429}
+.s-token.clue,.s-token:active {background:#f9c76429;color:#ffda8a;box-shadow:0 0 0 .06em #f9c76429}
 .s-token.hot{color:#241803;background:#ffdb8a;box-shadow:0 0 0 .055em #ffdb8a,inset 0 0 0 .055em #ffdb8a}
 #t-translate {width:100%}
 .t-help{display:flex;align-items:center;gap:16px;flex-wrap:wrap;row-gap:0}
@@ -14,13 +14,6 @@
 .t-help .t-pref{margin-left:auto;color:#c6bba5;gap:5px;font-size:.76rem}
 .t-answer,.t-clue{color:#d4cbb9;font-size:.96rem;line-height:1.65;white-space:pre-line;padding-top:2px;animation:s-in .2s ease}
 .t-clue{color:#eed19b;font-size:.89rem}
-.t-shelves{display:flex;padding:3px;background:#080809;border-radius:13px;gap:2px;margin:12px 0 6px}
-.t-shelves button{flex:1 1 auto;color:var(--soft);font:inherit;font-size:.84rem;min-height:39px;background:none;border:0;border-radius:10px}
-.t-shelves [aria-pressed=true]{color:var(--accent2);background:#332a1b}
-.s-saved span{display:block;margin:4px 0;color:#e9e3d8;line-height:1.55}
-.s-saved b{font-size:1.13rem}
-.s-saved small{color:#c3b89f}
-.s-saved mark{border-radius:4px}
 html.studying,html.studying body {overflow:hidden;overscroll-behavior:none}
 #study-card{
   --s-hair:#ffffff14;--s-gold:#ffda90;--s-grey:#bdb7ac;--s-soft:#ffffff0c;

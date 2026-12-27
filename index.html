@@ -2804,7 +2804,7 @@ function renderMe(){
     <div class="panel">
       <h3>发音声线</h3>
       ${voicePicker()}
-      <p class="t-muted">词网、单词本、练习和今日收藏共用这个选择。首次使用默认 Ryan。</p>
+      <p class="t-muted">词网、单词本、练习和「我的收集」共用这个选择。首次使用默认 Ryan。</p>
     </div>
     <div class="panel" id="voice-offline"></div>
     ${window.Today?.connection()||""}
@@ -2868,11 +2868,10 @@ function setDailyInput(v){
 function exportData(){return Today.backup();}
 function importData(){return Today.restore();}
 function updateApp(btn){return AppUpdates.manual(btn);}
-const APP_VERSION="3.3.1";
+const APP_VERSION="3.4.0";
 const APP_NOTES=[
-  "今日收藏只需点播放。优先听已保存的录音，缺音时自动尝试本机英语朗读。",
-  "从播放页移除同步按钮。回家后自动接收收藏和录音，进度可在设置查看。",
-  "词库发音和私人收藏录音分别显示，已经下载的内容继续保留。"
+  "打开「我的收集」，所有收藏都在一张列表里。点一条就能听或学。",
+  "支持中英文搜索。点首页右侧的播放键，接着上次听。"
 ];
 function renderNotes(notes){
   const arr=(notes||[]).filter(n=>n);

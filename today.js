@@ -11,7 +11,7 @@
     prev:'<path d="M5 5v14m14-14L9 12l10 7z"/>', next:'<path d="M19 5v14M5 5l10 7-10 7z"/>',
     repeat:'<path d="M17 3l3 3-3 3M4 11V9a3 3 0 013-3h13M7 21l-3-3 3-3m13-2v2a3 3 0 01-3 3H4"/>',
     again:'<path d="M4 10a8 8 0 111.3 7M4 4v6h6"/>',
-    history:'<path d="M3 11a9 9 0 111.8 6M3 5v6h6m3-4v5l3 2"/>',
+    list:'<path d="M8 6h13M8 12h13M8 18h13M3 6h.1M3 12h.1M3 18h.1"/>',
     arrow:'<path d="M14 5l-7 7 7 7"/>',right:'<path d="M9 5l7 7-7 7"/>',
     keep:'<path d="M4 15v5h16v-5M12 3v13m-5-5 5 5 5-5"/>',
     check:'<path d="m4 12 5 5L20 6"/>',
@@ -24,7 +24,6 @@
     const d=new Date(stamp);
     return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
   };
-  const dateTitle=d=>d===todayStr()?"今日收藏":d.slice(5,7)+" 月 "+d.slice(8)+" 日";
   const timeText=ts=>new Date(ts).toLocaleTimeString("zh-CN",{hour:"2-digit",minute:"2-digit",hour12:false});
   const clock=(n,total)=>{
     const tenths=Math.max(0,Math.round(n*10));
@@ -34,11 +33,15 @@
   const prefs=()=>progress.listening ||= {reviews:{}};
   const review=id=>(prefs().reviews||={})[id]||={};
   const pinned=id=>!!progress.listening?.reviews?.[id]?.saved;
-  const rowsFor=d=>store.list().filter(r=>day(r.starredAt)===d);
   const shortError=e=>["TypeError","AbortError","NetworkError"].includes(e.name)?
     "暂时连不上 Mac。请检查家庭网络、证书和地址，已有内容仍可用。":
     e.name==="QuotaExceededError"?"设备空间不足，原记录未更改":e.message;
-  let loaded=false, starting, active=false, rows=[], idx=0, currentDay, scope="text", voice;
+  let loaded=false, starting, active=false, rows=[], idx=0, scope="text", voice;
+  const pageSize=40;
+  let browsing=false, listPosition, visibleCount=pageSize;
+  const moreObserver=window.IntersectionObserver && new IntersectionObserver(entries=>{
+    for(const entry of entries)if(entry.isIntersecting && entry.target.isConnected)entry.target.click();
+  },{rootMargin:"400px"});
   let player, blobUrl, generation=0, timer, endAt, mode="idle", message="", seek=0, lastSaved=-1;
   let audioContext, source, sourceBegan=0, sourceTick, preferBuffer=false;
   let route="",localLabel="",spokenAt=0,playedDuration=0;
@@ -59,7 +62,7 @@
     source.disconnect();
     source=null;
   }
-  let loadSequence=0, noteTimer, autoplayOnArrival=false, observedDay=day(Date.now());
+  let loadSequence=0, noteTimer;
   let reveal, hintLevel=0, viewKey="", deferred=false, gapLeft=0;
   let backgrounded=false, sleepTimer;
   const guessing=()=>prefs().hideZh!==false;
@@ -69,28 +72,32 @@
   const gap=()=>prefs().gap??2;
   const listening=()=>["playing","loading","gap"].includes(mode);
   function summary() {
-    const today=rowsFor(todayStr());
-    const position=progress.listening?.position;
-    const i=today.findIndex(r=>r.id===position?.id);
-    const description=today.length ? (i>=0?"从第 "+(i+1)+" 条继续":"轻点开始听 · 留空跟读") :
-      store.fault?"私人储存暂不可用":store.paired?"今天还没有新收藏":store.list().length?"可回听以前的收藏":"在 Mac 上点星，回来就能听";
-    return `<span class="t-wave">${icon("sound",25)}</span>
-      <span class="t-home-text"><b>今日收藏${today.length?`<em>${today.length}</em>`:""}</b>
-      <small>${esc(description)}</small></span><span class="t-home-play">${icon(today.length?"play":"right",20)}</span>`;
+    const items=store.list(), count=items.length+Reader.saved().length;
+    const current=items.find(r=>r.id===progress.listening?.position?.id);
+    const description=current?"点播放键继续听":count?"单词、短语和例句":
+      store.fault?"私人储存暂不可用":"点星标，收在这里";
+    return `<button id="today-listen" onclick="Today.collection()"><span class="t-wave">${icon("sound",25)}</span>
+      <span class="t-home-text"><b>我的收集${count?`<em>${count}</em>`:""}</b>
+      <small>${esc(description)}</small></span>${items.length?"":icon("right",18)}</button>
+      ${items.length?`<button id="t-resume" onclick="Today.open()" aria-label="${current?"继续播放":"开始播放"}"><span class="t-home-play">${icon("play",20)}</span></button>`:""}`;
   }
   function home() {
-    return `<button id="today-listen" class="t-home" onclick="Today.open()" aria-label="今日收藏，开始听">${summary()}</button>`;
+    return `<div class="t-home" id="t-home">${summary()}</div>`;
   }
   function refresh(what) {
-    if (by("today-listen")) by("today-listen").innerHTML=summary();
+    if (by("t-home") && (what==="data" || what==="device")) by("t-home").innerHTML=summary();
     if (by("private-panel")) {
       if (what==="device" && !!by("private-sync")!==store.paired) by("private-panel").outerHTML=connection();
       updateSettings();
     }
     if (!active) return;
-    if (what==="data" && Reader.active) {deferred=true;return;}
+    if (Reader.active && (what==="data" || what==="device")) {deferred=true;return;}
+    if (browsing) {
+      if (what==="data" || what==="device") renderCollection();
+      return;
+    }
     if (what==="data") {
-      const candidate=rowsFor(currentDay), old=row();
+      const candidate=store.list(), old=row();
       const selected=candidate.findIndex(r=>r.id===old?.id);
       rows=candidate;
       idx=selected>=0?selected:0;
@@ -101,13 +108,13 @@
       } else if (!old && row()) {
         choosePosition();
         render();
-        if(autoplayOnArrival){autoplayOnArrival=false;play(seek);}
       } else if (old && row() && !by("t-note")?.matches(":focus")) {
         if (old.revision!==row().revision) {
           if (old.text!==row().text || old.sentence!==row().sentence){Reader.silence();stop(false);}
           render();
         } else refreshPlayer();
       }
+      if(row() && by("t-player"))updateQueue();
     }
     if (what==="cache" || what==="status") refreshPlayer();
   }
@@ -128,7 +135,7 @@
     clearTimeout(sleepTimer);
     Reader.preparePlayback();
     // Unlock and resume within the tap. A queued suspend from the previous
-    // screen must not win the race when history immediately opens this row.
+    // screen must not win the race when the list immediately opens this row.
     if(preferBuffer)audioContext?.resume().catch(()=>{});
     if (!player) {
       player=new Audio();
@@ -154,7 +161,8 @@
   function remember(seconds=seek) {
     if (!row() || !active) return;
     seek=Number.isFinite(seconds)?Math.max(0,seconds):0;
-    prefs().position={id:row().id,date:currentDay,scope,seconds:seek,voice};
+    // Older clients validate this field on restore. Only the ID selects a row.
+    prefs().position={id:row().id,date:day(row().starredAt),scope,seconds:seek,voice};
     save();
   }
   function stop(persist=true) {
@@ -176,6 +184,7 @@
   }
   function leave() {
     if(!active)return;
+    moreObserver?.disconnect();
     Reader.close(false);fresh();deferred=false;
     loadSequence++;
     stop();
@@ -183,7 +192,8 @@
     sleepTimer=setTimeout(()=>{
       if(!active && audioContext?.state==="running")audioContext.suspend().catch(()=>{});
     },500);
-    active=false;rows=[];autoplayOnArrival=false;
+    active=false;rows=[];browsing=false;listPosition=null;
+    Reader.set(null);
     flushNote();
   }
   function choosePosition() {
@@ -194,38 +204,57 @@
     voice=preferredVoice();
     seek=found>=0 && mark.voice===voice ? mark.seconds||0 : 0;
   }
-  async function open(date=todayStr(),playNow=true) {
+  function enter(list) {
     leave();
     stopPublicAudio();
     if(typeof leaveGraph==="function")leaveGraph();
     session=null;tab="today";updateBrand(tab);
     active=true;
-    currentDay=date;
-    const seq=++loadSequence;
+    browsing=list;
+    return ++loadSequence;
+  }
+  async function collection(restore) {
+    const seq=enter(true);
+    visibleCount=restore?.count||pageSize;
+    if(!loaded){
+      by("main").innerHTML='<div class="t-muted" role="status">正在打开收集…</div>';
+      await start();
+    }
+    if(seq!==loadSequence||!active)return;
+    renderCollection(restore);
+    window.scrollTo(0,restore?.y||0);
+    if(store.paired && !store.paused)store.sync().catch(()=>{});
+  }
+  async function open(playNow=true,selectedId) {
+    const fromList=browsing?{query:by("t-query")?.value,count:visibleCount,y:window.scrollY}:null;
+    const seq=enter(false);
+    listPosition=fromList;
     if(playNow)prime();
     if (!loaded) {
       by("main").innerHTML='<div class="t-muted" role="status">正在打开收藏…</div>';
       await start();
     }
     if(seq!==loadSequence||!active)return;
-    rows=rowsFor(date);
+    rows=store.list();
     choosePosition();
+    if(selectedId) {
+      const selected=rows.findIndex(r=>r.id===selectedId);
+      if(selected<0)return collection(fromList);
+      idx=selected;scope="text";seek=0;
+      remember(0);
+    }
     render();
     window.scrollTo(0,0);
-    if(row() && store.paired && !store.paused)store.sync().catch(()=>{});
+    if(store.paired && !store.paused)store.sync().catch(()=>{});
     if(row()&&playNow)play(seek);
-    else if (!row() && store.paired) {
-      autoplayOnArrival=playNow;
-      try {await store.sync(true);} finally {autoplayOnArrival=false;}
-    }
   }
   function freeze(){
-    autoplayOnArrival=false;
     if(listening())pause();
     else if(mode!=="paused" && row()){mode="paused";message="";refreshPlayer();}
   }
   function backToSource(){
-    if(deferred){deferred=false;refresh("data");}
+    if(deferred && !browsing)refresh("data");
+    deferred=false;
   }
   function translation(r) {
     const text=r[scope],zh=scope==="sentence"?r.translation:r.meaning;
@@ -250,65 +279,62 @@
   }
   function render() {
     if(!active)return;
+    if(browsing)return renderCollection();
     const r=row();
-    const nextKey=r && JSON.stringify([r.id,scope,r[scope]]);
-    const same=nextKey && viewKey===nextKey;
+    if(!r) {
+      browsing=true;
+      return renderCollection(listPosition);
+    }
+    const nextKey=JSON.stringify([r.id,scope,r[scope]]);
+    const same=viewKey===nextKey;
     const expanded=same && document.querySelector(".t-examples")?.open;
     const lineScroll=same?by("t-english")?.scrollTop:0;
     const noteOpen=same && by("t-note") && !by("t-note").hidden;
     if(!same){viewKey=nextKey;hintLevel=0;reveal=!guessing();}
     Reader.set(r,scope,freeze,backToSource);
-    const header=`<div class="t-head">
-      <button class="t-icon" aria-label="返回首页" id="t-back" data-action="back">${icon("arrow")}</button>
-      <b>${dateTitle(currentDay)}</b>
-      <button class="t-link" data-action="history" id="t-history">${icon("history",17)} 历史</button></div>`;
-    let content;
-    if(!r) {
-      content=`<section class="panel t-empty"><div class="t-halo">${icon("sound",32)}</div>
-        <h2>${store.fault?"私人收藏暂时无法打开":"这一天还没有收藏"}</h2>
-        <p>${store.fault?"本机记录已保留，请检查设备储存空间。":store.paired?
-          "在 Mac 的 SpeakFlow 点一下星标，回到这里就能听。":"配对后，白天在 SpeakFlow 点星的内容会出现在这里。"}</p>
-        ${store.list().length?'<button class="btn primary" data-action="history">回听以前的收藏</button>':""}
-        ${store.paired?'':`<button class="btn ${store.list().length?'':'primary'}" id="t-pair" data-action="pair">配对 Mac</button>`}
-        <button class="btn" data-action="import">从「文件」导入离线包</button></section>`;
-    } else {
-      const text=r[scope], observations=prefs().reviews?.[r.id]||{}, feedback=observations.feedback, tiny=text.length>100;
-      content=`<section id="t-player" class="t-player">
-        <div class="t-between"><span class="t-meta">${idx+1} / ${rows.length} <i></i> ${timeText(r.starredAt)} · ${kind[r.kind]}</span>
-          <button class="t-link" data-action="pin" id="t-pin">${icon(pinned(r.id)?"check":"keep",16)}${pinned(r.id)?"已保存":"存离线"}</button></div>
-        ${r.sentence?`<div class="t-scope">${["text","sentence"].map(k=>`<button data-action="scope" data-value="${k}" aria-pressed="${scope===k}">${k==="text"?kind[r.kind]:"原句"}</button>`).join("")}</div>`:""}
-        <div class="t-copy">
-          <div lang="en" id="t-english" class="${tiny?"is-long":text.length<16?"is-short":""}">${Reader.words(text,-1,hintLevel && !reveal?WordContext.hint(text):null)}</div>
-          ${r.ipa && scope==="text"?`<span class="t-ipa">${esc(r.ipa)}</span>`:""}
-          <div id="t-translate">${translation(r)}</div>
-        </div>
-        <div class="t-voices" aria-label="选择发音">${voices.map(v=>`<button data-action="voice" data-value="${v}" id="voice-${v}" aria-pressed="${v===voice}"><i></i>${fmt(v)}</button>`).join("")}</div>
-        <div class="t-muted t-availability" id="t-source"></div>
-        <div id="s-outside" role="status"></div>
-        <div class="t-track"><span id="t-now">0:00</span><input id="t-seek" type="range" min="0" step="0.01" value="0" max="1" aria-label="播放位置"><span id="t-end">0:00</span></div>
-        <div class="t-controls">
-          <button class="t-icon" data-action="again" id="t-again" aria-label="重听">${icon("again")}</button>
-          <button class="t-icon" data-action="prev" id="t-prev" aria-label="上一条" ${idx===0?"disabled":""}>${icon("prev",24)}</button>
-          <button id="t-play" class="t-main-button" data-action="play" aria-label="播放">${icon("play",28)}</button>
-          <button class="t-icon" data-action="next" id="t-next" aria-label="下一条" ${idx===rows.length-1?"disabled":""}>${icon("next",24)}</button>
-          <button class="t-icon" data-action="repeat" id="t-repeat" aria-label="单条循环" aria-pressed="${!!prefs().loop}">${icon("repeat")}</button>
-        </div>
-        <div class="t-message" role="status" id="t-message"></div>
-        <label class="t-gap">跟读留白<select id="t-gap" aria-label="跟读留白">${[0,2,4,6,8].map(n=>`<option value="${n}" ${n===gap()?"selected":""}>${n?n+" 秒":"不留白"}</option>`).join("")}</select></label>
-      </section>
-      <section class="t-feedback">
-        <button data-action="feedback" data-value="again" aria-pressed="${feedback==="again"}">再练练</button>
-        <button data-action="feedback" data-value="known" aria-pressed="${feedback==="known"}">记住了</button>
-        <button data-action="note" id="t-note-open">${icon("note",17)} ${observations.note?"看笔记":"写笔记"}</button>
-      </section>
-      <textarea id="t-note" class="t-input" placeholder="给自己留一句提示" aria-label="我的笔记" maxlength="4000" hidden>${esc(observations.note||"")}</textarea>
-      ${r.examples?.length?`<details class="panel t-examples"><summary>例句 · ${r.examples.length}</summary>${r.examples.map((e,i)=>Reader.example(e,i,r.id,!guessing())).join("")}</details>`:""}`;
-    }
+    const header=heading(listPosition?"library":"back",listPosition?"":`<button class="t-link" data-action="library" id="t-library">${icon("list",17)} 列表</button>`);
+    const text=r[scope], observations=prefs().reviews?.[r.id]||{}, feedback=observations.feedback, tiny=text.length>100;
+    const content=`<section id="t-player" class="t-player">
+      <div class="t-between"><span class="t-meta"></span>
+        <button class="t-link" data-action="pin" id="t-pin">${icon(pinned(r.id)?"check":"keep",16)}${pinned(r.id)?"已保存":"存离线"}</button></div>
+      ${r.sentence?`<div class="t-scope">${["text","sentence"].map(k=>`<button data-action="scope" data-value="${k}" aria-pressed="${scope===k}">${k==="text"?kind[r.kind]:"原句"}</button>`).join("")}</div>`:""}
+      <div class="t-copy">
+        <div lang="en" id="t-english" class="${tiny?"is-long":text.length<16?"is-short":""}">${Reader.words(text,-1,hintLevel && !reveal?WordContext.hint(text):null)}</div>
+        ${r.ipa && scope==="text"?`<span class="t-ipa">${esc(r.ipa)}</span>`:""}
+        <div id="t-translate">${translation(r)}</div>
+      </div>
+      <div class="t-voices" aria-label="选择发音">${voices.map(v=>`<button data-action="voice" data-value="${v}" id="voice-${v}" aria-pressed="${v===voice}"><i></i>${fmt(v)}</button>`).join("")}</div>
+      <div class="t-muted t-availability" id="t-source"></div>
+      <div id="s-outside" role="status"></div>
+      <div class="t-track"><span id="t-now">0:00</span><input id="t-seek" type="range" min="0" step="0.01" value="0" max="1" aria-label="播放位置"><span id="t-end">0:00</span></div>
+      <div class="t-controls">
+        <button class="t-icon" data-action="again" id="t-again" aria-label="重听">${icon("again")}</button>
+        <button class="t-icon" data-action="prev" id="t-prev" aria-label="上一条">${icon("prev",24)}</button>
+        <button id="t-play" class="t-main-button" data-action="play" aria-label="播放">${icon("play",28)}</button>
+        <button class="t-icon" data-action="next" id="t-next" aria-label="下一条">${icon("next",24)}</button>
+        <button class="t-icon" data-action="repeat" id="t-repeat" aria-label="单条循环" aria-pressed="${!!prefs().loop}">${icon("repeat")}</button>
+      </div>
+      <div class="t-message" role="status" id="t-message"></div>
+      <label class="t-gap">跟读留白<select id="t-gap" aria-label="跟读留白">${[0,2,4,6,8].map(n=>`<option value="${n}" ${n===gap()?"selected":""}>${n?n+" 秒":"不留白"}</option>`).join("")}</select></label>
+    </section>
+    <section class="t-feedback">
+      <button data-action="feedback" data-value="again" aria-pressed="${feedback==="again"}">再练练</button>
+      <button data-action="feedback" data-value="known" aria-pressed="${feedback==="known"}">记住了</button>
+      <button data-action="note" id="t-note-open">${icon("note",17)} ${observations.note?"看笔记":"写笔记"}</button>
+    </section>
+    <textarea id="t-note" class="t-input" placeholder="给自己留一句提示" aria-label="我的笔记" maxlength="4000" hidden>${esc(observations.note||"")}</textarea>
+    ${r.examples?.length?`<details class="panel t-examples"><summary>例句 · ${r.examples.length}</summary>${r.examples.map((e,i)=>Reader.example(e,i,r.id,!guessing())).join("")}</details>`:""}`;
     by("main").innerHTML=`<div class="t-view" id="today-view">${header}${content}</div>`;
     if(expanded && document.querySelector(".t-examples"))document.querySelector(".t-examples").open=true;
     if(noteOpen)by("t-note").hidden=false;
     if(lineScroll)by("t-english").scrollTop=lineScroll;
+    updateQueue();
     refreshPlayer();
+  }
+  function updateQueue(){
+    document.querySelector("#t-player .t-meta").textContent=`${idx+1} / ${rows.length} · ${kind[row().kind]}`;
+    by("t-prev").disabled=idx===0;
+    by("t-next").disabled=idx===rows.length-1;
   }
   function timeline() {
     if(!by("t-seek"))return;
@@ -597,94 +623,72 @@
   const secret=(title,required=true,repeat=false)=>`<label>${title}
     <input type="password" name="${repeat?"confirmPassword":"password"}" class="t-input" maxlength="256"
       autocomplete="${repeat?"new-password":"off"}" ${required?"required":""}></label>`;
-  function history() {
-    Reader.silence();pause();
-    const d=dialog("历史收藏",`<div class="t-shelves">${["回听","收藏的词","收藏的例句"].map((label,i)=>`<button type="button" aria-pressed="${!i}" data-shelf="${i}">${label}</button>`).join("")}</div><input type="search" placeholder="查单词、句子或中文" id="t-query" aria-label="查收藏" class="t-input">
-      <div id="t-days"></div>`);
-    let shelf=0;
-    const list=by("t-days");
+  function heading(back,right="") {
+    return `<div class="t-head">
+      <button class="t-icon" aria-label="${back==="library"?"返回列表":"返回首页"}" id="t-back" data-action="${back}">${icon("arrow")}</button>
+      <b>我的收集</b>${right}</div>`;
+  }
+  function emptyCollection() {
+    return `<section class="panel t-empty"><div class="t-halo">${icon("sound",32)}</div>
+      <h2>${store.fault?"私人收藏暂时无法打开":"还没有收藏"}</h2>
+      <p>${store.fault?"本机记录已保留，请检查设备储存空间。":"在 SpeakFlow 或学习卡上点星标，就能在这里找到。"}</p>
+      ${store.paired?"":'<button class="btn primary" id="t-pair" data-action="pair">配对 Mac</button>'}
+      <button class="btn" data-action="import">从「文件」导入离线包</button></section>`;
+  }
+  function renderCollection(restore) {
+    moreObserver?.disconnect();
+    Reader.set(null,"text",freeze,backToSource);
+    const items=store.list(), saved=Reader.saved();
+    if(!items.length && !saved.length){
+      by("main").innerHTML=`<div class="t-view" id="today-view">${heading("back")}${emptyCollection()}</div>`;
+      return;
+    }
+    // Keep the same input while data arrives so typing and iOS focus survive.
+    if(!by("t-list")){
+      by("main").innerHTML=`<div class="t-view" id="today-view">
+        ${heading("back",'<button class="t-link" id="t-continue" data-action="continue"></button>')}
+        <input type="search" placeholder="查单词、句子或中文" id="t-query" aria-label="查我的收集" class="t-input"
+          autocomplete="off" autocapitalize="none" spellcheck="false">
+        <div id="t-list"></div></div>`;
+    }
+    const resume=by("t-continue"),query=by("t-query"),list=by("t-list");
+    const current=items.find(r=>r.id===progress.listening?.position?.id);
+    resume.hidden=!items.length;
+    resume.innerHTML=icon("play",15)+(current?"续听":"播放");
+    if(restore)query.value=restore.query||"";
+    const entries=[...items,...saved].sort((a,b)=>(b.starredAt??b.at)-(a.starredAt??a.at));
     const update=()=>{
-      const term=by("t-query").value.trim().toLocaleLowerCase();
-      if(shelf) {
-        list.replaceChildren();
-        const items=Reader.saved().filter(s=>s.type===(shelf===1?"word":"example") &&
-          [s.word,s.sentence,s.meaning,s.lemma,s.translation,s.parent?.word||"",s.insight?.meaning||""].some(t=>t.toLocaleLowerCase().includes(term)));
-        let i=0;
-        const page=()=>{
-          for(const s of items.slice(i,i+40)){
-            const b=document.createElement("button");
-            b.type="button";b.className="t-row s-saved";
-            b.innerHTML=(s.word?`<b>${esc(s.word)}</b> ${s.ipa?`<small>/${esc(s.ipa)}/</small>`:""}`:"")+
-              `<span lang="en">${esc(s.sentence.slice(0,s.start))}<mark>${esc(s.word)}</mark>${esc(s.sentence.slice(s.end))}</span><small>${day(s.at)} · ${timeText(s.at)}</small>`;
-            b.onclick=()=>{d.close();Reader.openSaved(s);};
-            list.append(b);
-          }
-          i+=40;
-          if(i<items.length){
-            const more=document.createElement("button");
-            more.type="button";more.className="t-link";more.textContent="查看更多";
-            more.onclick=()=>{more.remove();page();};list.append(more);
-          }
-        };
-        if(!items.length)list.textContent=term?"没有找到收藏":shelf===1?"轻点英文，再点学习卡上的星标。":"在例句旁点星标，离线也能回看。";
-        page();return;
-      }
-      const all=store.list();
-      const grouped=new Map();
-      for(const r of all) {
-        if(term && ![r.text,r.meaning,r.sentence,r.translation].some(x=>x.toLocaleLowerCase().includes(term)))continue;
-        const d=day(r.starredAt);
-        if(!grouped.has(d))grouped.set(d,[]);
-        grouped.get(d).push(r);
-      }
-      let page=0;
-      const matches=Array.from(grouped);
-      function more(){
-        for(const [date,items] of matches.slice(page,page+30)) {
-          const details=document.createElement("details");
-          details.open=!!term && page===0 && !list.firstChild;
-          details.innerHTML=`<summary>${date===todayStr()?"今天":date} · ${items.length} 条</summary>`;
-          const expand=()=>{
-            if(details.children.length>1)return;
-            let i=0;
-            function chunk(){
-              for(const r of items.slice(i,i+40)) {
-                const b=document.createElement("button");
-                b.type="button";b.className="t-row";b.textContent=r.text;
-                b.onclick=()=>{
-                  d.close();
-                  leave();
-                  prefs().position={id:r.id,date,scope:"text",seconds:0,voice:preferredVoice()};
-                  save();open(date);
-                };
-                details.append(b);
-              }
-              i+=40;
-              if(i<items.length)moreButton(details,chunk);
-            }
-            chunk();
-          };
-          if(details.open)expand();
-          details.ontoggle=()=>{if(details.open)expand();};
-          list.append(details);
-        }
-        page+=30;
-        if(matches.length>page)moreButton(list,more);
-      }
-      function moreButton(parent,fn) {
-        const b=document.createElement("button");b.type="button";b.className="t-link";
-        b.textContent="查看更多";b.onclick=()=>{b.remove();fn();};parent.append(b);
-      }
+      moreObserver?.disconnect();
+      const term=query.value.trim().toLocaleLowerCase();
+      const matches=term?entries.filter(r=>[r.text,r.word,r.sentence,r.meaning,r.lemma,r.translation,r.parent?.word,r.insight?.meaning]
+        .some(x=>x?.toLocaleLowerCase().includes(term))):entries;
       list.textContent=matches.length?"":"没有找到收藏";
-      more();
+      let offset=0;
+      const append=()=>{
+        for(const r of matches.slice(offset,visibleCount)){
+          const b=document.createElement("button");
+          b.type="button";
+          const record=r.starredAt!=null;
+          b.className="t-row "+(record?"t-record":"s-saved");
+          b.dataset.type=record?r.kind:r.type;
+          const title=record?r.text:r.word||r.sentence;
+          const context=title!==r.sentence?r.sentence:"";
+          b.innerHTML=`<span lang="en">${esc(title)}${context?`<small>${esc(context)}</small>`:""}</span>${icon(record?"play":"right",17)}`;
+          b.onclick=()=>record?open(true,r.id):Reader.openSaved(r);
+          list.append(b);
+        }
+        offset=visibleCount;
+        if(offset<matches.length) {
+          const more=document.createElement("button");
+          more.type="button";more.className="t-link";more.textContent="查看更多";
+          more.onclick=()=>{moreObserver?.unobserve(more);more.remove();visibleCount+=pageSize;append();};
+          list.append(more);
+          moreObserver?.observe(more);
+        }
+      };
+      append();
     };
-    const tabs=d.querySelectorAll("[data-shelf]");
-    for(const b of tabs)b.onclick=()=>{
-      shelf=+b.dataset.shelf;
-      for(const other of tabs)other.setAttribute("aria-pressed",String(other===b));
-      update();
-    };
-    by("t-query").oninput=update;
+    query.oninput=()=>{visibleCount=pageSize;update();};
     update();
   }
   function pair() {
@@ -705,12 +709,12 @@
       <input type="file" class="t-input" name="pack" required aria-label="选择离线包">
       ${secret("离线包口令")}`,"解密并导入",async form=>{
       await store.fromPackage(form.elements.pack.files[0],form.elements.password.value);
-      if(active)await open(todayStr(),false);else refresh("device");
+      if(active)await collection();else refresh("device");
     });
   }
   function connection() {
     return `<section class="panel" id="private-panel">
-      <h3>今日收藏 · SpeakFlow</h3>
+      <h3>我的收集 · SpeakFlow</h3>
       <div id="private-voices"></div>
       <div class="t-between"><span class="t-strong">精读方式</span>
         <button class="t-link" id="pref-guess" data-action="guess" aria-pressed="${guessing()}">${guessing()?"先猜再看":"双语显示"} ${Reader.icon("refresh",14)}</button></div>
@@ -731,13 +735,11 @@
     if(!by("private-panel"))return;
     by("t-device").textContent=store.paired?"已配对 · "+new URL(store.host).hostname:"未配对";
     by("private-status").textContent=store.status+(store.lastSync?" · 上次接收 "+day(store.lastSync)+" "+timeText(store.lastSync):"");
-    const items=store.list(),nToday=availability(rowsFor(todayStr()));
-    const total=availability(items);
-    by("private-count").textContent=items.length+" 条私人收藏";
-    const label=nToday.count?"今日录音已存 "+nToday.saved+" / "+nToday.count+" 份":
-      total.count?"收藏录音已存 "+total.saved+" / "+total.count+" 份":"收藏录音";
+    const items=store.list(),total=availability(items);
+    by("private-count").textContent=items.length+" 条 SpeakFlow 收藏";
+    const label=total.count?"收藏录音已存 "+total.saved+" / "+total.count+" 份":"收藏录音";
     by("private-voices").innerHTML=label+"<small>"+
-      (nToday.count && nToday.count===nToday.saved?"今天的录音都能离线听。":
+      (total.count && total.count===total.saved?"录音都能离线听。":
         "在家连上 Mac 后自动接收。缺录音时，播放键会尝试用手机朗读。")+"</small>";
     const n=store.usage();
     by("private-bytes").textContent="收藏与精读录音 · "+(n>1048576?(n/1048576).toFixed(1)+" MB":Math.ceil(n/1024)+" KB");
@@ -798,7 +800,8 @@
         return;
       case "import":return fromFile();
       case "back":return switchTab("study");
-      case "history":return history();
+      case "library":return collection(listPosition);
+      case "continue":return open();
       case "settings":return renderMe();
       case "clear":
         if(!confirm("清理全部私人音频，包括手动保存的副本？收藏、笔记和进度继续保留。"))return;
@@ -887,7 +890,7 @@
     if(e.target.id==="t-note")flushNote();
   });
   function hidden() {
-    backgrounded=true;autoplayOnArrival=false;
+    backgrounded=true;
     Reader.silence();flushNote();
     if(active&&listening())pause();
   }
@@ -895,15 +898,6 @@
     if(document.hidden)return;
     backgrounded=false;
     if(!loaded||by("lock")?.style.display==="flex")return;
-    const now=todayStr();
-    if(now!==observedDay){
-      const rollover=active&&currentDay===observedDay&&!document.querySelector("dialog[open]")&&
-        !by("t-note")?.matches(":focus");
-      observedDay=now;
-      if(rollover)open(now,false);
-      else if(active&&row()&&by("today-view")?.querySelector(".t-head b"))
-        by("today-view").querySelector(".t-head b").textContent=dateTitle(currentDay);
-    }
     refresh("data");
     store.sync(force).catch(()=>{});
   }
@@ -913,6 +907,9 @@
   window.addEventListener("offline",refreshPlayer);
   window.speechSynthesis?.addEventListener?.("voiceschanged",refreshPlayer);
   document.addEventListener("visibilitychange",()=>document.hidden?hidden():foreground(true));
-  window.Today={start,home,open,leave,connection,settingsReady,backup,restore,undo,
+  document.addEventListener("reader-closed",()=>{
+    if(browsing || by("t-home"))refresh("data");
+  });
+  window.Today={start,home,collection,open,leave,connection,settingsReady,backup,restore,undo,
     get active(){return active;},get state(){return mode;}};
 })();
