@@ -46,7 +46,7 @@
         if (results.some(o=>o.status==="rejected")) throw Error();
         if (!r && !LibraryAssets.current?.legacy) throw Error();
         status(pendingProgram || r?.waiting || pendingData ?
-          "有更新，空闲时点同步切换" : "程序和公开词表已是最新");
+          "有更新，空闲时点「检查更新」切换" : "程序和公开词表已是最新");
         if (!force && (pendingProgram || pendingData) && safe() && document.querySelector("#main .overview"))
           offerUpdate(pendingProgram?.v);
         return true;
@@ -65,7 +65,7 @@
   }
   async function apply() {
     if (registration?.installing) await waitForInstall(registration.installing);
-    if (!safe()) {status("已保留更新，朗读或输入结束后再点同步");return;}
+    if (!safe()) {status("已保留更新，朗读或输入结束后再点「检查更新」");return;}
     const waiting=registration?.waiting;
     if (waiting) {
       applying=true;
@@ -95,13 +95,13 @@
   }
   async function manual(btn) {
     if (applying) return;
-    if(btn){btn.disabled=true;btn.textContent="同步中…";}
+    if(btn){btn.disabled=true;btn.textContent="正在检查…";}
     try {
       if (!LibraryAssets.current && retryLibrary) await retryLibrary();
       const result=await poll(true);
       if (result) await apply();
-    } catch {status("同步失败，保留上次可用版本");}
-    finally {if(btn){btn.disabled=false;btn.textContent="同步";}}
+    } catch {status("检查失败，保留上次可用版本");}
+    finally {if(btn){btn.disabled=false;btn.textContent="检查更新";}}
   }
   function start(retry) {
     retryLibrary=retry;

@@ -1556,7 +1556,8 @@ function playPublic(text,entry,button,replay=false,field){
   };
   try{
     const src=LibraryAssets.clip(text,voice,entry,field);
-    if(!src){voiceNotice(name+" 暂无这段发音，请联网同步后重试");return;}
+    if(!src){voiceNotice(name+" 暂无这段发音，请联网后到设置点「检查更新」");return;}
+    window.Reader?.preparePlayback?.();
     if(!audioEl)audioEl=new Audio();
     audioEl.onended=()=>{if(audioEl.ended)finish();};
     audioEl.onerror=()=>{if(audioEl.error)failed();};
@@ -1735,7 +1736,17 @@ function buildOptions(w){
   const pool=allWords().filter(x=>x.word!==w.word&&x.zh&&x.zh!==correct);
   const diff=shuffle(pool.filter(x=>catOf(x)!==catOf(w)));
   const same=shuffle(pool.filter(x=>catOf(x)===catOf(w)));
-  const distractors=[...diff,...same].slice(0,3).map(x=>x.zh);
+  // Different words can share a translation. Keep the original category
+  // priority and spelling, but show each visible choice at most once.
+  const key=text=>String(text??"").trim().replace(/\s+/g," ");
+  const seen=new Set([key(correct)]),distractors=[];
+  for(const x of [...diff,...same]){
+    const label=key(x.zh);
+    if(!label || seen.has(label))continue;
+    seen.add(label);
+    distractors.push(x.zh);
+    if(distractors.length===3)break;
+  }
   return shuffle([correct,...distractors]);
 }
 function answerMCQ(i){
@@ -2823,7 +2834,7 @@ function renderMe(){
         ${renderNotes(APP_NOTES)}
       </div>
       <p id="update-status" class="t-muted" role="status">${esc(window.AppUpdates?.status||"")}</p>
-      <button id="app-sync" class="btn primary" onclick="updateApp(this)">同步</button>
+      <button id="app-sync" class="btn primary" onclick="updateApp(this)">检查更新</button>
     </div>
     <div class="panel">
       <h3>学习进度备份</h3>
@@ -2857,11 +2868,11 @@ function setDailyInput(v){
 function exportData(){return Today.backup();}
 function importData(){return Today.restore();}
 function updateApp(btn){return AppUpdates.manual(btn);}
-const APP_VERSION="3.3.0";
+const APP_VERSION="3.3.1";
 const APP_NOTES=[
-  "在单词本、来源、抽卡背面和答题解析里点英文。搜索也能查词库外的词。",
-  "手机可直连 DeepSeek。语境拓展按句查用法，还能换例句和逐层返回。已有结果可离线回看。",
-  "可按需深入了解或拆解句子。缺少已选声音时，尝试使用本机英语朗读。"
+  "今日收藏只需点播放。优先听已保存的录音，缺音时自动尝试本机英语朗读。",
+  "从播放页移除同步按钮。回家后自动接收收藏和录音，进度可在设置查看。",
+  "词库发音和私人收藏录音分别显示，已经下载的内容继续保留。"
 ];
 function renderNotes(notes){
   const arr=(notes||[]).filter(n=>n);

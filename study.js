@@ -430,45 +430,88 @@
   // Never use a remote speech-synthesis voice for a private passage. A browser
   // that cannot identify an installed English voice gets an explicit fallback.
   let utterance,systemTimer,systemRetry=false;
-  function localVoice(){
+  // The document declares user-initiated media playback to Safari. No device
+  // volume, silent switch, output route or microphone access is changed.
+  function preparePlayback(){
     try{
-      const options=speechSynthesis.getVoices().filter(v=>v.localService===true && /^en(?:[-_]|$)/i.test(v.lang));
-      return options.find(v=>/^en[-_]US$/i.test(v.lang)) || options[0];
-    }catch{return null;}
+      const audio=navigator.audioSession;
+      if(audio && (audio.type==="auto" || audio.type==="ambient"))audio.type="playback";
+    }catch{}
   }
-  function speakSystem(job,valid){
-    if(!valid() || job.unit || job.sequence || job.frame?.unconfirmed)return false;
-    const selected=localVoice();
+  function localVoices(){
+    try{
+      return speechSynthesis.getVoices().filter(v=>v.localService===true && /^en(?:[-_]|$)/i.test(v.lang))
+        .sort((a,b)=>Number(/^en[-_]US$/i.test(b.lang))-Number(/^en[-_]US$/i.test(a.lang)));
+    }catch{return [];}
+  }
+  const localVoice=()=>localVoices()[0];
+  // Allow the OS to populate its installed voice list before the first tap.
+  localVoices();
+  function systemText(job){
+    if(job.unit || job.sequence || job.frame?.unconfirmed)return "";
     const f=job.frame;
     let text=job.source?.sentence||f?.word;
-    if(!selected || !text || !window.SpeechSynthesisUtterance)return false;
+    if(!text)return "";
     if(!job.source){
-      // Only certified homophones for readings which the synthesizer could guess wrong.
-      if(lower(text)==="read")text=eqSound(f.ipa)===eqSound("rɛd")?"red":"reed";
-      else if(lower(text)==="bass"){
-        if(eqSound(f.ipa)!==eqSound("beɪs"))return false;
+      if(lower(text)==="read"){
+        const sound=eqSound(f.ipa);
+        if(![eqSound("rɛd"),eqSound("riːd")].includes(sound))return "";
+        text=sound===eqSound("rɛd")?"red":"reed";
+      }else if(lower(text)==="bass"){
+        if(eqSound(f.ipa)!==eqSound("beɪs"))return "";
         text="base";
-      } else if(/^(live|lead|wind|tear|bow|record|close|present|use|content|minute)$/i.test(text))return false;
+      }else if(/^(live|lead|wind|tear|bow|record|close|present|use|content|minute)$/i.test(text))return "";
     }
-    const u=new SpeechSynthesisUtterance(text);
-    u.voice=selected;u.lang=selected.lang;u.rate=.91;
-    const current=()=>valid() && utterance===u;
-    const finish=failed=>{
-      if(!current())return;
-      clearTimeout(systemTimer);utterance=null;
-      job.button?.classList.remove("s-speaking");
-      if(failed){systemRetry=true;status("系统朗读未启动",true);}
-      else status("系统朗读");
-    };
-    u.onstart=()=>{if(!current())return;clearTimeout(systemTimer);status("系统朗读");};
-    u.onend=()=>finish(false);u.onerror=()=>finish(true);
-    try{
-      utterance=u;systemRetry=false;
-      job.button?.classList.add("s-speaking");
-      status("正在启动系统朗读…");
-      systemTimer=setTimeout(()=>{if(current()){finish(true);try{speechSynthesis.cancel();}catch{}}},2600);
-      speechSynthesis.speak(u);
-    }catch{finish(true);}
+    return text;
+  }
+  function speakSystem(job,valid,events=null){
+    if(!valid() || !window.SpeechSynthesisUtterance)return false;
+    const text=systemText(job),choices=localVoices();
+    if(!text || !choices.length)return false;
+    const offset=events?.offset>0 && events.offset<text.length?events.offset:0;
+    function attempt(index){
+      if(!valid())return;
+      const selected=choices[index],u=new SpeechSynthesisUtterance(text.slice(offset));
+      u.voice=selected;u.lang=selected.lang;u.rate=.91;
+      let started=0;
+      const current=()=>valid() && utterance===u;
+      const finish=(failed,cancel=false)=>{
+        if(!current())return;
+        clearTimeout(systemTimer);utterance=null;
+        u.onstart=u.onboundary=u.onend=u.onerror=null;
+        if(cancel)try{speechSynthesis.cancel();}catch{}
+        // A second installed voice may be available if the default was removed.
+        // Do not replay anything once reading has begun.
+        if(failed && !started && !index && choices[1])return attempt(1);
+        job.button?.classList.remove("s-speaking");
+        if(events)return events.end(failed);
+        if(failed){systemRetry=true;status("朗读未启动，请检查本机英语声音",true);}
+        else status("系统朗读");
+      };
+      u.onstart=()=>{
+        if(!current())return;
+        started=performance.now();
+        clearTimeout(systemTimer);
+        systemTimer=setTimeout(()=>finish(true,true),Math.max(12000,u.text.length*250+4000));
+        if(events)events.start();else status("系统朗读");
+      };
+      u.onboundary=e=>{
+        if(current() && events && Number.isInteger(e.charIndex) && e.charIndex>=0 && e.charIndex<u.text.length)
+          events.boundary(e.charIndex+offset);
+      };
+      u.onend=()=>finish(!started || performance.now()-started<55);
+      u.onerror=()=>finish(true);
+      try{
+        preparePlayback();
+        utterance=u;systemRetry=false;
+        job.button?.classList.add("s-speaking");
+        if(!events)status("正在启动系统朗读…");
+        systemTimer=setTimeout(()=>finish(true,true),3300);
+        if(speechSynthesis.paused)speechSynthesis.resume();
+        speechSynthesis.speak(u);
+      }catch{finish(true,true);}
+    }
+    attempt(0);
     return true;
   }
 
@@ -528,6 +571,43 @@
         return r.audio.text[v];
       }
     }
+  }
+  // Shared, strictly offline sources for the Today player. An arbitrary private
+  // string never becomes a public URL, and an ambiguous isolated reading never
+  // inherits a different pronunciation just because the spelling matches.
+  function todayAudio(r,scope,v){
+    const text=r[scope],tokens=ranges(text);
+    const isolated=tokens.length===1 && tokens[0][0]===text.trim();
+    const f=isolated?analyze(sourceOf(r,scope),tokens[0].index):null;
+    const source=isolated?null:sourceOf(r,scope);
+    const job={source,frame:f,voice:v};
+    const safe=!f?.unconfirmed && !!tokens.length;
+    const spec={voice:v,text,ipa:f?.ipa||""};
+    const sound=f?.sound.sound;
+    const wordSample=safe && !!sound && Phones.audio(sound);
+    const local=safe && storedAudio(f,v,source);
+    const path=safe && publicPath(f,v,source);
+    const read=async()=>{
+      if(local){
+        const data=await PrivateStore.snapshot(local).catch(()=>null);
+        if(data)return {data,label:name(v)+" · 收藏录音"};
+      }
+      if(path){
+        const data=await publicBytes(f,v,source).catch(()=>null);
+        if(data)return {data,label:name(v)+" · 词库离线"};
+      }
+      if(safe && PrivateStore.studyAvailable(spec)!==false){
+        const hit=await PrivateStore.studySound(spec,false).catch(()=>null);
+        if(hit)return {data:hit.data,label:name(v)+" · 本机缓存"};
+      }
+      if(wordSample){
+        const data=await Phones.bytes(sound).catch(()=>null);
+        if(data)return {data,label:"Heart · 整词示范"};
+      }
+    };
+    return {read,possible:!!(local || path || wordSample || safe && PrivateStore.studyAvailable(spec)!==false),
+      canSpeak:safe && !!systemText(job) && !!localVoice() && !!window.SpeechSynthesisUtterance,
+      speak:(valid,events)=>safe && speakSystem(job,valid,events)};
   }
   const away=()=>navigator.connection?.type==="cellular" || !PrivateStore.homeAvailable;
   // When all clip sources are known misses, avoid losing WebKit's first user
@@ -598,8 +678,8 @@
     if(document.hidden)return;
     const turn=ticket,valid=()=>turn===ticket && !document.hidden;
     repeat=job;
+    preparePlayback();
     if((manual || directSpeech(job)) && speakSystem(job,valid))return;
-    if(job.localOnly){status("没有可用的本机英语声音");return;}
     try {
       if(!context || context.state==="closed")context=new (window.AudioContext||window.webkitAudioContext)();
       if(context.state!=="running")context.resume().catch(()=>{});
@@ -863,10 +943,6 @@
     const act=b.dataset.study, f=top(),ex=b.closest(".s-example");
     if(act==="analyze-text" && !root)return sentenceCard(fromPassage(b.previousElementSibling));
     if(act==="analyze-today" && !root && origin)return sentenceCard(origin.source);
-    if(act==="system-today" && !root && origin){
-      if(utterance && repeat?.button===b)return silence();
-      return audition({source:origin.source,voice:preferredVoice(),button:b,localOnly:true},0,true);
-    }
     if(act==="search" && !root)return openText(get("search").value.trim());
     if(act==="retry"){
       const job=repeat;
@@ -976,6 +1052,7 @@
   document.addEventListener("visibilitychange",()=>{if(document.hidden)background();});
   window.addEventListener("pagehide",background);
   window.Reader={words,example,icon,close,silence,openSaved,saved,references,passage,openText,
+    preparePlayback,todayAudio,
     get canReadLocally(){return !!localVoice() && !!window.SpeechSynthesisUtterance;},
     set(row,scope,pause,after){origin=row?{row,source:sourceOf(row,scope)}:null;suspend=pause;notifyClose=after;},
     get active(){return !!root;}};

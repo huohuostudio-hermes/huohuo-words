@@ -16,7 +16,6 @@
     keep:'<path d="M4 15v5h16v-5M12 3v13m-5-5 5 5 5-5"/>',
     check:'<path d="m4 12 5 5L20 6"/>',
     sound:'<path d="M3 10v4m4-8v12m5-15v18m5-15v12m4-8v4"/>',
-    sync:'<path d="M20 4v6h-6M4 20v-6h6M4 10a8 8 0 0115.4-1M20 14a8 8 0 01-15.4 1"/>',
     note:'<path d="M5 4h10l4 4v12H5zM9 10h5m-5 4h5"/>'
   };
   const icon=(name,size=21)=>`<svg aria-hidden="true" width="${size}" height="${size}" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${icons[name]}</svg>`;
@@ -42,6 +41,15 @@
   let loaded=false, starting, active=false, rows=[], idx=0, currentDay, scope="text", voice;
   let player, blobUrl, generation=0, timer, endAt, mode="idle", message="", seek=0, lastSaved=-1;
   let audioContext, source, sourceBegan=0, sourceTick, preferBuffer=false;
+  let route="",localLabel="",spokenAt=0,playedDuration=0;
+  const clips=r=>Object.values(r.audio).flatMap(map=>Object.values(map));
+  function availability(items){
+    const audio=items.flatMap(clips);
+    return {count:audio.length,saved:audio.filter(store.has).length,
+      pending:audio.filter(m=>m.state==="waiting").length};
+  }
+  const timed=()=>route!=="speech" && (route==="cache" || store.has(clip()) || !!(store.homeAvailable && clip()?.duration));
+  const knownDuration=()=>route==="cache"?playedDuration:route==="speech"?0:playedDuration || clip()?.duration || 0;
   const elapsed=()=>source?Math.max(0,Math.min(source.buffer.duration,audioContext.currentTime-sourceBegan)):player?.currentTime||0;
   function stopSource() {
     clearInterval(sourceTick);
@@ -79,7 +87,6 @@
       if (what==="device" && !!by("private-sync")!==store.paired) by("private-panel").outerHTML=connection();
       updateSettings();
     }
-    if (by("t-status")) by("t-status").textContent=store.status;
     if (!active) return;
     if (what==="data" && Reader.active) {deferred=true;return;}
     if (what==="data") {
@@ -119,6 +126,7 @@
   }
   function prime() {
     clearTimeout(sleepTimer);
+    Reader.preparePlayback();
     // Unlock and resume within the tap. A queued suspend from the previous
     // screen must not win the race when history immediately opens this row.
     if(preferBuffer)audioContext?.resume().catch(()=>{});
@@ -153,6 +161,8 @@
     if(persist && row() && active && (mode==="playing"||mode==="paused"))
       remember(mode==="playing"?elapsed():seek);
     generation++;gapLeft=0;
+    if(route==="speech" && !Reader.active)Reader.silence();
+    route="";localLabel="";spokenAt=0;playedDuration=0;
     clearInterval(timer);
     stopSource();
     if(player) {
@@ -202,6 +212,7 @@
     choosePosition();
     render();
     window.scrollTo(0,0);
+    if(row() && store.paired && !store.paused)store.sync().catch(()=>{});
     if(row()&&playNow)play(seek);
     else if (!row() && store.paired) {
       autoplayOnArrival=playNow;
@@ -251,9 +262,6 @@
       <button class="t-icon" aria-label="返回首页" id="t-back" data-action="back">${icon("arrow")}</button>
       <b>${dateTitle(currentDay)}</b>
       <button class="t-link" data-action="history" id="t-history">${icon("history",17)} 历史</button></div>`;
-    const sync=`<div class="t-sync"><span id="t-status">${esc(store.status)}</span>
-      ${store.paired?`<button data-action="sync" class="t-link" id="t-sync">${icon("sync",15)} 同步</button>`:
-        '<button data-action="settings" class="t-link">私人同步设置</button>'}</div>`;
     let content;
     if(!r) {
       content=`<section class="panel t-empty"><div class="t-halo">${icon("sound",32)}</div>
@@ -275,7 +283,7 @@
           <div id="t-translate">${translation(r)}</div>
         </div>
         <div class="t-voices" aria-label="选择发音">${voices.map(v=>`<button data-action="voice" data-value="${v}" id="voice-${v}" aria-pressed="${v===voice}"><i></i>${fmt(v)}</button>`).join("")}</div>
-        <div class="t-muted t-availability"><span id="t-source"></span><button type="button" class="t-link" id="t-system" data-study="system-today" hidden>系统朗读</button></div>
+        <div class="t-muted t-availability" id="t-source"></div>
         <div id="s-outside" role="status"></div>
         <div class="t-track"><span id="t-now">0:00</span><input id="t-seek" type="range" min="0" step="0.01" value="0" max="1" aria-label="播放位置"><span id="t-end">0:00</span></div>
         <div class="t-controls">
@@ -296,7 +304,7 @@
       <textarea id="t-note" class="t-input" placeholder="给自己留一句提示" aria-label="我的笔记" maxlength="4000" hidden>${esc(observations.note||"")}</textarea>
       ${r.examples?.length?`<details class="panel t-examples"><summary>例句 · ${r.examples.length}</summary>${r.examples.map((e,i)=>Reader.example(e,i,r.id,!guessing())).join("")}</details>`:""}`;
     }
-    by("main").innerHTML=`<div class="t-view" id="today-view">${header}${content}${sync}</div>`;
+    by("main").innerHTML=`<div class="t-view" id="today-view">${header}${content}</div>`;
     if(expanded && document.querySelector(".t-examples"))document.querySelector(".t-examples").open=true;
     if(noteOpen)by("t-note").hidden=false;
     if(lineScroll)by("t-english").scrollTop=lineScroll;
@@ -304,7 +312,7 @@
   }
   function timeline() {
     if(!by("t-seek"))return;
-    const known=clip()?.duration||0;
+    const known=knownDuration();
     const total=source?.buffer.duration||(!preferBuffer && player?.duration>0 &&
       Number.isFinite(player.duration) && Math.abs(player.duration-known)<.25?player.duration:known);
     const current=mode==="playing"?elapsed():mode==="gap"||gapLeft?total:seek;
@@ -319,12 +327,26 @@
   function refreshPlayer() {
     if(!active || !row() || !by("t-player"))return;
     const m=clip();
-    const source=m?.source==="original"?"当次发音":m?.source==="generated"?"重新合成":"";
-    by("t-source").textContent=m?.state==="ready" ? source+" · "+(store.has(m)?"已下载":"未下载") :
-      !store.homeAvailable?"专用声音未下载":
-      m?.state==="onDemand"?"按需准备 · 轻点播放申请":m?.state==="failed"?"准备失败 · 点播放重试":
-      m?.state==="waiting"?"Mac 正在准备":"专用声音未下载";
-    by("t-system").hidden=store.has(m) || !Reader.canReadLocally || LessonSchema.ranges(row()[scope]).length<2;
+    const original=m?.source==="original"?"当次发音":"重新合成";
+    const output=by("t-source");
+    const prepared=store.has(m);
+    if(prepared && route==="speech" && mode!=="playing" && mode!=="loading"){
+      route="";spokenAt=0;
+    }
+    const inSpeech=route==="speech" && (mode==="playing" || mode==="loading" || mode==="paused" && !prepared);
+    const system=inSpeech || !prepared && !localLabel && !(store.homeAvailable && m?.state==="ready");
+    output.dataset.local=String(system);
+    output.textContent=inSpeech?"系统朗读":localLabel || (prepared ? original+" · 已下载" :
+      m?.state==="ready" && store.homeAvailable?"正在接收 "+fmt(voice)+" 录音":
+      Reader.canReadLocally?"系统朗读":"本机暂无这条录音");
+    by("t-player").dataset.timed=String(timed());
+    const pin=by("t-pin"),status=availability([row()]);
+    const keep=pinned(row().id),done=status.count>0 && status.count===status.saved;
+    const pinText=keep?(done?"已保存":status.saved?"已存 "+status.saved+"/"+status.count:"待补齐"):"存离线";
+    if(pin.dataset.label!==pinText){
+      pin.dataset.label=pinText;pin.innerHTML=icon(keep && done?"check":"keep",16)+pinText;
+      pin.setAttribute("aria-pressed",String(keep));
+    }
     for(const v of voices) {
       const b=by("voice-"+v);
       b.setAttribute("aria-pressed",String(v===voice));
@@ -335,8 +357,9 @@
     const b=by("t-play");
     b.setAttribute("aria-label",listening()?"暂停":seek>0?"继续播放":"播放");
     b.innerHTML=icon(listening()?"pause":"play",27);
-    by("t-message").textContent=message || (mode==="loading"?"正在取音频…":mode==="paused"?(gapLeft?"跟读留白已暂停":"已暂停"):
-      mode==="playing"?"正在播放":seek>0?"继续上次的位置":"");
+    by("t-message").textContent=message || (mode==="loading"?(route==="speech"?"正在启动朗读…":"正在取音频…"):
+      mode==="paused"?(gapLeft?"跟读留白已暂停":"已暂停"):
+      mode==="playing"?(route==="speech"?"正在朗读":"正在播放"):seek>0?"继续上次的位置":"");
     timeline();
   }
   function gapStart() {
@@ -356,6 +379,7 @@
   function advance(turn) {
     if(turn!==generation||mode!=="playing")return;
     timeline();
+    if(route==="speech")return;
     const position=elapsed();
     if(Math.abs(position-lastSaved)>=2){lastSaved=position;remember(position);}
   }
@@ -370,13 +394,14 @@
     let timeout;
     try {
       const AudioAPI=window.AudioContext||window.webkitAudioContext;
-      if(!AudioAPI || clip().duration>180)throw Error();
+      if(!AudioAPI || knownDuration()>180)throw Error();
       if(!audioContext || audioContext.state==="closed")audioContext=new AudioAPI();
       if(audioContext.state!=="running")await Promise.race([audioContext.resume(),
         new Promise((_,reject)=>{timeout=setTimeout(()=>reject(Error()),1500);})]);
       const buffer=await audioContext.decodeAudioData(data.slice(0));
       if(turn!==generation||!active)return;
-      if(Math.abs(buffer.duration-clip().duration)>.25||audioContext.state!=="running")throw Error();
+      if(knownDuration() && Math.abs(buffer.duration-knownDuration())>.25 || audioContext.state!=="running")throw Error();
+      playedDuration=buffer.duration;
       const position=seconds>0&&seconds<buffer.duration-.06?seconds:0;
       const node=audioContext.createBufferSource();
       source=node;
@@ -404,70 +429,133 @@
     } catch {
       if(turn!==generation||!active)return;
       stopSource();
-      mode="idle";message="本次没有正常播放，请轻点播放重试";refreshPlayer();
+      useSpeech(turn,Reader.todayAudio(row(),scope,voice),0,true);
     } finally {clearTimeout(timeout);}
   }
-  async function play(seconds=0) {
-    if(!row() || Reader.active || backgrounded)return;
-    Reader.silence();gapLeft=0;
+  const current=turn=>turn===generation && active && !Reader.active && !document.hidden && !backgrounded;
+  function useSpeech(turn,plan,offset=0,broken=false) {
+    if(!current(turn))return;
+    player.onended=player.ontimeupdate=player.onpause=player.onerror=player.onloadedmetadata=null;
+    player.pause();stopSource();release();
+    route="speech";localLabel="";playedDuration=0;seek=0;spokenAt=offset;
+    mode="loading";message="";refreshPlayer();
+    const valid=()=>current(turn) && route==="speech";
+    const available=plan.speak(valid,{
+      offset,
+      start(){
+        if(!valid())return;
+        mode="playing";remember(0);refreshPlayer();
+      },
+      boundary(at){if(valid())spokenAt=at;},
+      end(failed){
+        if(!valid())return;
+        spokenAt=0;
+        if(failed){
+          mode="idle";route="";
+          message="朗读没启动。请再点播放，或检查静音与媒体音量";
+          refreshPlayer();return;
+        }
+        remember(0);gapStart();
+      }
+    });
+    if(!available && valid()){
+      mode="idle";route="";
+      message=broken?"录音播放中断，请再点播放":
+        !Reader.canReadLocally?"本机没有可用的英语声音，回家后可接收录音":
+        "这条读音还需确认，请听原句或回家接收录音";
+      refreshPlayer();
+    }
+  }
+  async function play(seconds=0,resuming=false) {
+    if(!row() || Reader.active || backgrounded || document.hidden)return;
+    const offset=resuming && route==="speech"?spokenAt:0;
+    Reader.silence();Reader.preparePlayback();gapLeft=0;
     if(!player)prime();
     flushNote();
     clearInterval(timer);
     stopSource();
-    const turn=++generation;
+    const turn=++generation,card=row(),part=scope,v=voice,m=clip();
     player.onended=player.ontimeupdate=player.onpause=player.onerror=player.onloadedmetadata=null;
     player.pause();
     mode="loading";message="";seek=seconds;lastSaved=-1;
+    route="";localLabel="";playedDuration=0;spokenAt=0;
     refreshPlayer();
+    const plan=Reader.todayAudio(card,part,v);
+    const atHome=store.homeAvailable && navigator.connection?.type!=="cellular";
+    // The play gesture is also the speech gesture. Never wait for a missing
+    // home service or a synthetic timer before starting a local voice.
+    if(!store.has(m) && atHome && (m?.state==="onDemand" || m?.state==="failed"))
+      store.ensure(card,part,v).catch(()=>{});
+    let data;
     try {
-      const data=await store.ensure(row(),scope,voice);
-      if(turn!==generation||!active)return;
-      if(preferBuffer&&clip().duration<=180)return buffered(turn,data,seconds);
+      if(store.has(m))data=await store.ensure(card,part,v).catch(()=>null);
+      if(!current(turn))return;
+      if(!data && plan.possible){
+        const local=await plan.read().catch(()=>null);
+        if(!current(turn))return;
+        if(local){data=local.data;localLabel=local.label;route="cache";}
+      }
+      if(!data && (store.has(m) || atHome && m?.state==="ready")){
+        // Continue storing a slow verified download, but never replace a
+        // reading already under way or speak over the next item.
+        let timeout;
+        const requested=store.ensure(card,part,v).catch(()=>null);
+        try{
+          data=plan.canSpeak?await Promise.race([requested,
+            new Promise(resolve=>timeout=setTimeout(()=>resolve(null),1250))]):await requested;
+        }finally{clearTimeout(timeout);}
+      }
+      if(!current(turn))return;
+      if(!data)return useSpeech(turn,plan,offset);
+      if(!route){route="recording";playedDuration=m?.duration||0;}
+      refreshPlayer();
+      if(preferBuffer && knownDuration()<=180)return buffered(turn,data,seconds);
       release();
-      blobUrl=URL.createObjectURL(new Blob([data],{type:"audio/mpeg"}));
+      const wav=new Uint8Array(data,0,Math.min(4,data.byteLength)).join()==="82,73,70,70";
+      blobUrl=URL.createObjectURL(new Blob([data],{type:wav?"audio/wav":"audio/mpeg"}));
       let recovering=false;
       const recover=()=>{
-        if(turn!==generation||recovering||!active)return;
+        if(!current(turn)||recovering)return;
         recovering=true;
         buffered(turn,data,seconds);
       };
       player.onloadedmetadata=()=>{
-        if(turn!==generation)return;
-        if(seconds>0 && seconds<player.duration-.08) player.currentTime=seconds;
+        if(!current(turn))return;
+        if(route==="cache" && Number.isFinite(player.duration))playedDuration=player.duration;
+        if(seconds>0 && seconds<player.duration-.08)player.currentTime=seconds;
         timeline();
       };
       player.ontimeupdate=()=>advance(turn);
       player.onended=()=>{
-        if(turn!==generation || !active)return;
-        if(player.currentTime+.12<clip().duration || player.duration+.12<clip().duration)return recover();
+        if(!current(turn))return;
+        if(!knownDuration() || player.currentTime+.12<knownDuration() || player.duration+.12<knownDuration())return recover();
         remember(0);gapStart();
       };
       player.onpause=()=>{
-        if(turn!==generation||player.ended||mode!=="playing"||!player.paused)return;
+        if(!current(turn)||player.ended||mode!=="playing"||!player.paused)return;
         mode="paused";remember(player.currentTime);refreshPlayer();
       };
       player.onerror=recover;
       player.src=blobUrl;
       try{await player.play();}
       catch(err){if(recovering)return;if(err.name==="NotSupportedError")return recover();throw err;}
-      if(turn!==generation||!active||recovering||mode==="gap")return;
+      if(!current(turn)||recovering||mode==="gap")return;
       mode="playing";
       remember(seconds);refreshPlayer();
     } catch(e) {
-      if(turn!==generation||!active)return;
-      mode="idle";message=e.name==="NotAllowedError"?"请轻点播放继续":shortError(e);
-      if(!store.has(clip()) && !store.homeAvailable && /未下载|Mac 正在准备|暂时连不上 Mac|尚未配对/.test(message)){
-        message=Reader.canReadLocally && LessonSchema.ranges(row()[scope]).length>=2?
-          "专用声音未下载，可点上方「系统朗读」":"专用声音未下载，连接 Mac 后可补齐";
+      if(!current(turn))return;
+      if(e.name==="NotAllowedError" && data){
+        mode="idle";message="请轻点播放继续";refreshPlayer();return;
       }
-      refreshPlayer();
+      return useSpeech(turn,plan,offset,!!data);
     }
   }
   function pause() {
     if(!listening())return;
     if(mode==="gap")gapLeft=Math.max(1,endAt-Date.now());
-    const position=mode==="playing"?elapsed():mode==="loading"?seek:0;
+    const position=route==="speech"?0:mode==="playing"?elapsed():mode==="loading"?seek:0;
     ++generation;
+    if(route==="speech")Reader.silence();
     stopSource();
     player.pause();clearInterval(timer);
     mode="paused";message="";remember(position);refreshPlayer();
@@ -622,7 +710,8 @@
   }
   function connection() {
     return `<section class="panel" id="private-panel">
-      <h3>SpeakFlow 私人收藏</h3>
+      <h3>今日收藏 · SpeakFlow</h3>
+      <div id="private-voices"></div>
       <div class="t-between"><span class="t-strong">精读方式</span>
         <button class="t-link" id="pref-guess" data-action="guess" aria-pressed="${guessing()}">${guessing()?"先猜再看":"双语显示"} ${Reader.icon("refresh",14)}</button></div>
       <a class="t-link" href="./phones/credits.html" target="_blank" rel="noopener noreferrer">词典与示范音来源</a>
@@ -631,7 +720,7 @@
       <div class="t-muted" id="private-status" role="status">${esc(store.status)}</div>
       <div class="t-between"><span class="t-muted" id="private-count"></span>
         <button class="t-link" data-action="import" id="t-pack">导入离线包</button></div>
-      ${store.paired?`<div class="t-buttons"><button class="btn small" data-action="sync" id="private-sync">同步收藏</button>
+      ${store.paired?`<div class="t-buttons"><button class="btn small" data-action="sync" id="private-sync">从 Mac 接收</button>
         <button class="btn small" id="private-pause" data-action="pause-download">${store.paused?"继续下载":"暂停下载"}</button></div>`:""}
       <div class="t-between t-storage"><span id="private-bytes"></span>
         <button class="t-link" data-action="clear" id="private-clear">清理音频</button></div>
@@ -641,10 +730,17 @@
   function updateSettings() {
     if(!by("private-panel"))return;
     by("t-device").textContent=store.paired?"已配对 · "+new URL(store.host).hostname:"未配对";
-    by("private-status").textContent=store.status+(store.lastSync?" · "+day(store.lastSync)+" "+timeText(store.lastSync):"");
-    by("private-count").textContent=store.list().length+" 条私人收藏";
+    by("private-status").textContent=store.status+(store.lastSync?" · 上次接收 "+day(store.lastSync)+" "+timeText(store.lastSync):"");
+    const items=store.list(),nToday=availability(rowsFor(todayStr()));
+    const total=availability(items);
+    by("private-count").textContent=items.length+" 条私人收藏";
+    const label=nToday.count?"今日录音已存 "+nToday.saved+" / "+nToday.count+" 份":
+      total.count?"收藏录音已存 "+total.saved+" / "+total.count+" 份":"收藏录音";
+    by("private-voices").innerHTML=label+"<small>"+
+      (nToday.count && nToday.count===nToday.saved?"今天的录音都能离线听。":
+        "在家连上 Mac 后自动接收。缺录音时，播放键会尝试用手机朗读。")+"</small>";
     const n=store.usage();
-    by("private-bytes").textContent="离线音频 · "+(n>1048576?(n/1048576).toFixed(1)+" MB":Math.ceil(n/1024)+" KB");
+    by("private-bytes").textContent="收藏与精读录音 · "+(n>1048576?(n/1048576).toFixed(1)+" MB":Math.ceil(n/1024)+" KB");
     by("private-clear").disabled=n===0||store.busy;
     if(by("private-sync"))by("private-sync").disabled=store.busy;
     if(by("private-pause"))by("private-pause").textContent=store.paused?"继续下载":"暂停下载";
@@ -718,7 +814,7 @@
       case "next":return move(1);
       case "prev":return move(-1);
       case "again":prime();return play();
-      case "play":if(listening())pause();else if(gapLeft){Reader.silence();gapStart();}else{prime();await play(seek);}return;
+      case "play":if(listening())pause();else if(gapLeft){Reader.silence();gapStart();}else{prime();await play(seek,mode==="paused");}return;
       case "scope":
         if(!row()?.[value])return;
         stop(false);scope=value;render();prime();remember(0);return play();
@@ -758,7 +854,7 @@
         try {
           if(owner.saved) {
             const missing=await store.pin(card);
-            if(row()?.id===card.id) message=missing?"已保存可用声音，其余待 Mac 补齐":"已保存到这台设备";
+            if(row()?.id===card.id) message=missing||!clips(card).length?"已标记保留，连上 Mac 后补齐录音":"已保存到这台设备";
             navigator.storage?.persist?.().catch(()=>{});
           } else {await store.trim();if(row()?.id===card.id)message="已取消长期保存";}
         } finally {if(active&&row()?.id===card.id)render();}
@@ -814,7 +910,8 @@
   window.addEventListener("pagehide",hidden);
   window.addEventListener("pageshow",e=>{if(e.persisted)foreground();});
   window.addEventListener("online",()=>foreground(true));
-  window.addEventListener("offline",()=>{if(by("t-status"))by("t-status").textContent="离线中，可听已下载的声音";});
+  window.addEventListener("offline",refreshPlayer);
+  window.speechSynthesis?.addEventListener?.("voiceschanged",refreshPlayer);
   document.addEventListener("visibilitychange",()=>document.hidden?hidden():foreground(true));
   window.Today={start,home,open,leave,connection,settingsReady,backup,restore,undo,
     get active(){return active;},get state(){return mode;}};

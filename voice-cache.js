@@ -25,7 +25,7 @@
     el("count").textContent=batch ? "核验中 "+batch.done+" / "+list.length :
       "已缓存 "+available+" / "+list.length;
     el("note").textContent=message || (batch ? "请保持页面打开。已保存的发音可断网播放。" :
-      !list.length ? "还没有这组发音，请联网同步词表后重开。" :
+      !list.length ? "还没有这组发音，请联网后点下方的「检查更新」。" :
       bytes ? "仅下载缺少的发音，建议使用 Wi-Fi。中断后可继续。" :
       "已缓存当前词表的发音。词表更新后可回这里补齐。");
   }
@@ -99,6 +99,7 @@
     panel=target;
     panel.innerHTML=`
       <h3>词库离线发音</h3>
+      <p class="t-muted">这里下载单词本和词网的发音。「今日收藏」的录音在下方单独显示。</p>
       <div class="setting t-gap" style="justify-content:space-between;border:none;padding:0 0 8px">
         <select id="voice-save-choice" aria-label="选择要离线保存的发音">
           <option value="all">全部三种</option>
@@ -122,7 +123,7 @@
           && Number.isSafeInteger(info.bytes) && info.bytes>0)
         files.push({...info,url:new URL("audio/"+key+".mp3?h="+info.sha256,root).href});
     }
-    if (!files.length) return show("三种发音清单尚未就绪，请联网同步词表后重开。");
+    if (!files.length) return show("暂时没有词库发音清单，请联网后点下方的「检查更新」。");
     if (data.transient) return show("词表尚未存入设备，请检查可用空间后重开。");
     try {
       const storage=await caches.open(name);

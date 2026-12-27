@@ -286,7 +286,10 @@
     const pending=(async()=>{
       if (sizes.has(hash)) {
         try {return await verified(await get("media",hash),hash,clip.bytes);}
-        catch {await remove([hash]);}
+        catch {
+          await remove([hash]);
+          if(!reachable || paused || navigator.onLine===false)throw Error("这条录音需要重新接收");
+        }
       }
       require(device && navigator.onLine!==false,"这条声音尚未下载，连接 Mac 后再试");
       const data=await verified(await signed("/v1/sound",{sha256:hash}),hash,clip.bytes);
@@ -319,15 +322,32 @@
     })().finally(()=>{loadingMedia=null;});
     return loadingMedia;
   }
-  async function sync(force=false) {
+  // A voice can finish after the first incremental fetch. Only look for a
+  // bounded number of updates for work the Mac is already doing. No synthesis
+  // is requested by this check. Leave stopped on pause, offline or tab hide.
+  let followUp;
+  function waitingForAudio(){
+    return list().some(r=>(pinned(r) || recent(r) && r.starredAt>clearedAt) &&
+      SCOPES.some(k=>VOICES.some(v=>r.audio[k]?.[v]?.state==="waiting")));
+  }
+  function checkLater(attempt=0){
+    clearTimeout(followUp);
+    const delay=[2400,4200,7000,11000,16000,24000][attempt];
+    if(!delay || !device || !reachable || paused || document.hidden || navigator.onLine===false)return;
+    followUp=setTimeout(()=>{
+      if(device && reachable && !paused && !document.hidden && navigator.onLine!==false)
+        sync(true,attempt+1).catch(()=>{});
+    },delay);
+  }
+  async function sync(force=false,attempt=0) {
     await open();
     if (syncing) return syncing;
     if (!device || (!force && (document.hidden || Date.now()-lastAttempt<15000))) return false;
+    clearTimeout(followUp);
     lastAttempt=Date.now();
     syncing=(async()=>{
       // Internet reachability does not imply a route to the private Mac.
-      reachable=false;
-      if (navigator.onLine===false) {info("离线中，可听已下载的声音");return false;}
+      if (navigator.onLine===false) {reachable=false;info("离线中，可听已下载的声音");return false;}
       info("正在连接 Mac…");
       try {
         do {
@@ -340,13 +360,17 @@
         await trim(keep);
         info("收藏已更新，正在检查音频…");
         await fill(keep);
-        info(document.hidden ? "回到前台继续下载" : paused ? "已暂停下载" : "已与 Mac 同步");
+        const waiting=waitingForAudio();
+        info(document.hidden ? "回到前台继续下载" : paused ? "已暂停下载" :
+          waiting ? "Mac 正在准备录音，完成后自动接收" : "已与 Mac 同步");
+        if(waiting)checkLater(attempt);
         return true;
       } catch(error) {
         reachable=false;
         info(error.name==="QuotaExceededError" ? "储存空间不足，原记录已保留" :
           error.message?.includes("授权") ? "配对已失效，请解除后重新配对" :
-          "同步未完成，已保留本机内容");
+          ["TypeError","NetworkError","AbortError"].includes(error.name) ?
+          "暂时连不上 Mac，回到家庭网络后会再试" : "接收未完成，已有收藏和录音不变");
         return false;
       }
     })().finally(()=>{syncing=null;changes();});
@@ -395,19 +419,23 @@
     require(device && navigator.onLine!==false,"这条声音尚未下载，连接 Mac 后再试");
     if (clip?.state==="onDemand" || clip?.state==="failed") {
       await signed("/v1/request",{id:row.id,scope,voice});
-      throw Error("已请 Mac 准备这条声音，稍后点同步");
+      checkLater();
+      throw Error("Mac 正在准备这条录音");
     }
-    throw Error("Mac 正在准备这条声音，稍后点同步");
+    throw Error("Mac 正在准备这条录音");
   }
   async function pin(row) {
     let missing=0;
     for(const scope of SCOPES) for(const [voice,m] of Object.entries(row.audio[scope])) {
+      if(sizes.has(m.sha256))continue;
+      if(!device || !reachable || paused || navigator.onLine===false){missing++;continue;}
       if(m.state==="ready") await download(m);
       else {
         missing++;
         if (device && ["onDemand","failed"].includes(m.state)) await signed("/v1/request",{id:row.id,scope,voice});
       }
     }
+    if(missing)checkLater();
     return missing;
   }
   // Isolated audio never goes through the public URL or CacheStorage. Keep DB
@@ -495,6 +523,6 @@
     get lastSync(){return lastSync;},get status(){return state;},get busy(){return !!syncing;},
     get fault(){return fault;},get paused(){return paused;},
     async clear() {mediaEpoch++;await clearStudy();await remove([...sizes.keys()],Date.now());},
-    pause(flag) {paused=flag;if (paused) {mediaEpoch++;info("已暂停下载");} else sync(true);}
+    pause(flag) {paused=flag;if (paused) {clearTimeout(followUp);mediaEpoch++;info("已暂停下载");} else sync(true);}
   };
 })();
