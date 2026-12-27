@@ -3,11 +3,12 @@
 (() => {
   "use strict";
   const APP_PAGE="https://huohuostudio-hermes.github.io/huohuo-words/";
-  const MAX_CALLS=3,MAX_COST=100000; // Lifetime of this installation, integer micro-yuan.
   const configured=window.isSecureContext && window.top===window && new URL("./",location.href).href===APP_PAGE;
   const S=LessonSchema,model=LessonProvider,enc=new TextEncoder();
   const name="huohuo-lessons-v1:"+new URL("./",location.href).pathname;
   const jobs=new Map(),active=new Set(),meterKey="direct-use-v1";
+  // Keep the same IndexedDB, key name and APP_PAGE across in-place updates.
+  // The release test opens an existing 3.6.0 vault and uses it after a restart.
   const credentialKey="deepseek-device-v1";
   let db,opening,theme="studio",fault=false,epoch=0,savedId="",showing=false;
   const fresh=()=>({calls:0,input:0,output:0,estimate:0,reserved:0,halted:false});
@@ -15,10 +16,10 @@
   const messages={
     offline:"当前离线。已有内容可以继续看，联网后再试。",timeout:"等得太久了，这次可能已计费。需要时可手动重试。",
     network:"暂时连不上 DeepSeek。请检查网络，再手动重试。",authorization:"DeepSeek 没有接受这把密钥。请检查是否填对或已经失效。",
-    budget:"本机试用已到上限或剩余额度不够，已有内容可以继续看。",limited:"DeepSeek 暂时限制了请求，请稍后手动重试。",
+    limited:"DeepSeek 暂时限制了请求，请稍后手动重试。",
     balance:"DeepSeek 余额不足，已停止本次拓展。",upstream:"DeepSeek 暂时不可用，请稍后手动重试。",
     format:"回复不完整或用法未通过检查，保留已有内容。",invalid:"这段内容暂时无法解析。可以试试其中一个词。",
-    meter:"没有收到完整用量，已保留这次的预估额度。",service:"请从原来的火火英语库图标打开。",model:"这把密钥暂时不能使用当前模型。",
+    meter:"DeepSeek 没有返回完整用量，这次费用未计入估算。",service:"请从原来的火火英语库图标打开。",model:"这把密钥暂时不能使用当前模型。",
     disabled:"在线拓展已停用。",storage:"无法使用本机储存，为避免重复计费，已暂停新请求。",changed:"页面已切换，本次未发送。",
     duplicate:"这一组与已有例句重复，原内容已保留。",code:"请填写 DeepSeek 专用 API 密钥。",
     locked:"本机用量记录异常，已暂停新请求。原有内容不受影响。",
@@ -46,13 +47,12 @@
   }
   const usable=m=>m && ["calls","input","output","estimate","reserved"].every(k=>
     Number.isSafeInteger(m[k])&&m[k]>=0) && typeof m.halted==="boolean";
-  const capped=m=>m.halted || m.calls>=MAX_CALLS || m.estimate+m.reserved>=MAX_COST;
   async function sync(){
     const [p,m,record]=await Promise.all([get("state","theme"),get("state",meterKey),
       configured?get("state",credentialKey):null]);
     savedId=record?.id||"";
     theme=p==="daily"?"daily":"studio";
-    meter=m===undefined?fresh():usable(m)?m:{...fresh(),halted:true};
+    meter=m===undefined?fresh():usable(m)?m:null;
   }
   function init(){
     if(!opening)opening=(async()=>{
@@ -92,9 +92,9 @@
       return value;
     }catch{throw Error("vault");}
   }
-  // Read and reserve in ONE durable read/write transaction, including across tabs.
-  // Never wait for the model before counting the attempt. A crash or uncertain
-  // timeout leaves the entire upper estimate reserved, even after clearing cache.
+  // Usage is informational only. Keep the v1 fields for old .hhfull backups.
+  // Track in-flight requests atomically across tabs. After an interruption
+  // a nonzero reserved value marks incomplete accounting, never a spending cap.
   async function account(amount,result){
     let next,reason="";
     await write((state,_,tx)=>{
@@ -103,7 +103,6 @@
         const m=r.result===undefined?fresh():r.result;
         if(!usable(m)){reason="locked";tx.abort();return;}
         if(!result){
-          if(capped(m)||m.estimate+m.reserved+amount>MAX_COST){reason="budget";tx.abort();return;}
           m.calls++;m.reserved+=amount;
         }else{
           if(m.reserved<amount){reason="locked";tx.abort();return;}
@@ -111,9 +110,10 @@
           if(Number.isSafeInteger(result.charge)&&result.charge>=0){
             m.reserved-=amount;
             m.estimate+=result.charge;m.input+=result.input||0;m.output+=result.output||0;
-            if(result.charge>amount)m.halted=true;
           }
         }
+        m.halted=false; // Retire the old trial flag even for previously stopped installs.
+        if(!usable(m)){reason="locked";tx.abort();return;}
         next=m;state.put(m,meterKey);
       };
     }).catch(()=>{throw Error(reason||"storage");});
@@ -145,7 +145,7 @@
   async function send(q,valid){
     check(valid);
     const amount=model.ceiling(q);
-    require(Number.isSafeInteger(amount)&&amount>0&&amount<=MAX_COST,"budget");
+    require(Number.isSafeInteger(amount)&&amount>0,"meter");
     const expected=savedId;
     await account(amount);
     let secret;
@@ -232,14 +232,12 @@
 
   const control=(act,text,c="")=>'<button type="button" class="l-control '+c+'" data-learn="'+act+'">'+text+'</button>';
   const money=n=>"¥"+(n/1000000).toFixed(4).replace(/(\.\d\d)00$/,"$1");
-  const trial=()=>MAX_CALLS+' 次或 '+money(MAX_COST)+'，先到即停';
   function consent(inCard=false){
     if(fault)return '<p class="s-foot">'+messages.storage+'</p>';
     if(!configured)return '<p class="s-foot l-off">预览中不接收密钥。请在原图标里使用 DeepSeek。</p>';
-    if(capped(meter))return '<p class="s-foot l-off">'+messages.budget+'</p>';
-    return '<div class="l-consent"><p>仅主动拓展时发送选词、短句或义项和例句偏好给 DeepSeek。按量计费，本机试用 '+trial()+'。查词和发音免费。</p>'+
+    return '<div class="l-consent"><p>仅主动拓展时发送选词、短句或义项和例句偏好给 DeepSeek。DeepSeek 按量计费，英语库不限制使用次数和金额。查词和发音免费。</p>'+
       '<label>DeepSeek API 密钥<input class="l-code" type="password" name="deepseek" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="132" placeholder="粘贴或用 iPhone「密码」填入"></label>'+
-      '<small>加密保存在本机，下次自动使用。可在设置中移除。</small>'+
+      '<small>加密保存在本机，重开和更新后自动沿用。可在设置中移除。</small>'+
       control(inCard?"allow":"enable",inCard?"保存并拓展":"保存并启用","l-primary")+'</div>';
   }
   const panel=()=>'<section class="panel" id="learning-panel"><h3>语境拓展</h3><div id="l-settings"></div></section>';
@@ -250,15 +248,17 @@
     let index;
     if(!fault)try{await sync();index=await get("state","index");}catch{fault=true;}
     if(!box.isConnected)return;
-    const usage=!fault && configured?'<div class="l-meter"><strong>本机试用</strong><span>'+meter.calls+' / '+MAX_CALLS+' 次</span>'+
-      '<span>估算 '+money(meter.estimate)+'</span><span>上限 '+money(MAX_COST)+'</span></div>'+
-      '<p class="t-muted">'+(meter.reserved?'预留 '+money(meter.reserved)+'。':"")+
-      (capped(meter)?'已停止新增调用。':"")+'输入 '+meter.input+' · 输出 '+meter.output+' tokens。仅统计本机，实际费用以 DeepSeek 账单为准。</p>':"";
+    const usage=fault || !configured?"":!meter?'<p class="t-muted">'+messages.locked+'</p>':
+      '<div class="l-meter"><strong>本机用量</strong><span>累计 '+meter.calls+' 次</span>'+
+      '<span>按量计费</span><span>估算 '+money(meter.estimate)+'</span></div>'+
+      '<p class="t-muted">输入 '+meter.input+' · 输出 '+meter.output+' tokens。'+
+      (meter.reserved?'部分请求的费用尚未计入。':"")+'英语库不限制使用次数和金额，实际费用以 DeepSeek 账单为准。</p>';
     const count=(index||[]).reduce((n,x)=>n+x.count,0);
     box.innerHTML='<div class="t-between"><span class="t-strong">DeepSeek · '+(enabled()?"已保存到本机":!configured?"本机预览":"未启用")+'</span>'+
-      (configured&&!fault&&!capped(meter)?control("consent",showing?"收起":enabled()?"更换密钥":"启用"):"")+'</div>'+
+      (configured&&!fault?control("consent",showing?"收起":enabled()?"更换密钥":"启用"):"")+'</div>'+
       (!configured || fault || showing?consent():"")+
-      (enabled()?'<div class="t-between">'+control("test","检测连接")+control("pause","移除密钥")+'</div>':"")+usage+
+      (enabled()?'<p class="t-muted">重开和更新后自动沿用这把密钥。</p>'+
+        '<div class="t-between">'+control("test","检测连接")+control("pause","移除密钥")+'</div>':"")+usage+
       (configured?'<div class="t-between"><span>例句偏好</span><select class="l-theme" aria-label="例句偏好"><option value="studio">音乐与录音</option><option value="daily" '+(theme==="daily"?"selected":"")+'>日常生活</option></select></div>':"")+
       '<div class="t-between"><span class="t-muted">本机缓存 · '+count+' 份</span>'+(count?control("clear","清理缓存"):"")+'</div>'+
       '<p role="status" class="t-muted" id="l-notice">'+esc(note)+'</p>';
@@ -275,7 +275,6 @@
       await init();await sync();
       const record=await seal(value);
       require(valid() && !document.hidden && token===epoch,"changed");
-      require(!capped(meter),"budget");
       await write(state=>state.put(record,credentialKey)).catch(()=>{throw Error("vault");});
       changes?.postMessage("changed");
       require(await credential(record.id)===value,"vault");

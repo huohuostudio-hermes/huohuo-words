@@ -2887,10 +2887,10 @@ function setDailyInput(v){
 function exportData(){return Today.backup();}
 function importData(){return Today.restore();}
 function updateApp(btn){return AppUpdates.manual(btn);}
-const APP_VERSION="3.6.0";
+const APP_VERSION="3.6.1";
 const APP_NOTES=[
-  "在旧图标里做完整备份，换到新图标后恢复进度、收藏和已下载的发音。",
-  "Mac 需重新配对，API 密钥需重新填写。核对完成前请保留旧图标。"
+  "语境拓展取消本机次数和金额上限。主动拓展时由 DeepSeek 按量计费。",
+  "从当前图标更新，已保存的密钥会自动沿用，无需重新填写。"
 ];
 function renderNotes(notes){
   const arr=(notes||[]).filter(n=>n);
