@@ -1,16 +1,15 @@
 {
-  "v": "3.5.0",
+  "v": "3.5.1",
   "notes": [
-    "我的收集只留播放和暂停。左滑下一条，右滑上一条。",
-    "点词发音不再长等 Mac。语境拓展密钥加密保存在本机，重开自动使用。"
+    "主屏幕图标换成了 SpeakFlow 蓝紫原版。请保留现有入口和网站数据。"
   ],
   "worker": "845f1c07c794620767a7b6f17a518e40dfaa72de3a657a5407a8fea1a03d7a9f",
   "files": {
-    "index.html": "240d4dff09f8d9217d2e4ca791a989a6df0382a5a6181db6092740eccb4981b2",
-    "manifest.json": "98f49c0931eb61e1da92a73c1397e13a44247918db5a2b28c06347737cb20a2f",
-    "icon-180.png": "e7efa14dfacad5fa6b373706567b0ce4f7af992240fc4d673375d8259e6b7f30",
-    "icon-192.png": "f156d46067c0b504ead084fff9d24b563bb44d0b1755618c1900790395e08908",
-    "icon-512.png": "6a54c55f15009c128f3ed2a56c49a670f5e9664ef906a0067dabebcfdaaba672",
+    "index.html": "ef878a180be1b38fe117603176aeff937169e0021f755e704215f7a4c4e2794c",
+    "manifest.json": "2dc41218c0fd9c11b2e23f9ba9b0040383cb46a0ceab19bca0e95204c1ce3421",
+    "icon-180.png": "509ad5ab45d9f764e7fad05e534ce08eb402362afd10b481125633d27452aa1f",
+    "icon-192.png": "30fae5484a88f154cc9ffe5f0f54aa50b590426d71de76de565ebb89022f725e",
+    "icon-512.png": "c27c331330489a18c61402e81648060d1de62af6a2b1de5f6efcb9fcb92a0124",
     "public-data.js": "1476f34c09f14539b28bdd05a5cab86ed6bc62dc383f8406637b32ce69dee962",
     "progress.js": "0121e9bc30390358ee6c83eba78308c278480f8e0770a63f455653e6b24f17bf",
     "private-store.js": "5079cd109c558799bd559b69a0a63bc8d220da6934e521ebc9e95a34d72a4057",
