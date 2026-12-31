@@ -13,6 +13,7 @@
     keep:'<path d="M4 15v5h16v-5M12 3v13m-5-5 5 5 5-5"/>',
     check:'<path d="m4 12 5 5L20 6"/>',
     sound:'<path d="M3 10v4m4-8v12m5-15v18m5-15v12m4-8v4"/>',
+    loop:'<path d="m16 2 3 3-3 3M19 5H7a4 4 0 0 0-4 4v3m5 10-3-3 3-3m-3 3h12a4 4 0 0 0 4-4v-3M10 10l2-1v6"/>',
     note:'<path d="M5 4h10l4 4v12H5zM9 10h5m-5 4h5"/>'
   };
   const icon=(name,size=21)=>`<svg aria-hidden="true" width="${size}" height="${size}" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${icons[name]}</svg>`;
@@ -37,13 +38,18 @@
   let player, blobUrl, generation=0, mode="idle", message="", seek=0, lastSaved=-1;
   let audioContext, source, sourceBegan=0, sourceTick, preferBuffer=false;
   let route="",localLabel="",spokenAt=0,playedDuration=0;
+  // A loop belongs to the displayed card only. Its clock and selected words
+  // never become a cross-day bookmark, a study record or a backup field.
+  let loop=null,selection=null,selectionPress=null;
+  const requested=new WeakMap();
+  let clipAllowed=true,correction=null;
   const clips=r=>Object.values(r.audio).flatMap(map=>Object.values(map));
   function availability(items){
     const audio=items.flatMap(clips);
     return {count:audio.length,saved:audio.filter(store.has).length,
       pending:audio.filter(m=>m.state==="waiting").length};
   }
-  const knownDuration=()=>route==="cache"?playedDuration:route==="speech"?0:playedDuration || clip()?.duration || 0;
+  const knownDuration=()=>route==="cache"?playedDuration:route==="speech" || loop?.segment || !clipAllowed?0:playedDuration || clip()?.duration || 0;
   const elapsed=()=>route==="speech"?0:source?Math.max(0,Math.min(source.buffer.duration,audioContext.currentTime-sourceBegan)):player?.currentTime||0;
   function stopSource() {
     clearInterval(sourceTick);
@@ -100,7 +106,10 @@
         render();
       } else if (old && row() && !by("t-note")?.matches(":focus")) {
         if (old.revision!==row().revision) {
-          if (old.text!==row().text || old.sentence!==row().sentence){Reader.silence();stop(false);}
+          if (old.text!==row().text || old.sentence!==row().sentence){
+            Reader.silence();stop(false);
+            if(!row()[scope])scope="text";
+          }
           render();
         } else refreshPlayer();
       }
@@ -145,28 +154,37 @@
     player.play()?.catch(()=>{});
   }
   function release() {
-    if (blobUrl) URL.revokeObjectURL(blobUrl);
+    if(!blobUrl)return;
+    // A speech fallback can start before the gesture-unlock WAV has even
+    // been fetched. Detach it first so the browser never loads a revoked URL.
+    if(player?.getAttribute("src")===blobUrl){
+      player.removeAttribute("src");
+      player.load();
+    }
+    URL.revokeObjectURL(blobUrl);
     blobUrl=null;
   }
   function remember(seconds=seek) {
     if (!row() || !active) return;
     seek=Number.isFinite(seconds)?Math.max(0,seconds):0;
+    if(loop)return;
     // Older clients validate this field on restore. Only the ID selects a row.
     prefs().position={id:row().id,date:day(row().starredAt),scope,seconds:seek,voice};
     save();
   }
-  function stop(persist=true) {
+  function stop(persist=true,keepLoop=false) {
     if(persist && row() && active && (mode==="playing"||mode==="paused"))
       remember(mode==="playing"?elapsed():seek);
     generation++;
-    if(route==="speech" && !Reader.active)Reader.silence();
+    if(!Reader.active)Reader.silence();
+    clearSelection();
+    if(!keepLoop)loop=null;
+    clipAllowed=true;
     route="";localLabel="";spokenAt=0;playedDuration=0;
     stopSource();
     if(player) {
       player.ontimeupdate=player.onended=player.onerror=player.onloadedmetadata=player.onpause=null;
       player.pause();
-      player.removeAttribute("src");
-      player.load();
     }
     release();
     mode="idle"; seek=0; message="";
@@ -191,7 +209,9 @@
     idx=found>=0?found:0;
     scope=found>=0 && mark.scope==="sentence" && row()?.sentence?"sentence":"text";
     voice=preferredVoice();
-    seek=found>=0 && mark.voice===voice ? mark.seconds||0 : 0;
+    // A voice preference may have changed inside a temporary loop. Preserve
+    // the ordinary clock. Playback checks it against the actual new duration.
+    seek=found>=0 ? mark.seconds||0 : 0;
   }
   function enter(list) {
     leave();
@@ -240,28 +260,33 @@
   function freeze(){
     if(listening())pause();
     else if(mode!=="paused" && row()){mode="paused";message="";refreshPlayer();}
+    clearSelection();
   }
   function backToSource(){
     if(deferred && !browsing)refresh("data");
     deferred=false;
   }
   function translation(r) {
-    const text=r[scope],zh=scope==="sentence"?r.translation:r.meaning;
+    const text=r[scope],zh=scope==="sentence"?r.translation:correction?.meaning||r.meaning;
+    const original=correction && r.meaning?`<small>收藏时为「${esc(r.meaning)}」 ${esc(r.ipa)}</small>`:"";
     const hint=guessing() && !reveal?WordContext.hint(text):null;
+    const clue=h=>esc(text.slice(h.start,h.end))+" · "+esc(h.meaning);
     return `<div class="t-help">
       ${hint && hintLevel<2?`<button class="t-link" id="t-hint" data-action="hint">${Reader.icon("hint",16)} ${hintLevel?"看提示义":"提示"}</button>`:""}
       ${zh?`<button class="t-zh" id="t-zh" data-action="translation" aria-expanded="${reveal}">${reveal?"收起译文":"显示译文"}</button>`:""}
       ${LessonSchema.ranges(text).length>1?`<button class="t-link" data-study="analyze-today">拆解这句</button>`:""}
       <button class="t-link t-pref" id="t-guess" data-action="guess" aria-label="切换先猜再看与双语显示" aria-pressed="${guessing()}">${guessing()?"先猜再看":"双语显示"}${Reader.icon("refresh",13)}</button>
-    </div>${reveal && zh?`<div class="t-answer">${esc(zh)}</div>`:hint && hintLevel===2?`<div class="t-clue">${esc(text.slice(hint.start,hint.end))} · ${esc(hint.meaning)}</div>`:""}`;
+    </div>${reveal && zh?`<div class="t-answer">${esc(zh)}${original}</div>`:hint && hintLevel===2?`<div class="t-clue">${hint.contrast?"① "+clue(hint)+"　② "+clue(hint.contrast):clue(hint)}</div>`:""}`;
   }
   function updateCopy(){
     const text=row()[scope],en=by("t-english");
     const y=en.scrollTop;
+    clearSelection();
     en.innerHTML=Reader.words(text,-1,hintLevel && !reveal?WordContext.hint(text):null);
+    markSegment();
     en.scrollTop=y;
     by("t-translate").innerHTML=translation(row());
-    if(hintLevel && !reveal){
+    if(hintLevel && !reveal && !loop?.segment){
       const word=en.querySelector(".clue");
       if(word && en.scrollHeight>en.clientHeight)en.scrollTop=word.offsetTop-en.clientHeight/2;
     }
@@ -279,8 +304,11 @@
     const expanded=same && document.querySelector(".t-examples")?.open;
     const lineScroll=same?by("t-english")?.scrollTop:0;
     const noteOpen=same && by("t-note") && !by("t-note").hidden;
+    clearSelection();
     if(!same){viewKey=nextKey;hintLevel=0;reveal=!guessing();}
     Reader.set(r,scope,freeze,backToSource);
+    correction=scope==="text" && r.kind==="word" && Reader.wordCorrection?.(r);
+    if(correction)clipAllowed=false;
     const header=heading(listPosition?"library":"back",listPosition?"":`<button class="t-link" data-action="library" id="t-library">${icon("list",17)} 列表</button>`);
     const text=r[scope], observations=prefs().reviews?.[r.id]||{}, feedback=observations.feedback, tiny=text.length>100;
     const content=`<section id="t-player" class="t-player" aria-label="我的收集" aria-keyshortcuts="ArrowLeft ArrowRight">
@@ -289,14 +317,16 @@
       ${r.sentence?`<div class="t-scope">${["text","sentence"].map(k=>`<button data-action="scope" data-value="${k}" aria-pressed="${scope===k}">${k==="text"?kind[r.kind]:"原句"}</button>`).join("")}</div>`:""}
       <div class="t-copy">
         <div lang="en" id="t-english" class="${tiny?"is-long":text.length<16?"is-short":""}">${Reader.words(text,-1,hintLevel && !reveal?WordContext.hint(text):null)}</div>
-        ${r.ipa && scope==="text"?`<span class="t-ipa">${esc(r.ipa)}</span>`:""}
+        ${r.ipa && scope==="text"?`<span class="t-ipa">${correction?`/${esc(correction.ipa)}/ · 已按原句更正`:esc(r.ipa)}</span>`:""}
         <div id="t-translate">${translation(r)}</div>
       </div>
       <div class="t-voices" aria-label="选择发音">${voices.map(v=>`<button data-action="voice" data-value="${v}" id="voice-${v}" aria-pressed="${v===voice}"><i></i>${fmt(v)}</button>`).join("")}</div>
       <div class="t-muted t-availability" id="t-source"></div>
       <div id="s-outside" role="status"></div>
       <div class="t-controls">
+        <button id="t-selection" class="t-link" data-action="selection" hidden>${icon("sound",16)}循环听</button>
         <button id="t-play" class="t-main-button" data-action="play" aria-label="播放">${icon("play",28)}</button>
+        <button id="t-loop" class="t-link" data-action="loop" aria-pressed="false">${icon("loop",18)}<span>单句循环</span></button>
       </div>
       <div class="t-message" role="status" id="t-message"></div>
     </section>
@@ -311,27 +341,117 @@
     if(expanded && document.querySelector(".t-examples"))document.querySelector(".t-examples").open=true;
     if(noteOpen)by("t-note").hidden=false;
     if(lineScroll)by("t-english").scrollTop=lineScroll;
+    markSegment();
     updateQueue();
     refreshPlayer();
   }
   function updateQueue(){
     document.querySelector("#t-player .t-meta").textContent=`${idx+1} / ${rows.length} · ${kind[row().kind]}`;
   }
+  // Native selection supplies offsets in the same UTF-16 text used by Reader.
+  // Derive offsets from DOM ranges, never indexOf (a phrase can occur twice).
+  function selectedWords() {
+    const box=by("t-english"),sel=document.getSelection();
+    if(!box || !row() || Reader.active || sel?.rangeCount!==1 || sel.isCollapsed)return null;
+    const range=sel.getRangeAt(0);
+    if(!box.contains(range.commonAncestorContainer))return null;
+    const prefix=document.createRange();
+    prefix.selectNodeContents(box);
+    prefix.setEnd(range.startContainer,range.startOffset);
+    const a=prefix.toString().length,b=a+range.toString().length;
+    const sentence=row()[scope];
+    const words=LessonSchema.ranges(sentence).filter(m=>m.index<b && m.index+m[0].length>a);
+    if(words.length<2)return null;
+    const start=words[0].index,end=words.at(-1).index+words.at(-1)[0].length;
+    return {sentence,start,end,text:sentence.slice(start,end)};
+  }
+  function clearSelection(){
+    selection=selectionPress=null;
+    const b=by("t-selection");
+    if(b)b.hidden=true;
+    const box=by("t-english"),sel=document.getSelection();
+    if(box && sel?.rangeCount && box.contains(sel.anchorNode))sel.removeAllRanges();
+  }
+  function markSegment(){
+    const part=loop?.segment;
+    by("t-english")?.classList.toggle("has-segment",!!part);
+    for(const el of document.querySelectorAll("#t-english .s-token")){
+      const at=Number(el.dataset.start);
+      el.classList.toggle("t-selected",!!part && at>=part.start && at<part.end);
+    }
+  }
+  function selectionChanged(){
+    const b=by("t-selection");
+    if(!b || selectionPress)return;
+    selection=selectedWords();
+    b.hidden=!selection;
+    // Stop on the first long-pressed word, before a second handle is dragged.
+    // Otherwise a short recording could finish and replace the selection.
+    const sel=document.getSelection();
+    if(listening() && sel?.rangeCount && !sel.isCollapsed &&
+       by("t-english")?.contains(sel.getRangeAt(0).commonAncestorContainer))pause();
+  }
+  document.addEventListener("selectionchange",selectionChanged);
+  function beginLoop(segment=null){
+    if(!row() || Reader.active)return;
+    if(segment && !Reader.selectionAudio(segment.text,segment).canSpeak){
+      clearSelection();
+      message="本机没有可用的英语声音，仍可听整句";
+      refreshPlayer();return;
+    }
+    if(listening())pause();
+    const restore=loop?.restore || {scope,seek,spokenAt,route,voice};
+    const part=!segment && row().sentence?"sentence":scope;
+    stop(false);
+    loop={segment,restore};
+    if(scope!==part){
+      scope=part;
+      render();
+    } else markSegment();
+    prime();
+    return play();
+  }
+  function endLoop(){
+    const {segment,restore}=loop;
+    const resume=listening();
+    if(resume && !segment && scope===restore.scope){
+      // Finish the current pass normally, without restarting a playing sentence.
+      loop=null;
+      remember(mode==="playing"?elapsed():seek);
+      refreshPlayer();
+      return;
+    }
+    stop(false);
+    const changed=scope!==restore.scope;
+    scope=restore.scope;
+    seek=restore.seek;
+    if(restore.route==="speech" && restore.voice===voice){
+      route="speech";spokenAt=restore.spokenAt;
+    }
+    mode="paused";
+    if(changed)render();
+    else {markSegment();refreshPlayer();}
+    if(resume){prime();return play(seek,true);}
+  }
   function refreshPlayer() {
     if(!active || !row() || !by("t-player"))return;
     const m=clip();
     const original=m?.source==="original"?"当次发音":"重新合成";
     const output=by("t-source");
-    const prepared=store.has(m);
-    if(prepared && route==="speech" && mode!=="playing" && mode!=="loading"){
+    const prepared=clipAllowed && store.has(m);
+    if(prepared && !loop?.segment && route==="speech" && mode!=="playing" && mode!=="loading"){
       route="";spokenAt=0;
     }
     const inSpeech=route==="speech" && (mode==="playing" || mode==="loading" || mode==="paused" && !prepared);
     const system=inSpeech || !prepared && !localLabel && !(store.homeAvailable && m?.state==="ready");
-    output.dataset.local=String(system);
-    output.textContent=inSpeech?"系统朗读":localLabel || (prepared ? original+" · 已下载" :
-      m?.state==="ready" && store.homeAvailable?"正在接收 "+fmt(voice)+" 录音":
-      Reader.canReadLocally?"系统朗读":"本机暂无这条录音");
+    const loopButton=by("t-loop");
+    loopButton.setAttribute("aria-pressed",String(!!loop));
+    loopButton.querySelector("span").textContent=loop?"退出循环":"单句循环";
+    output.dataset.local=String(system || !!loop);
+    const sourceLabel=inSpeech?"系统朗读":localLabel || (prepared ? original+" · 已下载" :
+      clipAllowed && m?.state==="ready" && store.homeAvailable?"正在接收 "+fmt(voice)+" 录音":
+      !clipAllowed?"原录音读法待确认":Reader.canReadLocally?"系统朗读":"本机暂无这条录音");
+    output.textContent=loop?.segment?"选段朗读 · 本机英语":(loop?"单句循环 · ":"")+sourceLabel;
     const pin=by("t-pin"),status=availability([row()]);
     const keep=pinned(row().id),done=status.count>0 && status.count===status.saved;
     const pinText=keep?(done?"已保存":status.saved?"已存 "+status.saved+"/"+status.count:"待补齐"):"存离线";
@@ -344,18 +464,24 @@
       b.setAttribute("aria-pressed",String(v===voice));
       const saved=store.has(row().audio[scope]?.[v]);
       b.classList.toggle("cached",saved);
-      b.setAttribute("aria-label",fmt(v)+(saved?" 已下载":" 未下载"));
+      b.setAttribute("aria-label",(loop?.segment?"整句声线 ":"")+fmt(v)+(saved?" 已下载":" 未下载"));
     }
     const b=by("t-play");
-    b.setAttribute("aria-label",listening()?"暂停":seek>0?"继续播放":"播放");
+    b.setAttribute("aria-label",listening()?"暂停":seek>0||spokenAt>0?"继续播放":"播放");
     b.innerHTML=icon(listening()?"pause":"play",27);
     const statusLine=by("t-message");
     statusLine.classList.toggle("is-hint",!message);
-    const label=message || (rows.length>1?"左滑下一条 · 右滑上一条":"");
+    const label=message || (loop?.segment?"切换声线只影响整句":rows.length>1?"左滑下一条 · 右滑上一条":"");
     if(statusLine.textContent!==label)statusLine.textContent=label;
   }
-  function completed(turn) {
+  function completed(turn,take) {
     if(!current(turn))return;
+    if(loop){
+      // Only a natural end can hand an already-verified take directly to the
+      // next pass. Pause, voice, scope and navigation invalidate this turn.
+      const reuse=take?.card===row()?{...take,route,localLabel,playedDuration}:null;
+      return play(0,false,true,reuse);
+    }
     if(idx+1<rows.length)return move(1);
     ++generation;
     clearInterval(sourceTick);
@@ -377,8 +503,9 @@
   }
   // Some WebKit builds report ended at 1 ms despite a full duration at loadedmetadata.
   // Decode the same verified bytes locally. Never advance the queue on a false end.
-  async function buffered(turn,data,seconds) {
+  async function buffered(turn,data,seconds,decoded) {
     if(turn!==generation||!active)return;
+    const card=row();
     mode="loading";clearInterval(sourceTick);
     player.onended=player.ontimeupdate=player.onpause=player.onerror=player.onloadedmetadata=null;
     player.pause();
@@ -389,8 +516,8 @@
       if(!audioContext || audioContext.state==="closed")audioContext=new AudioAPI();
       if(audioContext.state!=="running")await bounded(audioContext.resume(),1500);
       if(!current(turn))return;
-      const buffer=await bounded(audioContext.decodeAudioData(data.slice(0)),3000);
-      if(turn!==generation||!active)return;
+      const buffer=decoded || await bounded(audioContext.decodeAudioData(data.slice(0)),3000);
+      if(!current(turn))return;
       if(knownDuration() && Math.abs(buffer.duration-knownDuration())>.25 || audioContext.state!=="running")throw Error();
       playedDuration=buffer.duration;
       const position=seconds>0&&seconds<buffer.duration-.06?seconds:0;
@@ -401,11 +528,12 @@
       sourceBegan=audioContext.currentTime-position;
       const started=performance.now();
       node.onended=()=>{
-        if(turn!==generation||source!==node||!active)return;
-        const full=elapsed()+.09>=buffer.duration && performance.now()-started+120>=(buffer.duration-position)*1000;
+        if(!current(turn)||source!==node)return;
+        const at=elapsed();
+        const full=at+.09>=buffer.duration && performance.now()-started+120>=(buffer.duration-position)*1000;
         stopSource();
-        if(!full){mode="paused";message="播放被中断，请点播放继续";refreshPlayer();return;}
-        completed(turn);
+        if(!full){mode="paused";remember(at);message="播放被中断，请点播放继续";refreshPlayer();return;}
+        completed(turn,{card,data,buffer});
       };
       node.start(0,position);
       preferBuffer=true;
@@ -420,7 +548,7 @@
         else advance(turn);
       },250);
     } catch {
-      if(turn!==generation||!active)return;
+      if(!current(turn))return;
       stopSource();preferBuffer=false;
       useSpeech(turn,Reader.todayAudio(row(),scope,voice),0,true);
     }
@@ -440,12 +568,16 @@
         mode="playing";remember(0);refreshPlayer();
       },
       boundary(at){if(valid())spokenAt=at;},
-      end(failed){
+      end(failed,interrupted){
         if(!valid())return;
+        if(interrupted){
+          mode="paused";message="朗读已暂停，请点播放继续";
+          refreshPlayer();return;
+        }
         spokenAt=0;
         if(failed){
           mode="idle";route="";
-          message="朗读没启动。请再点播放，或检查静音与媒体音量";
+          message="朗读已中断，请点播放重试";
           refreshPlayer();return;
         }
         completed(turn);
@@ -453,41 +585,51 @@
     });
     if(!available && valid()){
       mode="idle";route="";
-      message=broken?"录音播放中断，请再点播放":
+      message=loop?.segment?"本机英语声音不可用，可退出循环听整句":
+        broken?"录音播放中断，请再点播放":
         !Reader.canReadLocally?"本机没有可用的英语声音，回家后可接收录音":
         "这条读音还需确认，请听原句或回家接收录音";
       refreshPlayer();
     }
   }
-  async function play(seconds=0,resuming=false) {
+  async function play(seconds=0,resuming=false,repeat=false,reuse=null) {
     if(!row() || Reader.active || backgrounded || document.hidden)return;
     const offset=resuming && route==="speech"?spokenAt:0;
     Reader.silence();Reader.preparePlayback();
     if(!player)prime();
     flushNote();
     stopSource();
-    const turn=++generation,card=row(),part=scope,v=voice,m=clip();
+    const turn=++generation,card=row(),part=scope,v=voice,segment=loop?.segment;
     player.onended=player.ontimeupdate=player.onpause=player.onerror=player.onloadedmetadata=null;
     player.pause();
     mode="loading";message="";seek=seconds;lastSaved=-1;
-    route="";localLabel="";playedDuration=0;spokenAt=0;
-    refreshPlayer();
+    route=reuse?.route||"";localLabel=reuse?.localLabel||"";
+    playedDuration=reuse?.playedDuration||0;spokenAt=0;
     let plan;
-    try{plan=Reader.todayAudio(card,part,v);}
+    try{plan=segment?Reader.selectionAudio(segment.text,segment):Reader.todayAudio(card,part,v);}
     catch{mode="idle";message="无法准备这条发音，请重试";refreshPlayer();return;}
-    const atHome=store.homeAvailable && navigator.connection?.type!=="cellular";
+    clipAllowed=plan.safeClip!==false;
+    if(segment)return useSpeech(turn,plan,offset);
+    const m=clipAllowed?clip():null;
+    refreshPlayer();
+    const atHome=!repeat && navigator.onLine!==false && store.homeAvailable && navigator.connection?.type!=="cellular";
     // The play gesture is also the speech gesture. Never wait for a missing
     // home service or a synthetic timer before starting a local voice.
-    if(!store.has(m) && atHome && (m?.state==="onDemand" || m?.state==="failed"))
+    // The local Mac polls for a new clip after 2.4 s. A burst of taps or
+    // switching away and back must not enqueue the same request each time.
+    if(!store.has(m) && atHome && (m?.state==="onDemand" || m?.state==="failed") &&
+      !(requested.get(m)>performance.now())){
+      requested.set(m,performance.now()+10000);
       store.ensure(card,part,v).catch(()=>{});
-    let data;
+    }
+    let data=reuse?.data;
     try {
       // Share a single deadline across IndexedDB, local caches and a possible
       // download. A slow operation may finish caching, never start late audio.
       const deadline=performance.now()+(plan.canSpeak?1250:3500);
       const read=task=>bounded(task,deadline-performance.now()).catch(()=>null);
       const cached=store.has(m);
-      if(cached)data=await read(store.ensure(card,part,v));
+      if(!data && cached)data=await read(store.ensure(card,part,v));
       if(!current(turn))return;
       if(!data && plan.possible && performance.now()<deadline){
         const local=await read(plan.read());
@@ -500,10 +642,13 @@
       if(!data)return useSpeech(turn,plan,offset);
       if(!route){route="recording";playedDuration=m?.duration||0;}
       refreshPlayer();
-      if(preferBuffer && knownDuration()<=180)return buffered(turn,data,seconds);
-      release();
-      const wav=new Uint8Array(data,0,Math.min(4,data.byteLength)).join()==="82,73,70,70";
-      blobUrl=URL.createObjectURL(new Blob([data],{type:wav?"audio/wav":"audio/mpeg"}));
+      if(preferBuffer && knownDuration()<=180)return buffered(turn,data,seconds,reuse?.buffer);
+      const rewind=reuse && blobUrl && player.getAttribute("src")===blobUrl;
+      if(!rewind){
+        release();
+        const wav=new Uint8Array(data,0,Math.min(4,data.byteLength)).join()==="82,73,70,70";
+        blobUrl=URL.createObjectURL(new Blob([data],{type:wav?"audio/wav":"audio/mpeg"}));
+      }
       let recovering=false;
       const recover=(offset=seconds)=>{
         if(!current(turn)||recovering)return;
@@ -517,16 +662,17 @@
       };
       player.ontimeupdate=()=>advance(turn);
       player.onended=()=>{
-        if(!current(turn))return;
+        if(!current(turn) || !player.ended)return;
         if(!knownDuration() || player.currentTime+.12<knownDuration() || player.duration+.12<knownDuration())return recover();
-        completed(turn);
+        completed(turn,{card,data});
       };
       player.onpause=()=>{
         if(!current(turn)||player.ended||mode!=="playing"||!player.paused)return;
         pause();
       };
       player.onerror=()=>recover();
-      player.src=blobUrl;
+      if(rewind)player.currentTime=0;
+      else player.src=blobUrl;
       // Some media players neither reject play() nor advance the clock. Recover
       // from verified bytes at the last position, without waiting for an event.
       let tick=0,last=performance.now();
@@ -539,7 +685,7 @@
       catch(err){if(recovering)return;if(err.name==="NotSupportedError")return recover();throw err;}
       if(!current(turn)||recovering)return;
       mode="playing";
-      remember(seconds);refreshPlayer();
+      remember(seconds>0 && seconds<player.duration-.08?seconds:0);refreshPlayer();
     } catch(e) {
       if(!current(turn))return;
       clearInterval(sourceTick);
@@ -560,20 +706,45 @@
   }
   function move(step,manual=false) {
     if(idx+step<0 || idx+step>=rows.length)return;
+    const ordinaryScope=loop?.restore.scope || scope;
     flushNote();stop(false);fresh();
     if(manual)prime();
     idx+=step;
-    if(scope==="sentence" && !row().sentence)scope="text";
+    scope=ordinaryScope==="sentence" && row().sentence?"sentence":"text";
     voice=preferredVoice();
     render();remember(0);play();
   }
   // Keep taps on individual words native. Vertical movement and pinch gestures
   // belong to Safari, including the scrollable text of a long sentence.
-  let swipe,skipClick=false;
+  let swipe,skipClick=false,mouseToken=null;
+  function restoreMouseToken(){
+    if(mouseToken)mouseToken.setAttribute("tabindex","0");
+    mouseToken=null;
+  }
+  window.addEventListener("blur",restoreMouseToken);
   document.addEventListener("pointerdown",e=>{
+    restoreMouseToken();
     swipe=null;skipClick=false;
+    selectionPress=null;
     const card=e.target.closest("#t-player");
-    if(!card || !e.isPrimary || e.button!==0 || Reader.active)return;
+    if(!card || Reader.active)return;
+    if(e.target.closest("#t-selection") && e.button===0){
+      // iOS can omit pointerup for the selection handle, mark the next tap
+      // non-primary and collapse the range between mousedown and click.
+      selectionPress=selectedWords() || selection;
+      return;
+    }
+    if(!e.isPrimary || e.button!==0)return;
+    if(e.target.closest("#t-english")){
+      if(e.pointerType==="mouse"){
+        // Blink won't start a native mouse selection inside a focusable
+        // span. Keep every keyboard stop except the one under this press.
+        mouseToken=e.target.closest('.s-token[tabindex="0"]');
+        mouseToken?.removeAttribute("tabindex");
+        return;
+      }
+      if(!document.getSelection()?.isCollapsed)return;
+    }
     swipe={card,id:e.pointerId,x:e.clientX,y:e.clientY};
   },true);
   document.addEventListener("pointermove",e=>{
@@ -582,8 +753,25 @@
     if(Math.max(dx,dy)>10)skipClick=true;
     if(dy>12 && dy>=dx)swipe=null;
   },true);
-  document.addEventListener("pointercancel",()=>{swipe=null;},true);
+  document.addEventListener("pointercancel",()=>{
+    restoreMouseToken();
+    swipe=null;
+    if(selectionPress){selectionPress=null;selectionChanged();}
+  },true);
+  document.addEventListener("mousedown",e=>{
+    if(e.button===0 && e.target.closest("#t-selection")){
+      selectionPress=selectedWords() || selectionPress || selection;
+      e.preventDefault();
+    }
+  },true);
   document.addEventListener("pointerup",e=>{
+    restoreMouseToken();
+    if(selectionPress){
+      // A drag out of the button may never deliver a click. Release the
+      // snapshot after the native tap sequence, including Safari's late click.
+      const pressed=selectionPress;
+      setTimeout(()=>{if(selectionPress===pressed){selectionPress=null;selectionChanged();}},600);
+    }
     if(!swipe || e.pointerId!==swipe.id)return;
     const {card,x,y}=swipe;swipe=null;
     const dx=e.clientX-x,dy=e.clientY-y;
@@ -600,7 +788,8 @@
   },true);
   document.addEventListener("keydown",e=>{
     if(!["ArrowLeft","ArrowRight"].includes(e.key) || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey ||
-      !by("t-player") || Reader.active || e.target!==document.body && !e.target.closest("#t-player"))return;
+      !by("t-player") || Reader.active || !document.getSelection()?.isCollapsed ||
+      e.target!==document.body && !e.target.closest("#t-player"))return;
     e.preventDefault();
     if(e.repeat)return;
     move(e.key==="ArrowRight"?1:-1,true);
@@ -830,12 +1019,21 @@
         if(listening())pause();
         else{prime();await play(seek,mode==="paused");}
         return;
+      case "loop":return loop?endLoop():beginLoop();
+      case "selection":{
+        const part=selectionPress || selectedWords() || (!b.hidden && selection);
+        selectionPress=null;
+        if(part && part.sentence===row()[scope])return beginLoop(part);
+        return;
+      }
       case "scope":
         if(!row()?.[value])return;
         stop(false);scope=value;render();prime();remember(0);return play();
       case "voice":
         if(!voices.includes(value))return;
-        stop(false);voice=value;prefs().voice=value;remember(0);prime();return play();
+        stop(false,true);voice=value;prefs().voice=value;
+        if(loop)save();else remember(0);
+        prime();return play();
       case "translation":reveal=!reveal;updateCopy();return;
       case "hint":hintLevel=Math.min(2,hintLevel+1);updateCopy();return;
       case "guess":{
@@ -889,10 +1087,14 @@
   document.addEventListener("change",e=>{
     if(e.target.id==="t-note")flushNote();
   });
-  function hidden() {
+  function hidden(event) {
     backgrounded=true;
     Reader.silence();flushNote();
     if(active&&listening())pause();
+    if(event?.type==="pagehide"){
+      if(loop)endLoop();
+      clearSelection();
+    }
   }
   function foreground(force=false) {
     if(document.hidden)return;

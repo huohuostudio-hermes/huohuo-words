@@ -2887,10 +2887,10 @@ function setDailyInput(v){
 function exportData(){return Today.backup();}
 function importData(){return Today.restore();}
 function updateApp(btn){return AppUpdates.manual(btn);}
-const APP_VERSION="3.6.1";
+const APP_VERSION="3.7.0";
 const APP_NOTES=[
-  "语境拓展取消本机次数和金额上限。主动拓展时由 DeepSeek 按量计费。",
-  "从当前图标更新，已保存的密钥会自动沿用，无需重新填写。"
+  "点词和提示会结合邻近搭配、宾语和分句，区分主音与铅、调音量与拒绝等用法。",
+  "在「我的收集」点「单句循环」重听原句。选中连续几个词后点「循环听」，使用本机英语朗读选段。"
 ];
 function renderNotes(notes){
   const arr=(notes||[]).filter(n=>n);

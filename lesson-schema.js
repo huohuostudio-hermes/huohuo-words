@@ -19,6 +19,24 @@
   const focus=q=>q.text.slice(q.start,q.end);
   const isolated=q=>q.task!=="sentence" && ranges(q.text).length===1;
   const tasks=["context","depth","senses","sentence"];
+  // Isolated terms use the existing choice UI. A stable choice also fixes
+  // the pronunciation and lets cached/model examples be checked on replay.
+  const senses=new Map(Object.entries({
+    bass:[["名词 · 低音、低频声部","beɪs","bass.low"],["名词 · 贝斯乐器","beɪs","bass.instrument"],
+      ["名词 · 鲈鱼","bæs","bass.fish"],["名词 · 男低音","beɪs","bass.voice"]],
+    read:[["动词 · 现在时或原形，阅读","riːd","read.present"],["动词 · 过去式，读了","rɛd","read.past"],
+      ["动词 · 过去分词，读过","rɛd","read.past"]],
+    lead:[["形容词 · 主要的、领衔的","liːd","lead.main"],["动词 · 带领","liːd","lead.guide"],["名词 · 铅","lɛd","lead.metal"]],
+    live:[["动词 · 生活、居住","lɪv","live.home"],["形容词或副词 · 现场的、实况的","laɪv","live.show"]],
+    record:[["动词 · 录制、记录","rɪˈkɔrd","record.verb"],["名词 · 唱片","ˈrɛkərd","record.music"],["名词 · 记录、纪录","ˈrɛkərd","record.noun"]],
+    minute:[["名词 · 分钟","ˈmɪnət","minute.time"],["形容词 · 极微小的","maɪˈnuːt","minute.tiny"]],
+    content:[["名词 · 内容","ˈkɑntɛnt","content.media"],["形容词 · 满意的","kənˈtɛnt","content.happy"]],
+    wind:[["名词 · 风","wɪnd","wind.air"],["动词 · 缠绕、上弦","waɪnd","wind.turn"]],
+    close:[["形容词或副词 · 接近的、靠近","kloʊs","close.near"],["动词 · 关闭","kloʊz","close.shut"]],
+    use:[["动词 · 使用","juːz","use.verb"],["名词 · 用途、使用","juːs","use.noun"]],
+    before:[["介词 · 在……之前，后接名词"],["连词 · 在……之前，后接从句"],["副词 · 以前"]]
+  }));
+  const choices=word=>senses.get(normal(word))?.map(row=>[...row])||[];
 
   // Restrict a comment to the selected sentence. Never add other records, translations
   // or punctuation that would make a visible fragment look like a complete quote.
@@ -89,23 +107,32 @@
     if(words.length===1 || /^(?:the|an?|this|my|our|your|their|her|his|each|next|every|any)$/.test(words[0]))return "noun";
     return "";
   }
-  function semantic(text,start,end){
+  function semantic(text,start,end,facts){
     const word=normal(text.slice(start,end));
     if(word==="before")return beforeType(text,start);
-    const s=globalThis.WordContext?.analyze(text,start,end)?.sense||"";
+    const s=(facts||globalThis.WordContext?.analyze(text,start,end))?.sense||"";
     if(word==="bass" && s)return s==="bass.fish"?"fish":"music";
     if(word==="read" && s)return s.endsWith(".past")?"past":"present";
-    if(/^(?:live|lead|wind|minute|content|record|close|use)$/.test(word))return s;
+    if(senses.has(word) || /^(?:turn(?:s|ed|ing)?|up|down|cut(?:s|ting)?|through)$/.test(word))return s;
     return "";
   }
   function compatible(q,row){
-    const target=normal(focus(q)),s=isolated(q)?"":semantic(q.text,q.start,q.end);
+    const target=normal(focus(q)),origin=!isolated(q) && globalThis.WordContext?.analyze(q.text,q.start,q.end);
+    const s=isolated(q)?"":semantic(q.text,q.start,q.end,origin);
     const hits=ranges(row.sentence).filter(m=>normal(m[0])===target);
     if(!hits.length || hits.length>1)return false;
     const i=hits[0].index;
-    const other=semantic(row.sentence,i,i+hits[0][0].length);
+    const end=i+hits[0][0].length,facts=globalThis.WordContext?.analyze(row.sentence,i,end);
+    const other=semantic(row.sentence,i,end,facts);
     const meaning=row.meaning;
     if(s && other && s!==other)return false;
+    if(origin?.usage && origin.usage!==facts?.usage)return false;
+    // "turned down" can reject an offer or lower a level. The spelling of
+    // either half alone supplies no evidence for a phrasal example.
+    if(/^(turn\.|cut\.through\.)/.test(s) && other!==s)return false;
+    const selected=q.choice?senses.get(target)?.find(v=>v[0]===q.choice)?.[2]:
+      /^(bass|read)$/.test(target) && origin?.sense;
+    if(selected && facts?.sense && selected!==facts.sense)return false;
     if(target==="before"){
       const wanted=s||(/从句|连词/.test(q.choice)?"clause":/副词/.test(q.choice)?"adverb":/名词|介词/.test(q.choice)?"noun":"");
       if(wanted && other && wanted!==other)return false;
@@ -132,6 +159,37 @@
       seen.add(key(row.en));
     }
   }
+  // Older depth results were checked for shape alone. Inspect the short
+  // definition and collocations, never the contrasts or related word forms
+  // (those may legitimately describe a different use). Do not rewrite storage.
+  const opposite=new Map([
+    ["lead.main",/^(?:金属)?铅/],["lead.guide",/^(?:金属)?铅/],
+    ["lead.metal",/^(?:主音|主奏|主唱|领衔|带领)/],
+    ["turn.down.reject",/^(?:调小|调低|降低|减小|调节).{0,5}(?:音量|声音|响度)/],
+    ["turn.down",/^(?:拒绝|谢绝|婉拒|不接受)/],
+    ["turn.up.arrive",/^(?:调大|调高|提高|增大|调节).{0,5}(?:音量|声音|响度)/],
+    ["turn.up",/^(?:迟到|出现|到达|到场)/],
+    ["minute.tiny",/^(?:(?:一|1)?分钟|时间单位|片刻)/],["minute.time",/^(?:(?:极其?|非常)?(?:细微|微小|细小)|极小)/],
+    ["record.verb",/^(?:唱片|履历|纪录|记录、履历)/],
+    ["cut.through.path",/^(?:在混音|在其他声音|切开|切穿)/]
+  ]);
+  function checkUse(q,r){
+    const target=normal(focus(q));
+    const expected=q.choice?senses.get(target)?.find(row=>row[0]===q.choice)?.[2]:
+      globalThis.WordContext?.analyze(q.text,q.start,q.end)?.sense;
+    if(!expected || target==="before")return;
+    const gloss=r.meaning.trim().replace(/^(?:名词|动词|形容词|副词)\s*[·：:]\s*/u,"");
+    check(!opposite.get(expected)?.test(gloss));
+    if(q.task!=="depth" || !(senses.has(target) || /^(?:turn\.|cut\.through\.)/.test(expected)))return;
+    for(const {en} of r.pairs){
+      const matches=ranges(en).filter(m=>expected.startsWith("turn.")?/^turn(?:s|ed|ing)?$/i.test(m[0]):
+        expected.startsWith("cut.through.")?/^cut(?:s|ting)?$/i.test(m[0]):normal(m[0])===target);
+      if(matches.length!==1)continue;
+      const {index:i,0:word}=matches[0];
+      const actual=globalThis.WordContext?.analyze(en,i,i+word.length)?.sense;
+      if(actual)check(actual===expected);
+    }
+  }
   function output(q,r){
     request(q);
     if(q.task==="sentence"){
@@ -152,11 +210,13 @@
         (r.formation==="" || zh(r.formation)) && (r.pronunciation==="" || zh(r.pronunciation)) &&
         !/[\/\[\]ˈˌ]/u.test(r.pronunciation));
       pairs(r.pairs,1,4);pairs(r.near,0,3);pairs(r.forms,0,5);
+      checkUse(q,r);
     } else {
       check(exact(r,["focus","meaning","pattern","usage","examples"]) && zh(r.meaning,42) &&
         (!q.choice || q.choice===r.meaning) && zh(r.usage,180) && safe(r.pattern,110) &&
         r.pattern.includes(word) && Array.isArray(r.examples) && r.examples.length===3);
       const positions=Array.from({length:q.start+1},(_,i)=>i);
+      checkUse(q,r);
       check(positions.some(i=>i+r.pattern.length>=q.end && q.text.startsWith(r.pattern,i)));
       if(normal(word)==="before"){
         const type=isolated(q)?q.choice:semantic(q.text,q.start,q.end);
@@ -174,5 +234,5 @@
     }
     return r;
   }
-  globalThis.LessonSchema=Object.freeze({version,normal,ranges,key,make,request,output,focus,isolated,excerpt,semantic,exact});
+  globalThis.LessonSchema=Object.freeze({version,normal,ranges,key,make,request,output,focus,isolated,excerpt,semantic,choices,exact});
 })();

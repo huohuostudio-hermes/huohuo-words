@@ -1,6 +1,6 @@
 "use strict";
 // Recompute via tools/stamp.py. Only a verified, complete shell can become active.
-const MANIFEST_SHA = "000bfe0c2176e7b80396c66ab796b33ff62f4cb12ee48e991ac333d9b415e1f4";
+const MANIFEST_SHA = "da988c078c89256326862e9e2d611270bc87ace6ed0caac7a748325950b4da32";
 const ROOT = new URL(self.registration.scope);
 const PREFIX = "huohuo-shell-v3:" + ROOT.pathname + ":";
 const SHELL = PREFIX + MANIFEST_SHA;

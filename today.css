@@ -47,6 +47,7 @@
 .t-zh{min-height:34px;text-align:left;font-size:15px;line-height:1.65;color:#bcb298}
 .t-zh[aria-expanded="false"]{font-size:13px;color:var(--accent2)}
 .t-ipa{font-size:15px;color:var(--soft)}
+.t-answer small{display:block;color:var(--soft);font-size:13px;margin-top:4px}
 .t-voices{gap:7px}
 .t-voices button,.t-feedback button{background:var(--surface);color:var(--soft);font:inherit;font-size:14px;font-weight:560;
   border:1px solid var(--line);border-radius:12px;height:43px;flex:1;display:flex;align-items:center;justify-content:center;gap:6px;padding:0 4px}
@@ -60,7 +61,20 @@
 #private-voices{margin:6px 0 10px;font-size:14px;line-height:1.65}
 #private-voices small{display:block;color:var(--soft);font-size:12px}
 #s-outside{text-align:center}
-.t-controls{margin-top:14px;justify-content:center}
+.t-controls{margin-top:14px;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:5px}
+#t-play{grid-column:2;grid-row:1}
+#t-selection,#t-loop{grid-row:1;min-height:44px;gap:5px;border-radius:12px}
+#t-selection{grid-column:1;justify-self:end;padding:0 9px;background:#f9c7641c}
+#t-loop{grid-column:3;color:var(--soft);justify-self:start;margin-left:clamp(2px,2vw,12px);padding:0 4px}
+#t-loop[aria-pressed="true"]{color:var(--accent2);background:#f9c7641c}
+/* While a phrase repeats, the only highlighted words are the ones heard.
+   The paired definitions stay visible and regain their highlights on exit. */
+#t-english.has-segment .s-token.clue:not(.t-selected){color:inherit;background:none;box-shadow:none}
+#t-english .s-token.t-selected{color:var(--accent2);background:#f9c76429;box-shadow:0 0 0 .06em #f9c76429}
+#t-english ::selection,#t-english::selection{background:#98701d;color:#fff}
+@media(max-width:355px){
+  #t-selection,#t-loop{font-size:12px;gap:3px;margin-left:0;padding:0 3px}
+}
 .t-main-button{width:59px;height:59px;box-shadow:0 4px 24px rgba(255,196,55,.12)}
 .t-message{min-height:22px;line-height:1.6;text-align:center;margin:8px 0;color:var(--accent2);font-size:13px}
 .t-message.is-hint{font-size:12px;color:var(--soft)}

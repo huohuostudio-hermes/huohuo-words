@@ -6,9 +6,9 @@
   const normalize = text => text.toLowerCase().replace(/[’‘ʼ＇]/g, "'").replace(/[‑‐]/g, "-");
   const tokens = text => Array.from(text.matchAll(/[\p{Script=Latin}0-9][\p{Script=Latin}\p{M}0-9]*(?:['’‘ʼ＇‑‐-][\p{Script=Latin}0-9][\p{Script=Latin}\p{M}0-9]*)*/gu),
     m => ({word:normalize(m[0]),start:m.index,end:m.index+m[0].length}));
-  const split = /[.!?,;:。！？，；：…—]/;
-  const joins = new Set(["but","while","whereas","although","and","yet","until","then"]);
-  const modal = new Set(("to can could must will would may might shall should do does did don't doesn't didn't please " +
+  const split = /[.!?,;:。！？，；：…—–()（）]/;
+  const joins = new Set(["but","while","whereas","although","and","yet","until","then","when","because","if","unless","though"]);
+  const modal = new Set(("to can could must will would may might shall should do does did don't doesn't didn't please let's " +
     "can't won't shouldn't wouldn't couldn't mustn't").split(" "));
   const subject = new Set("i we you they he she it".split(" "));
   const det = new Set("the a an another my your his her our their this that these those its each every new old first last some".split(" "));
@@ -21,6 +21,92 @@
   const past = new Set(["yesterday","ago","previously","earlier","already"]);
   const usual = new Set(["usually","often","always","every","daily","regularly","sometimes","normally","tomorrow","tonight"]);
   const period = /\blast (?:night|week|month|year|summer|winter|spring|fall|monday|tuesday|wednesday|thursday|friday|saturday|sunday)\b/;
+  const intervening = new Set("just already never ever often always usually really not yet".split(" "));
+  const turnForm = /^turn(?:s|ed|ing)?$/;
+  const direction = w=>w==="up"||w==="down";
+  const turnLink = new Set(["before","after","as","since"]);
+  const breakPair = new Set([...turnLink,..."to off around away toward towards slow slows slowed slowing".split(" ")]);
+  const volume = new Set(("volume sound audio levels level music radio tv stereo speakers speaker monitors monitor headphones " +
+    "vocals vocal bass treble drums snare kick guitar guitars piano synth amp amps microphone microphones mic mics mix track tracks gain").split(" "));
+  const monitor = /^(?:headphones?|earbuds?|earphones?|headset|ears?|in-ears?|iems?|monitors?|mix|cans|cue|metronome|foldback)$/;
+  const degree = /^(?:little|bit|touch|lot|notch)$/;
+  const sessionTime = /^(?:(?:half ?way|midway|part ?way) (?:through|into)|at|during|before|after|for) (?:the |our )?(?:sound ?check|rehearsal|take|chorus|verse|session)\b/;
+  // Click is a metronome cue only when the object and its immediate
+  // complement support that use. A nearby music word is not sufficient.
+  function clickLevel(object,tail,front) {
+    const at=object.indexOf("click");
+    if(at<0)return false;
+    const rest=object.slice(at+1).join(" ");
+    if(!/^(?:track(?: (?:level|volume))?|level|volume)?$/.test(rest))return false;
+    if(object.slice(0,at).some(w=>/^(?:mouse|web|page|link|button|ad|double|single|keyboard)$/.test(w)))return false;
+    // "a little in my ears" still modifies the same click, but don't
+    // cross an unknown object such as "click rate" to find headphones.
+    if(tail[0]==="just")tail=tail.slice(1);
+    if(tail[0]==="a" && degree.test(tail[1]))tail=tail.slice(tail[2]==="more"?3:2);
+    if(/^(?:slightly|gently|please)$/.test(tail[0]))tail=tail.slice(1);
+    const monitorPhrase=words=>{
+      if(!/^(?:in|on|for|through|inside|to)$/.test(words[0]))return false;
+      for(const w of words.slice(1,6)){
+        if(monitor.test(w))return true;
+        if(!det.has(w) && !w.endsWith("'s") && !/^(?:left|right|own|stage|headphone|in-ear|drum|personal)$/.test(w))break;
+      }
+      return false;
+    };
+    const supported=words=>monitorPhrase(words) || sessionTime.test(words.slice(0,6).join(" "));
+    return rest.startsWith("track") || object.includes("metronome") || supported(tail) || supported(front);
+  }
+  const arrivalTime = /^(?:(?:about|roughly|just|only|right|almost) )?(?:(?:half ?way|midway|part ?way) (?:through|into)|(?:\d+|one|two|three|five|ten|fifteen|twenty|thirty|an?|half an) (?:seconds?|minutes?|hours?) (?:into|before|after)|(?:in|near|at) the (?:beginning|start|middle|end) of|during|before|after)\b/;
+  const arrivalOffset = /^(?:(?:very|really|too|quite|rather|pretty|fashionably|slightly|a little|a bit|as usual) |(?:(?:roughly|about|almost|just|nearly) )?(?:[a-z\d-]+|a few|half an|a couple of) (?:seconds?|minutes?|hours?|days?) )?(late|early)\b/;
+  const proposal = new Set(("offer offers invitation invitations invite invites deal deals contract contracts proposal proposals request requests " +
+    "job jobs opportunity opportunities chance role gig gigs position bid application audition promotion applicant applicants").split(" "));
+  const paths = new Set("park alley woods yard field forest garden street plaza square market courtyard campus town lot lane playground".split(" "));
+  const materials = new Set(("paper cardboard box tape rope wire cable cloth fabric plastic wood metal steel glass ice bread butter " +
+    "leather foil rubber cake meat cheese stone").split(" "));
+  const noises = new Set("mix noise chatter roar din silence fuzz static distortion".split(" "));
+  // In "a minute pitch change", change is the noun. Never search beyond
+  // the noun phrase for a convenient clue, e.g. "a minute to fix an error".
+  const smallHead = /^(?:(?:detail|change|difference|adjustment|amount|variation|shift|movement|particle|fraction|tweak|trace|error|improvement|flaw|defect|deviation|discrepancy|distinction|imperfection|crack|scratch|gap|alteration|increase|decrease|delay|offset|fragment|fluctuation|misalignment|correction|vibration|speck|issue)s?|quantit(?:y|ies)|discrepancies|irregularit(?:y|ies)|inconsistenc(?:y|ies)|mismatch(?:es)?)$/;
+  const smallModifier = new Set(("timing pitch phase level volume gain tuning frequency rhythmic tonal vocal tempo timing-related " +
+    "speed time color colour pressure temperature surface structural manufacturing measurement design alignment " +
+    "geometric chemical physical visual technical mechanical electrical optical sound balance amplitude dynamic " +
+    "background control performance production audio recording input output processing calibration rounding").split(" "));
+  const timeLead = new Set("a one 1 another each every last first next final whole single full per any this that same very half spare extra".split(" "));
+  const timeTail = new Set(("ago later earlier long left more longer late early away remaining before after past by to until " +
+    "of for in with from or at into as since between please hand hands mark marks timer timers passed passes went goes " +
+    "took takes lasted lasts seemed felt was is has had can counts matters").split(" "));
+  // Keep the noun phrase adjacent to the particle. A later prepositional
+  // phrase or clause may name a completely different object.
+  const nounEnd = new Set(("to at for from on by in into near over of with without as out after before during around through " +
+    "under past behind about beside between across outside inside just again late early please too very").split(" "));
+  function objectWords(words) {
+    let end=0;
+    while(end<words.length && end<6 && !nounEnd.has(words[end]) && !turnForm.test(words[end]) && !direction(words[end]))end++;
+    return words.slice(0,end);
+  }
+  const leadParts = new Map([
+    ["guitar","主音的，指主音吉他"],["guitarist","主音的，指主音吉他手"],
+    ["synth","主奏的，指主奏合成器声部"],["synthesizer","主奏的，指主奏合成器声部"],
+    ["synthesiser","主奏的，指主奏合成器声部"],
+    ["vocal","主要的，指主唱声部"],["vocals","主要的，指主唱声部"],
+    ["singer","领唱的，指主唱"],["vocalist","领唱的，指主唱"],
+    ["melody","主要的，指主旋律"],["role","主要的，指主角"],
+    ["actor","主要的，指男主角"],["actress","主要的，指女主角"]
+  ]);
+  // Only subgroups with enough authored examples to stand on their own.
+  // The user's saved sense identifiers are broader, so keep those stable.
+  const subgroups = new Map([
+    ["lead.main",[["guitar",/\blead guitar(?:ist)?s?\b/],["vocal",/\blead vocals?\b/],
+      ["synth",/\blead synth(?:esi[sz]er)?s?\b/]]],
+    ["turn.down",[["click",/\bclick\b/],["gain",/\bgain\b/]]],
+    ["turn.up",[["click",/\bclick\b/],["gain",/\bgain\b/]]],
+    ["record.noun",[["best",/\b(?:world|new) record\b|\b(?:set|break|broke|holds|held) \w+ record\b/]]]
+  ]);
+  function usageOf(sense,phrase) {
+    const parts=subgroups.get(sense);
+    if (!parts) return "";
+    const text=normalize(phrase);
+    return sense+"."+(parts.find(([,pattern])=>pattern.test(text))?.[0]||"other");
+  }
   const local = (lemma,ipa,pos,meaning,sense,note="",phrase="") => ({lemma,ipa,pos,meaning,sense,note,phrase});
   const dictionary = new Map();
   function entry(forms,lemma,pos,meaning,sense,note="") {
@@ -99,7 +185,8 @@
     const prev=left.at(-1)||"",next=right[0]||"",localWords=[...left,...right];
     const has=(...words)=>words.some(w=>localWords.includes(w));
     const contains=set=>localWords.some(w=>set.has(w));
-    const verb=modal.has(prev)||subject.has(prev)||prev.endsWith("'ll")||["often","always","usually","never","just","finally"].includes(prev);
+    const verb=modal.has(prev)||subject.has(prev)||/'(?:ll|d)$/.test(prev)||["often","always","usually","never","just","finally"].includes(prev)||
+      (prev==="not"&&modal.has(left.at(-2)))||(left.at(-2)==="let"&&["me","us","him","her","them"].includes(prev));
     const noun=det.has(prev)||["on","in","of","vinyl","world"].includes(prev);
     const range=(index,length=1)=>({start:spans[index].start,end:spans[index+length-1].end});
     function phrase(index,length) {
@@ -113,51 +200,66 @@
     const uncertain=note=>({data:{note}});
     if (word==="bass") {
       const fishCue=contains(fish),musicCue=contains(musical)||has("low-end","hear","heard","sings","warm","muddy")||(has("low")&&has("end"))||
-        (has("turn","turned","turning")&&has("up","down"));
+        (left.some(w=>turnForm.test(w))&&has("up","down"));
       const swim=["swam","swims","swimming"].includes(next) || (["is","are","was","were"].includes(next)&&right[1]==="swimming");
-      if (swim || (fishCue&&!musicCue)) return mark(local("bass","bæs","名词","鲈鱼","bass.fish","指鱼时，元音和 cat 中的一样。"),3);
-      if (!musicCue || fishCue) return uncertain("单看 bass 还不能确定是低音还是鲈鱼。");
-      if (has("choir","baritone","singer","sing")&&!has("guitar","amp")) return mark(local("bass","beɪs","名词","男低音","bass.voice"),3);
-      if (next==="guitar"||has("play","plays","playing","played","strings","fretless","fret","amp","band"))
+      const action=det.has(prev)?left.at(-2):prev;
+      const play=["play","plays","playing","played"].includes(action);
+      const sing=["sing","sings","singing","sang"].includes(action);
+      const low=["sound","sounds","sounded","frequency","frequencies","response"].includes(next)||
+        (left.some(w=>turnForm.test(w))&&(direction(next)||direction(prev)||direction(left.at(-2))));
+      if (swim || ["sea","striped","largemouth","smallmouth","grilled","fried"].includes(prev) ||
+          ["caught","catch","catching","ordered","grilled","ate"].includes(action) || (fishCue&&!musicCue&&!play&&!sing&&!low))
+        return mark(local("bass","bæs","名词","鲈鱼","bass.fish","指鱼时，元音和 cat 中的一样。"),3);
+      const voice=sing||["singer","singers","voice","voices"].includes(next);
+      const instrument=next==="guitar"||play;
+      if (!voice&&!instrument&&!low&&(!musicCue||fishCue)) return uncertain("单看 bass 还不能确定是低音还是鲈鱼。");
+      if (voice||!instrument&&!low&&has("choir","baritone","singer","sing")&&!has("guitar","amp"))
+        return mark(local("bass","beɪs","名词","男低音","bass.voice"),3);
+      if (instrument||!low&&has("play","plays","playing","played","strings","fretless","fret","amp","band"))
         return mark(local("bass","beɪs","名词","贝斯","bass.instrument","乐器名 bass 和 base 同音。"),3);
       return mark(local("bass","beɪs","名词","低音、低频声部","bass.low","这里指音乐里的低音，和 base 同音。"),3);
     }
     if (word==="read") {
-      const aux=[...left].reverse().find(w=>!["just","already","never","ever","often","always","really","not","yet"].includes(w))||"";
-      const base=modal.has(aux)||aux.endsWith("'ll")||(left.slice(0,2).some(w=>modal.has(w))&&subject.has(prev))||
+      const core=left.filter(w=>!intervening.has(w)),aux=core.at(-1)||"";
+      const inverted=subject.has(aux)?core.at(-2):"";
+      const base=modal.has(aux)||aux.endsWith("'ll")||modal.has(inverted)||
         (!prev&&["it","this","these","that","the","me","aloud"].includes(next));
       const perfectAux=["have","has","had","haven't","hasn't","hadn't"];
       const perfect=perfectAux.includes(aux)||aux.endsWith("'ve")||
-        (perfectAux.includes(left[0])&&subject.has(prev))||(["he's","she's","it's"].includes(aux)&&!["by","aloud"].includes(next));
+        perfectAux.includes(inverted)||(["he's","she's","it's"].includes(aux)&&!["by","aloud"].includes(next));
       const front=lo>0 && ["yesterday","earlier","previously"].includes(spans[lo-1].word) && /[,，]/.test(sentence.slice(spans[lo-1].end,spans[lo].start));
       const startsWithPeriod=lo>1&&/[,，]/.test(sentence.slice(spans[lo-1].end,spans[lo].start));
       const pastPeriod=period.test(spans.slice(startsWithPeriod?lo-2:lo,hi).map(t=>t.word).join(" "));
-      const done=!base&&(perfect||front||pastPeriod||contains(past));
-      if (!base&&!done&&!contains(usual)&&!subject.has(prev)&&!has("music","score"))
-        return uncertain("read 的读音取决于时态。");
+      const done=!base&&(perfect||front||pastPeriod||contains(past)||["he","she","it"].includes(aux));
+      if (!base&&!done&&!contains(usual))
+        return uncertain("read 的读音取决于时态，这里还不能确定，请听原句。");
       const score=next==="music"||right.includes("score")||right.join(" ").includes("sheet music");
       if (done) return mark(local("read","rɛd",perfect?"动词 · 过去分词":"动词 · 过去式",score?"读过乐谱":"读过、读了",score?"read.score.past":"read.past",
         perfect?"与 have、has 或 had 连用，读音和 red 相同。":"过去式拼写不变，读音和 red 相同。"),3);
       return mark(local("read","riːd",base?"动词 · 原形":"动词 · 现在时",score?"识谱、读谱":"阅读",score?"read.score":"read.present",
-        base?"这里用动词原形，元音和 see 中的一样。":contains(usual)?"这里说的是日常习惯，用现在时。":"暂按现在时理解，过去式读音和 red 相同。"),3);
+        base?"这里用动词原形，元音和 see 中的一样。":"这里用现在时，元音和 see 中的一样。"),3);
     }
     const cutIndex=word==="through"?i-1:i;
     if (((/^cut(?:s|ting)?$/.test(word)&&next==="through") || (word==="through"&&/^cut(?:s|ting)?$/.test(prev)))) {
       const form=spans[cutIndex].word, particle=word==="through";
       const ipa=particle?"θruː":form==="cuts"?"kʌts":form==="cutting"?"ˈkʌtɪŋ":"kʌt";
       const pos=particle?"介词":form==="cuts"?"动词 · 第三人称单数":form==="cutting"?"动词 · 现在分词":"动词";
-      const nextPair=spans.slice(cutIndex+2,Math.min(hi,cutIndex+4)).map(t=>t.word);
-      const target=det.has(nextPair[0])?nextPair[1]:nextPair[0];
-      const collocation=phrase(cutIndex,target==="mix"?2+nextPair.length:2);
+      const objects=objectWords(spans.slice(cutIndex+2,hi).map(t=>t.word));
+      const head=objects.findLastIndex(w=>paths.has(w)||materials.has(w)||noises.has(w));
+      const target=objects[head];
+      const collocation=phrase(cutIndex,head<0?2:3+head);
       const result=(meaning,sense,note)=>mark(local(particle?"through":"cut",ipa,pos,meaning,sense,note,collocation),6,cutIndex,2);
-      if (has("mix","noise","crowd","chatter","roar","traffic","din","silence","fuzz","static") ||
-        contains(musical)||has("bass","whistle","bell","siren","laugh","alarm","shout","clap","voice"))
+      if (paths.has(target))
+        return result("抄近路穿过","cut.through.path","指为了少走些路而穿过某处。");
+      if (materials.has(target))
+        return result("切开、割穿","cut.through.slice","指刀刃等从一侧切到另一侧。");
+      const before=spans.slice(Math.max(lo,cutIndex-3),cutIndex).map(t=>t.word);
+      if (noises.has(target) || before.some(w=>["bass","guitar","snare","vocal","vocals","whistle","bell","siren","laugh","alarm","shout","clap","voice","sound"].includes(w)))
         return result(target==="mix"?"在混音中清楚地凸显出来":"在其他声音中清晰可辨","cut.through.audio",
           particle?"与 cut 连用，表示声音穿透背景声。":form==="cuts"?"主语是第三人称单数，所以 cut 加 s。":"形容某个声音很容易被听见。");
-      if (has("paper","butter","rope","fabric","wood","ice","knife","blade","bread"))
+      if (before.some(w=>["knife","blade","saw","scissors"].includes(w)))
         return result("切开、割穿","cut.through.slice","指刀刃等从一侧切到另一侧。");
-      if (has("park","alley","woods","yard","field","forest","garden"))
-        return result("抄近路穿过","cut.through.path","指为了少走些路而穿过某处。");
+      return uncertain("还不能判断 cut through 在这里的意思，请结合原句。");
     }
     if (word==="cut"||word==="cuts"||word==="cutting") {
       if (has("cake","paper","bread","onion","hair","fabric","knife","slices"))
@@ -179,15 +281,70 @@
       return mark(local("whistle","","名词","哨声、口哨声","whistle.sound"),2);
     if (word==="snare"&&has("drum","cuts","mix","loud","beat","kick","play","sound","sounds","drums","turn","hits"))
       return mark(local("snare","","名词","军鼓","snare.drum","snare drum 常简称 snare。"),2);
-    if (["turn","turns","turned","turning","up","down"].includes(word) && (contains(musical)||has("bass","snare","radio","tv"))) {
-      const particle=["up","down"].includes(word);
-      const turn=particle?left.findLastIndex(w=>/^turn(?:s|ed|ing)?$/.test(w)):i;
-      const beginning=particle?lo+turn:i;
-      const direction=particle?i:i+1+right.findIndex(w=>w==="up"||w==="down");
-      if (turn>=0 && direction>beginning && direction-beginning<=4) {
-        const up=spans[direction].word==="up", length=direction-beginning+1;
-        return mark(local(particle?word:"turn","",particle?"副词":"动词",up?"调大音量":"调小音量",up?"turn.up":"turn.down",
-          "说调节音量时，代词 it 放在 turn 和 "+(up?"up":"down")+" 之间。",phrase(beginning,length)),5,beginning,length);
+    if (turnForm.test(word)||direction(word)) {
+      // Resolve both taps from the same verb and its first particle. Do not
+      // jump to a later turn or use the subject as evidence for the object.
+      const particle=direction(word);
+      const start=particle?lo+left.findLastIndex(w=>turnForm.test(w)):i;
+      let end=start+1;
+      while(end<hi && end-start<=7 && !direction(spans[end].word) && !turnForm.test(spans[end].word) && !breakPair.has(spans[end].word))end++;
+      if (start>=lo && end<hi && end-start<=7 && direction(spans[end].word) && (!particle||end===i)) {
+        const form=spans[start].word,up=spans[end].word==="up",length=end-start+1;
+        const between=spans.slice(start+1,end).map(t=>t.word);
+        const tail=spans.slice(end+1,hi).map(t=>t.word),edge=tail.findIndex(w=>turnLink.has(w));
+        const after=edge<0?tail:tail.slice(0,Math.max(edge,1));
+        const prior=spans.slice(lo,start).map(t=>t.word);
+        const before=prior.slice(prior.findLastIndex(w=>turnLink.has(w))+1).filter(w=>!intervening.has(w)&&!w.endsWith("ly"));
+        const aux=before.at(subject.has(before.at(-1))?-2:-1)||"";
+        const passive=form==="turned" && !between.length && ["was","were","is","are","be","been","being","got"].includes(aux);
+        const perfect=/^(?:have|has|had)(?:n't)?$|'(?:ve|s|d)$/.test(aux);
+        const candidate=passive?before.slice(0,-1):between.length?between:after;
+        const adverb=candidate.findIndex((w,j)=>/^(?:halfway|midway|partway|slightly|gently)$/.test(w) ||
+          w==="a" && degree.test(candidate[j+1]));
+        const obj=objectWords(adverb>0?candidate.slice(0,adverb):candidate);
+        const complement=candidate.length>obj.length?candidate.slice(obj.length):after;
+        let front=[];
+        if(obj.includes("click") && lo>0 && /^\s*[,，]\s*$/.test(sentence.slice(spans[lo-1].end,spans[lo].start))){
+          let from=lo-1;
+          while(from>0 && lo-from<6 && !boundary(from) && !joins.has(spans[from-1].word))from--;
+          front=spans.slice(from,lo).map(t=>t.word);
+        }
+        const click=clickLevel(obj,complement,front);
+        const head=click?obj.length-1:obj.findLastIndex(w=>volume.has(w)||proposal.has(w)),target=obj[head];
+        const ipa=({turn:"tɝn",turns:"tɝnz",turned:"tɝnd",turning:"ˈtɝnɪŋ",up:"ʌp",down:"daʊn"})[word];
+        const pos=particle?"副词":form==="turns"?"动词 · 第三人称单数":form==="turning"?"动词 · 现在分词":
+          form==="turned"?(passive||perfect?"动词 · 过去分词":"动词 · 过去式"):"动词";
+        const result=(meaning,sense,note,extra=passive||between.length?0:head+1)=>
+          mark(local(particle?word:"turn",ipa,pos,meaning,sense,note,phrase(start,length+extra)),5,start,length);
+        if (!up && proposal.has(target))
+          return result("拒绝、谢绝","turn.down.reject","turn down 表示不接受邀请、提议或机会。代词放中间，如 turn it down。");
+        if (click){
+          const take=result((up?"调高":"调低")+"节拍器音量",up?"turn.up":"turn.down",
+            "这里的 click 指监听中用来跟拍的节拍声。");
+          if(passive)take.data.phrase=phrase(lo,end-lo+1);
+          return take;
+        }
+        if (volume.has(target)) {
+          const what=/^monitors?$/.test(target)?"监听音量":/^vocals?$/.test(target)?"人声音量":
+            target==="bass"?"低音":target==="treble"?"高音":target==="gain"?"增益":"音量";
+          const take=result((up?"调大":"调小")+what,up?"turn.up":"turn.down",
+            "说调节音量时，代词 it 放在 turn 和 "+(up?"up":"down")+" 之间。");
+          // A mouse click sound has a volume too. Reuse the object decision
+          // instead of reclassifying the phrase from a stray word like click.
+          take.data.usage=take.data.sense+(target==="gain"?".gain":".other");
+          return take;
+        }
+        if (up && !between.length && !passive) {
+          const timing=after.slice(0,6),offset=arrivalOffset.exec(timing.join(" "));
+          if (offset?.[1]==="late")
+            return result("到场，这里指迟到","turn.up.arrive","turn up 是到场，late 表示晚了。",timing.indexOf("late")+1);
+          if (offset?.[1]==="early" || arrivalTime.test(tail.slice(0,7).join(" ")) ||
+              ["at","for","on","in","to","before","after","without","unexpectedly","eventually","unannounced","again","today","yesterday","tomorrow"].includes(after[0]) ||
+              /^(?:(?:just|right) )?(?:on|in) time\b/.test(timing.join(" ")) ||
+              (!after.length && start>lo && (form==="turned"||form==="turns"||subject.has(spans[start-1].word))))
+            return result("出现、到场","turn.up.arrive","这里的 turn up 表示到场，后面可以接时间或地点。");
+        }
+        return uncertain("还不能判断 turn "+(up?"up":"down")+" 在这里的意思，请结合原句。");
       }
     }
     if ((/^(?:stand|stands|standing|stood)$/.test(word)&&next==="out")||(word==="out"&&/^(?:stand|stands|standing|stood)$/.test(prev))) {
@@ -265,18 +422,32 @@
       if (verb||["with","alone","together","near","abroad","there","in","here"].includes(next)) return mark(local(word,"lɪv","动词","生活、居住","live.home"),3);
     }
     if (word==="lead") {
-      if (has("metal","pipes","pipe","paint","poisoning","toxic","pencil","bullet","made")) return mark(local(word,"lɛd","名词","铅","lead.metal"),3);
-      if (["guitar","singer","vocal","vocalist","role","melody"].includes(next)) return mark(local(word,"liːd","形容词","主要的、领衔的","lead.main"),3);
-      if (verb||has("team","way","choir","band")) return mark(local(word,"liːd","动词","带领","lead.guide"),3);
+      const part=leadParts.get(next)||leadParts.get(next.replace(/s$/,""));
+      if (part) return mark(local(word,"liːd","形容词",part,"lead.main","这里的 lead 修饰后面的名词。",phrase(i,2)),3);
+      const madeOf=["of","from"].includes(prev) && left.slice(-4,-1).some(w=>["made","piece","sheet","amount","traces","levels","full"].includes(w));
+      const substance=["paint","pipe","pipes","poisoning","bullet","bullets","weight","weights","ore","dust","metal"].includes(next) ||
+        ["contain","contains","containing","contained","pencil","toxic","pure","molten"].includes(prev) ||
+        (["in","from"].includes(next) && right.slice(1,4).some(w=>["paint","pipes","pipe","water","soil","gasoline"].includes(w))) ||
+        (next==="is" && right.slice(1,5).some(w=>["metal","toxic","poisonous"].includes(w)));
+      if (madeOf||substance) return mark(local(word,"lɛd","名词","铅","lead.metal"),3);
+      if (verb||det.has(next)||["us","me","them","him","her","you"].includes(next))
+        return mark(local(word,"liːd","动词","带领","lead.guide"),3);
+      return uncertain("lead 的读音和意思要结合用法判断，请听原句。");
     }
     if (word==="wind") {
       if (verb||["it","them","up","around"].includes(next)||det.has(next)) return mark(local(word,"waɪnd","动词","缠绕、上弦","wind.turn"),3);
       if (noun||has("strong","blowing","blew","storm","breeze","cold")) return mark(local(word,"wɪnd","名词","风","wind.air"),3);
     }
     if (word==="record") {
-      if (verb||(!prev&&det.has(next))) return mark(local(word,"rɪˈkɔrd","动词","录制、记录","record.verb"),3);
+      const best=prev==="world" || prev==="new"&&next==="for" || (noun && ["set","break","broke","holds","held"].includes(left.at(prev==="new"?-3:-2)));
+      if (best) return mark(local(word,"ˈrɛkərd","名词","纪录、最好成绩","record.noun","",prev==="world"||prev==="new"?phrase(i-1,2):phrase(i-2,3)),3);
+      if (next==="of") return mark(local(word,"ˈrɛkərd","名词","记录","record.noun"),3);
+      if (verb||(!prev&&(det.has(next)||["it","me","us","them"].includes(next)))) return mark(local(word,"rɪˈkɔrd","动词","录制、记录","record.verb"),3);
+      if (["deal","label","company","store","shop","player"].includes(next))
+        return mark(local(word,"ˈrɛkərd","名词","唱片","record.music","",phrase(i,2)),3);
       if ((noun||prev==="favorite")&&has("vinyl","play","album","turntable","needle","player","studio","song","guitar","favorite")) return mark(local(word,"ˈrɛkərd","名词","唱片","record.music"),3);
       if (noun) return mark(local(word,"ˈrɛkərd","名词","记录、纪录","record.noun"),3);
+      return uncertain("record 作名词和动词时重音不同，请听原句。");
     }
     if (word==="close") {
       if (next==="to"||["very","too","how","so","quite","stay","is","are","get"].includes(prev))
@@ -288,13 +459,24 @@
       if (noun||next==="of"||prev==="main") return mark(local(word,"juːs","名词","用途、使用","use.noun"),3);
     }
     if (word==="minute") {
-      if (["detail","details","changes","difference","amount"].includes(next)) return mark(local(word,"maɪˈnuːt","形容词","极微小的","minute.tiny"),3);
-      if (noun||has("one","wait","just")) return mark(local(word,"ˈmɪnət","名词","分钟","minute.time"),3);
+      let head=0;
+      while(head<2 && smallModifier.has(right[head]))head++;
+      if (smallHead.test(right[head]||"") && !["one","1"].includes(prev))
+        return mark(local(word,"maɪˈnuːt","形容词","极微小的","minute.tiny",
+          "这里的 minute 修饰 "+phrase(i+1,head+1)+"，重音在第二个音节。",phrase(i,head+2)),3);
+      const duration=left.slice(-4,-1).some(w=>/^(?:spend|spent|waste|wasted|save|saved|took|take|takes|give|gave|need|needed|wait|waited)$/.test(w));
+      if (timeLead.has(prev) && (!next || timeTail.has(next) || duration && /ing$/.test(next)) ||
+          ["ago","later","long","hand","hands","mark","marks"].includes(next) ||
+          ["one","1"].includes(prev) && !smallHead.test(right[head]||""))
+        return mark(local(word,"ˈmɪnət","名词","分钟","minute.time","这里是时间单位，重音在第一个音节。"),3);
+      return uncertain("minute 作时间单位和形容词时读音不同，请听原句。");
     }
     if (word==="content") {
       if (next==="with"||prev==="quite") return mark(local(word,"kənˈtɛnt","形容词","满意的","content.happy"),3);
       if (noun||has("video","create","online","digital","creator")) return mark(local(word,"ˈkɑntɛnt","名词","内容","content.media"),3);
     }
+    if (["live","wind","close","use","content"].includes(word))
+      return uncertain(word+" 有不同读音，这里还不能确定，请听原句。");
     const data=dictionary.get(word);
     return data ? {data:{...data}} : {data:{}};
   }
@@ -302,19 +484,48 @@
   function analyze(sentence,start,end) {
     if (typeof sentence!=="string"||!Number.isSafeInteger(start)||!Number.isSafeInteger(end)||start<0||end<=start||end>sentence.length) return {};
     const spans=tokens(sentence), index=spans.findIndex(t=>t.start===start&&t.end===end);
-    return index<0 ? {} : inspect(sentence,spans,index).data;
+    if (index<0) return {};
+    const data=inspect(sentence,spans,index).data;
+    const usage=data.usage || usageOf(data.sense,data.phrase);
+    return usage ? {...data,usage} : data;
+  }
+  // Resolve the speech hints in a single tokenization, including repeated
+  // words in a long selection. No source text is retained between calls.
+  function readings(sentence) {
+    const spans=tokens(sentence),map=new Map();
+    for(const [index,t] of spans.entries()){
+      if(!/^(?:lead|read|bass|minute)$/.test(t.word))continue;
+      const {ipa}=inspect(sentence,spans,index).data;
+      if(ipa)map.set(t.start,{end:t.end,ipa});
+    }
+    return map;
   }
   function hint(sentence) {
     if (typeof sentence!=="string") return null;
     const spans=tokens(sentence);
     if (spans.length<3) return null;
-    let best;
+    let best,target;
     for (let i=0;i<spans.length;i++) {
       const h=inspect(sentence,spans,i).hint;
-      if (h && (h.start!==spans[0].start||h.end!==spans.at(-1).end) && (!best||h.priority>best.priority)) best=h;
+      if (h && (h.start!==spans[0].start||h.end!==spans.at(-1).end) && (!best||h.priority>best.priority)) {
+        best=h;target=spans[i];
+      }
       if (best?.priority===6) break;
     }
-    return best ? {start:best.start,end:best.end,meaning:best.meaning} : null;
+    if (!best)return null;
+    const clue={start:best.start,end:best.end,meaning:best.meaning};
+    // A single gloss under two different readings is misleading. Keep the
+    // original primary clue and pair it only with the same spelling in situ.
+    if(best.priority===3 && target.start===best.start && target.end===best.end){
+      for(let i=0;i<spans.length;i++){
+        if(spans[i].word!==target.word || spans[i].start<=target.start)continue;
+        const h=inspect(sentence,spans,i).hint;
+        if(!h || h.meaning===best.meaning || h.start!==spans[i].start || h.end!==spans[i].end)continue;
+        clue.contrast={start:h.start,end:h.end,meaning:h.meaning};
+        break;
+      }
+    }
+    return clue;
   }
   // Each row is written for one meaning. Unverified translations and unrelated
   // senses are never used as fillers. Keep a spare when the source is a row.
@@ -423,6 +634,11 @@
     "I learned to read sheet music at school.|我在学校学会了看乐谱。",
     "We read the score together every week.|我们每周一起读谱。",
     "I’ll read the score before rehearsal.|我会在排练前先读谱。");
+  group("read.score.past",
+    "We read the score together yesterday.|昨天我们一起读了谱。",
+    "I read the full score last week.|我上周看过总谱了。",
+    "She read the score twice last night.|她昨晚把乐谱读了两遍。",
+    "I’ve already read the score for the new piece.|新曲子的谱子我已经看过了。");
   group("every.day",
     "I walk to work every day.|我每天步行上班。",
     "We practice the chorus every day.|我们每天都练副歌。",
@@ -560,10 +776,22 @@
     "The weight was made of lead.|这个重物是铅做的。",
     "Lead is a heavy metal.|铅是一种重金属。");
   group("lead.main",
+    "The lead synth comes in on the second beat.|主奏合成器在第二拍进入。",
+    "I doubled the lead synth with a guitar.|我用吉他叠录了合成器的主奏声部。",
+    "Try a softer sound for the lead synthesizer.|给主奏合成器换个柔和些的音色试试。",
+    "Can you hear the lead synth over the drums?|鼓声这么响，你能听清主奏合成器吗？",
     "Who’s the lead singer?|谁是主唱？",
     "My sister plays lead guitar.|我姐姐弹主音吉他。",
     "He got the lead role.|他拿到了主角的戏份。",
-    "The piano carries the lead melody.|钢琴负责主旋律。");
+    "The piano carries the lead melody.|钢琴负责主旋律。",
+    "The lead actor won an award.|男主角得了奖。",
+    "Who plays lead guitar on this track?|这首歌的主音吉他是谁弹的？",
+    "The lead guitar comes in after the verse.|主歌结束后，主音吉他就进来了。",
+    "I can hear the lead guitar clearly now.|我现在能听清主音吉他了。",
+    "The lead vocal gets lost in the chorus.|副歌里主唱声部被盖住了。",
+    "We recorded the lead vocal first.|我们先录了主唱声部。",
+    "The lead vocal sits above the harmonies.|主唱声部比和声更突出。",
+    "Keep the lead vocal in the center.|把主唱声部放在声场中央。");
   group("wind.air",
     "The wind woke me up.|风声把我吵醒了。",
     "A cold wind blew all night.|冷风刮了一整夜。",
@@ -588,7 +816,11 @@
     "He broke the world record.|他打破了世界纪录。",
     "Keep a record of each payment.|把每笔付款都记下来。",
     "That’s a new record for me.|这对我来说是个新纪录。",
-    "I found the record online.|我在网上找到了这条记录。");
+    "I found the record online.|我在网上找到了这条记录。",
+    "Our team set a new record.|我们队创下了新纪录。",
+    "She still holds the world record.|她仍然保持着世界纪录。",
+    "We need a record of the meeting.|我们需要一份会议记录。",
+    "I saved a record of the call.|我保存了这次通话的记录。");
   group("close.near",
     "The station is close to my house.|车站离我家很近。",
     "Don’t stand too close.|别站得太近。",
@@ -640,15 +872,41 @@
     "We recorded some background chatter.|我们录了一些背景交谈声。",
     "The café was full of chatter.|咖啡馆里人声嘈杂。");
   group("turn.down",
+    "Turn the input gain down a little.|把输入增益稍微调低一点。",
+    "I turned down the gain on the preamp.|我调低了话放的增益。",
+    "Can you turn the mic gain down?|能把麦克风增益调低吗？",
+    "She turned the gain down to avoid clipping.|她调低增益，避免削波失真。",
+    "Could you turn the click down in my ears?|能把我耳返里的节拍声调小点吗？",
+    "Turn down the click track a little.|把节拍轨的音量稍微调低一点。",
+    "She turned the click down in her monitor mix.|她把监听混音里的节拍声调小了。",
+    "I turned the click track down for the quiet part.|到了安静的段落，我把节拍轨调低了。",
     "Can you turn the music down?|能把音乐调小点吗？",
     "Please turn down the radio.|请把收音机的音量调小。",
     "I turned the bass down a bit.|我把低音稍微调小了点。",
     "Let’s turn the volume down before bed.|睡前咱们把音量调小点吧。");
   group("turn.up",
+    "Turn up the gain on the interface.|把音频接口上的增益调高。",
+    "I turned the input gain up a little.|我把输入增益调高了一点。",
+    "Could you turn up the mic gain?|能把麦克风增益调高吗？",
+    "She turned the gain up for the quiet passage.|录那段轻声演奏时，她把增益调高了。",
+    "Can you turn the click up in my monitor?|能把我监听里的节拍声调大点吗？",
+    "Turn up the click track for the drummer.|把鼓手听到的节拍轨调大些。",
+    "She turned the click up in her headphones.|她把耳机里的节拍声调大了。",
+    "I turned the click track up a little.|我把节拍轨的音量稍微调大了一点。",
     "Could you turn the volume up?|能把音量调大点吗？",
     "I turned up the radio to hear the news.|我把收音机开大了点，好听清新闻。",
     "Turn up the vocals a little.|把人声稍微调大点。",
     "She turns the music up when she cooks.|她做饭时会把音乐开大。");
+  group("turn.down.reject",
+    "She turned down the job offer.|她谢绝了这份工作邀请。",
+    "Why did you turn the invitation down?|你为什么谢绝了邀请？",
+    "He rarely turns down a chance to perform.|他很少拒绝演出的机会。",
+    "We’re turning down their proposal.|我们打算拒绝他们的提议。");
+  group("turn.up.arrive",
+    "He turned up late for rehearsal.|他排练迟到了。",
+    "Only three people turned up at the meeting.|只有三个人来开会。",
+    "Will they turn up on time?|他们会准时到吗？",
+    "She always turns up early.|她总是提前到。");
   group("stand.out",
     "Your voice really stands out here.|这里你的声音特别突出。",
     "That red door stands out on this street.|那扇红门在这条街上很显眼。",
@@ -813,9 +1071,10 @@
   }
   const key = text=>tokens(text).map(t=>t.word).join(" ");
   function rowsFor(sentence,start,end) {
-    const {sense}=analyze(sentence,start,end);
+    const {sense,usage}=analyze(sentence,start,end);
     if (!sense) return [];
-    const rows=bank.get(sense)||related(normalize(sentence.slice(start,end)),sense);
+    let rows=bank.get(sense)||related(normalize(sentence.slice(start,end)),sense);
+    if (usage) rows=rows.filter(e=>usageOf(sense,e.sentence)===usage);
     const original=key(sentence);
     return rows.filter(e=>key(e.sentence)!==original);
   }
@@ -828,6 +1087,11 @@
   function count(sentence,start,end) {return Math.floor(rowsFor(sentence,start,end).length/3);}
   // The reader can show a partial last page without changing the old complete-group API.
   function all(sentence,start,end){return rowsFor(sentence,start,end).map(e=>({...e}));}
-  if(typeof window!=="undefined"){window.WordContext=Object.freeze({analyze,hint,examples,count,all});}
-  else globalThis.WordContext=Object.freeze({analyze,hint,examples,count,all});
+  // A manual choice has no trustworthy automatic sub-sense. Reuse only
+  // authored examples containing that exact word with the chosen sense.
+  function chosen(word,sense){
+    return related(normalize(word),sense).map(e=>({...e}));
+  }
+  if(typeof window!=="undefined"){window.WordContext=Object.freeze({analyze,hint,examples,count,all,readings,chosen});}
+  else globalThis.WordContext=Object.freeze({analyze,hint,examples,count,all,readings,chosen});
 })();

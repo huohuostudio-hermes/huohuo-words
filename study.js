@@ -6,14 +6,15 @@
   const voices=["ryan","aiden","heart"], name=v=>v[0].toUpperCase()+v.slice(1);
   const lower=s=>s.toLowerCase().replace(/[’‘ʼ＇]/g,"'").replace(/[‑‐]/g,"-");
   const ipa=s=>(s||"").trim().replace(/^[/\[]|[/\]]$/g,"");
-  const eqSound=s=>ipa(s).replace(/[ˈˌ.ː\s]/g,"").replaceAll("ɹ","r").replaceAll("ɡ","g").replaceAll("ər","ɚ").replace(/e(?!ɪ)/g,"ɛ");
+  const heteronym=word=>/^(?:bass|read|live|lead|wind|tear|bow|record|close|present|use|content|minute)$/i.test(word);
   const ranges=LessonSchema.ranges;
   function words(text,selected=-1,hint=null) {
     let out="",end=0;
     for(const m of ranges(text)) {
       out+=esc(text.slice(end,m.index));
       end=m.index+m[0].length;
-      const hot=m.index===selected?" hot":hint && m.index>=hint.start && end<=hint.end?" clue":"";
+      const hit=h=>h && m.index>=h.start && end<=h.end;
+      const hot=m.index===selected?" hot":hit(hint) || hit(hint?.contrast)?" clue":"";
       out+='<span class="s-token'+hot+'" role="button" tabindex="0" data-start="'+m.index+'">'+esc(m[0])+'</span>';
     }
     return out+esc(text.slice(end));
@@ -31,17 +32,23 @@
   const button=(act,title,content,attrs="")=>'<button type="button" data-study="'+act+'" aria-label="'+esc(title)+'" '+attrs+'>'+content+'</button>';
   const mediaOf=(r,k)=>Object.fromEntries(voices.flatMap(v=>{
     const m=r.audio[k]?.[v];
-    return m?.state==="ready"?[[v,{sha256:m.sha256,bytes:m.bytes}]]:[];
+    return m?.state==="ready" && m.voice===v?[[v,{sha256:m.sha256,bytes:m.bytes}]]:[];
   }));
   const sourceOf=(r,k)=>({id:r.id,scope:k,sentence:r[k],translation:k==="text"?r.meaning:r.translation,media:mediaOf(r,k)});
   const exSource=(id,e)=>({id,scope:"example",sentence:e.sentence,translation:e.translation||"",media:{},parent:e.parent});
   let origin, suspend, notifyClose, root, frames=[], voice, firstFocus, scrollY;
   const top=()=>frames.at(-1);
   const saved=()=>progress.listening?.study||[];
+  // An automatic correction changes the diagnosis, not the starred
+  // occurrence. A deliberately chosen reading keeps its own identity.
   const same=(a,b)=>a.type===b.type && a.id===b.id && a.scope===b.scope && a.sentence===b.sentence &&
-    a.start===b.start && a.end===b.end && a.sense===b.sense;
+    a.start===b.start && a.end===b.end && (a.type==="word" && !a.choice && !b.choice ||
+      a.sense===b.sense && (a.choice||"")===(b.choice||""));
   const references=()=>saved().flatMap(s=>Object.values(s.media).map(m=>m.sha256));
   function record(f) {
+    // An old star keeps its original identity even if a local rule was
+    // corrected. Opening it must neither duplicate it nor silently re-save it.
+    if(f.snapshot)return f.snapshot;
     const {id,scope,sentence,translation,media}=f.source;
     const item={type:f.word?"word":"example",id,scope,sentence,translation,media,at:Date.now(),start:f.start||0,end:f.end||0};
     for(const key of ["word","meaning","lemma","sense","phrase","note","ipa","pos"])item[key]=f[key]||"";
@@ -93,6 +100,15 @@
     if(matches.length!==1)return null;
     return {source:sourceOf(card,"sentence"),start:matches[0].index};
   }
+  // A legacy word card can carry an IPA that conflicts with its unique
+  // occurrence. Reuse the tap's decision without rewriting the saved card.
+  function wordCorrection(row){
+    if(row.kind!=="word" || !row.sentence || !row.ipa || !heteronym(row.text))return null;
+    const first=ranges(row.text)[0];
+    const f=first && analyze(sourceOf(row,"text"),first.index);
+    if(!f?.localSense || !f.ipa || f.source.scope!=="sentence" || Phones.sameReading(row.ipa,f.ipa))return null;
+    return {ipa:f.ipa,meaning:f.meaning};
+  }
   function analyze(source,start,snapshot) {
     const target=ranges(source.sentence).find(m=>m.index===start);
     if(!target)return;
@@ -111,19 +127,32 @@
     const known=exactEntry(word);
     const entry=known?.senses?.find(s=>s.context===sentence || s.example===sentence) || known;
     const dict=Phones.gloss?.(word);
-    const synced=row && (!facts.ipa || !row.ipa || eqSound(facts.ipa)===eqSound(row.ipa));
-    const unconfirmed=!!facts.note && !facts.meaning && !snapshot?.ipa && !row?.ipa;
-    const reading=ipa(snapshot?.ipa || facts.ipa || (synced && row.ipa) || (!unconfirmed && entry?.ipa));
+    const choice=snapshot?.choice||"",fixed=choice && S.choices(word).find(v=>v[0]===choice);
+    const varied=heteronym(word);
+    const synced=row && (!facts.ipa || !row.ipa || Phones.sameReading(facts.ipa,row.ipa)) &&
+      (!varied || row.ipa && Phones.lookup(word,row.ipa)?.variant);
+    // A stored manual choice wins. If a formerly automatic reading conflicts
+    // with strong new evidence, show the correction alongside the old value.
+    const corrected=snapshot && !choice && facts.meaning && facts.sense &&
+      (snapshot.sense!==facts.sense || snapshot.ipa && facts.ipa && !Phones.sameReading(snapshot.ipa,facts.ipa));
+    const prior=corrected?null:snapshot;
+    const unconfirmed=!facts.meaning && (!!facts.note || varied) && !fixed?.[1] && !prior?.ipa &&
+      !(synced && row.ipa && row.meaning);
+    const reading=unconfirmed?"":ipa(fixed?.[1] || prior?.ipa || (!choice && facts.ipa) || (synced && row.ipa) || (!varied && entry?.ipa));
     const sound=unconfirmed ? {} : Phones.lookup(word,reading)||{};
-    const meaning=snapshot?.meaning || facts.meaning || (synced && row.meaning) || entry?.zh || dict?.meaning || sound.meaning || "";
+    const meaning=prior?.meaning || facts.meaning || (synced && row.meaning) ||
+      (!unconfirmed && (entry?.zh || dict?.meaning || sound.meaning)) || "";
+    const note=choice?(prior?.note||""):prior?.note || (synced && row.ipa && !facts.meaning?"":facts.note) ||
+      (unconfirmed?"这里有几种读法，暂时无法确定。":"");
     const f={source,start,end,word,reading,sound,entry,unconfirmed,
-      ipa:reading||sound.ipa||"",sense:snapshot?.sense || facts.sense || meaning,
-      lemma:snapshot?.lemma || facts.lemma || dict?.lemma || "",
-      meaning,pos:snapshot?.pos || facts.pos || dict?.pos || sound.pos || "",
-      note:snapshot?.note || (synced && row.ipa && !facts.meaning?"":facts.note) || "",phrase:snapshot?.phrase || facts.phrase || "",
-      origin:snapshot?"收藏":facts.meaning?"本句":synced && row.meaning?"随句同步":entry?.zh?"词库":"词典",
+      ipa:reading||sound.ipa||"",sense:prior?.sense || facts.sense || meaning,
+      lemma:prior?.lemma || facts.lemma || dict?.lemma || "",
+      meaning,pos:prior?.pos || facts.pos || (!unconfirmed && (dict?.pos || sound.pos)) || "",
+      note,phrase:prior?.phrase || (!choice && facts.phrase) || "",
+      origin:prior?"收藏":facts.meaning?"本句":synced && row.meaning?"随句同步":entry?.zh?"词库":"词典",
       group:0,tab:"",bySound:false,selected:-1,shown:new Set(),scroll:0,
-      localSense:facts.sense||"",prior:synced?row.examples:[],turn:0,choice:snapshot?.choice||"",insight:snapshot?.insight};
+      localSense:(choice?fixed?.[2]:facts.sense)||"",usage:choice?undefined:facts.usage,prior:synced?row.examples:[],turn:0,choice,
+      snapshot,previous:corrected?snapshot:null,insight:snapshot?.insight};
     if(f.choice){
       const choices=localChoices(f);
       if(choices.length)f.choices=[...new Set([f.choice,...choices])];
@@ -164,14 +193,26 @@
   }
   function available(f) {
     const {sentence}=f.source,w=f.entry;
-    const authored=WordContext.all(sentence,f.start,f.end);
-    const existing=f.prior.filter(e=>e.sentence && e.sentence!==sentence);
-    if(!authored.length && !existing.length && w?.context && w?.contextZh && w.context!==sentence && !w.senses?.length){
-      const m=ranges(w.context).find(m=>lower(m[0])===lower(f.word));
-      const facts=m && WordContext.analyze(w.context,m.index,m.index+m[0].length);
-      if(m && (!facts.sense || !f.localSense || facts.sense===f.localSense))
-        existing.push({sentence:w.context,translation:w.contextZh,reference:true});
-    }
+    const authored=f.unconfirmed?[]:f.choice?(f.localSense?WordContext.chosen(f.word,f.localSense):[]):
+      WordContext.all(sentence,f.start,f.end);
+    const existing=[];
+    // A synced example belongs to its original card. Its spelling alone is
+    // not proof that it illustrates the occurrence currently being studied.
+    const add=e=>{
+      if(!e.sentence || e.sentence===sentence || f.unconfirmed || f.choice && !f.localSense)return;
+      const hits=ranges(e.sentence).filter(m=>lower(m[0])===lower(f.word));
+      if(hits.length!==1)return;
+      const start=hits[0].index,end=start+hits[0][0].length;
+      const facts=WordContext.analyze(e.sentence,start,end);
+      const sense=lower(f.word)==="before"?"before."+S.semantic(e.sentence,start,end):facts.sense;
+      if(f.localSense && sense!==f.localSense || f.usage && facts.usage!==f.usage ||
+        facts.ipa && f.ipa && !Phones.sameReading(facts.ipa,f.ipa))return;
+      if(heteronym(f.word) && (!sense || !f.localSense))return;
+      existing.push(e);
+    };
+    for(const e of f.prior)add(e);
+    if(!authored.length && !existing.length && w?.context && w?.contextZh && !w.senses?.length)
+      add({sentence:w.context,translation:w.contextZh,reference:true});
     const seen=new Set([S.key(sentence)]);
     const verified=authored.length>=3 && !!f.localSense;
     const rows=verified?[...authored,...existing]:[...existing,...authored];
@@ -195,24 +236,29 @@
       const parent={word:f.word,scope:f.source.scope,sentence:f.source.sentence,start:f.start,end:f.end,meaning:r.meaning,
         pattern:r.pattern,usage:r.usage,provider:item.provider,choice:f.choice||""};
       f.examples=r.examples.map(e=>({...e,parent}));
-    }else f.examples=f.local.slice(f.group*3,f.group*3+3);
+    }else{
+      const rows=f.local.slice(f.group*3,f.group*3+3);
+      // Reuse the existing "查看来源" on a locally authored example too.
+      // The immutable source and offsets survive an offline collection visit.
+      const parent=f.localSense && f.meaning.length<=42 && f.word.length<=96 &&
+        {word:f.word,scope:f.source.scope,sentence:f.source.sentence,start:f.start,end:f.end,
+          meaning:f.meaning,pattern:f.phrase && f.phrase.length<=110?f.phrase:f.word,
+          usage:"",provider:"Local",choice:f.choice};
+      f.examples=rows.map(e=>parent && !e.reference?{...e,parent}:e);
+    }
   }
-  const senseMap={
-    bass:[["名词 · 低音、低频声部","beɪs"],["名词 · 贝斯乐器","beɪs"],["名词 · 鲈鱼","bæs"]],
-    read:[["动词 · 现在时或原形，阅读","riːd"],["动词 · 过去式，读了","rɛd"],["动词 · 过去分词，读过","rɛd"]],
-    before:[["介词 · 在……之前，后接名词"],["连词 · 在……之前，后接从句"],["副词 · 以前"]]
-  };
   function localChoices(f){
-    const word=lower(f.word),fixed=Object.hasOwn(senseMap,word)?senseMap[word]:null;
-    if(fixed)return fixed.map(x=>x[0]);
+    const fixed=S.choices(f.word);
+    if(fixed.length)return fixed.map(x=>x[0]);
     const senses=exactEntry(f.word)?.senses?.map(v=>v.zh)||[];
     if(senses.length>1)return [...new Set(senses.filter(t=>t && t.length<=42 && /\p{Script=Han}/u.test(t)))].slice(0,5);
     return [];
   }
   function chooseSense(f,choice){
     f.choice=choice;f.generated=[];f.current=f.depth=null;f.error="";f.shown.clear();
-    const fixed=senseMap[lower(f.word)];
-    const selected=Array.isArray(fixed) && fixed.find(x=>x[0]===choice);
+    f.snapshot=f.previous=null;
+    const selected=S.choices(f.word).find(x=>x[0]===choice);
+    f.localSense=selected?.[2]||"";f.usage=undefined;
     if(selected?.[1]){
       f.unconfirmed=false;f.ipa=f.reading=selected[1];
       f.sound=Phones.lookup(f.word,f.ipa)||{};
@@ -221,19 +267,21 @@
     const bits=choice.split(" · ");
     if(bits.length>1)f.pos=bits.shift();
     f.meaning=bits.join(" · ");f.origin="所选";
-    // Older imported examples don't carry a stable sense identifier. Keep
-    // them available as references without asserting they match this choice.
-    f.local=(f.local||[]).map(e=>({...e,reference:true}));
-    f.localGroups=Math.ceil(f.local.length/3);f.complete=false;setPage(f,0);
+    f.phrase="";f.selected=-1;
+    available(f);
   }
   function requestFor(f,task,round=0){
+    // A chosen sense is an isolated-term query. Keep the original line and
+    // offsets on the card, never reuse a machine reading for that position.
+    if(f.choice && (task==="context" || task==="depth"))
+      return S.make(task,f.word,0,f.word.length,{choice:f.choice,theme:learn.theme,round});
     const index=f.word?f.start:f.anchor??ranges(f.source.sentence)[0]?.index;
     const end=f.word?f.end:index+ranges(f.source.sentence).find(m=>m.index===index)?.[0].length;
-    return S.make(task,f.source.sentence,index,end,{choice:["context","depth"].includes(task)?f.choice||"":"",
-      theme:learn.theme,round});
+    return S.make(task,f.source.sentence,index,end,{theme:learn.theme,round});
   }
   function isTerm(f){
     if(!f.word)return false;
+    if(f.choice || f.unconfirmed && S.choices(f.word).length)return true;
     try{return ranges(S.excerpt(f.source.sentence,f.start,f.end).text).length===1;}catch{return false;}
   }
   function adjust(f,reset=false){
@@ -267,7 +315,7 @@
     const tab=f.tab,turn=++f.turn;
     const valid=()=>root && top()===f && !document.hidden && f.tab===tab && f.turn===turn;
     if(f.word&&!f.local)available(f);
-    f.term=isTerm(f);
+    f.term??=isTerm(f);
     let task=tab==="examples"?"context":tab;
     f.error="";f.consent=false;f.retryMore=more;f.wantMore=false;
     if(task!=="sentence" && f.term && !f.choice){
@@ -285,7 +333,7 @@
       const groups=await learn.peek(q);
       if(!valid())return;
       if(groups.length && !more){accept(f,task,groups,true);return;}
-      if(task==="context" && !more && f.complete && !f.term){paint=false;return;}
+      if(task==="context" && !more && f.complete && (!f.term || f.choice)){paint=false;return;}
       if(navigator.onLine===false)throw Error("offline");
       if(!learn.enabled()){
         f.consent=true;f.wantMore=more;return;
@@ -326,7 +374,8 @@
     if(!f.term)return "";
     if(f.choice)return '<div class="l-selected"><span>'+esc(f.choice)+'</span>'+learn.control("choose","换义项")+'</div>';
     if(!f.choices?.length)return "";
-    return '<div class="l-options"><p class="s-foot">这是一个单独的词。选择你想学的用法。</p>'+
+    const prompt=ranges(f.source.sentence).length===1?"这是一个单独的词。选择你想学的用法。":"可先听原句，再选择你想学的用法。";
+    return '<div class="l-options"><p class="s-foot">'+prompt+'</p>'+
       f.choices.map((t,i)=>'<button type="button" data-learn="sense" data-i="'+i+'">'+esc(t)+icon("back",14)+'</button>').join("")+'</div>';
   }
   function byline(item,cache=false){
@@ -391,6 +440,9 @@
     // while its recording is loading. Sounds from a collapsed row can stop.
     if(repeat?.button!==get("s-hear"))silence();
     f.tab=f.tab===tab?"":tab;
+    // Complete local examples can finish without a second render. Show a
+    // restored manual sense and its switch on the first render as well.
+    if(f.tab && f.tab!=="practice")f.term=isTerm(f);
     adjust(f);
     if(f.tab && f.tab!=="practice")explore(f);
   }
@@ -437,43 +489,89 @@
 
   // Never use a remote speech-synthesis voice for a private passage. A browser
   // that cannot identify an installed English voice gets an explicit fallback.
-  let utterance,systemTimer,systemRetry=false;
+  let utterance,systemTimer,systemRetry=false,observedSession;
+  function sessionChanged(){
+    if(observedSession?.state!=="interrupted")return;
+    const studying=!!(node || waiting || utterance) && !!root;
+    if(window.Today?.active && ["playing","loading"].includes(Today.state))suspend?.();
+    silence();
+    if(studying)status("播放被中断，请轻点重听");
+  }
   // The document declares user-initiated media playback to Safari. No device
   // volume, silent switch, output route or microphone access is changed.
   function preparePlayback(){
     try{
       const audio=navigator.audioSession;
+      if(audio && audio!==observedSession){
+        observedSession?.removeEventListener?.("statechange",sessionChanged);
+        observedSession=audio;
+        audio.addEventListener?.("statechange",sessionChanged);
+      }
       if(audio && (audio.type==="auto" || audio.type==="ambient"))audio.type="playback";
     }catch{}
   }
   function localVoices(){
     try{
+      // Some devices enumerate novelty voices before installed narrators.
+      const rank=v=>4*Number(/^en[-_]US$/i.test(v.lang))+2*Number(!!v.default)+
+        Number(/^(?:Samantha|Evan|Ava|Allison|Nicky|Daniel|Karen|Serena)\b/i.test(v.name||""));
       return speechSynthesis.getVoices().filter(v=>v.localService===true && /^en(?:[-_]|$)/i.test(v.lang))
-        .sort((a,b)=>Number(/^en[-_]US$/i.test(b.lang))-Number(/^en[-_]US$/i.test(a.lang)));
+        .sort((a,b)=>rank(b)-rank(a));
     }catch{return [];}
   }
   const localVoice=()=>localVoices()[0];
   // Allow the OS to populate its installed voice list before the first tap.
   localVoices();
+  // Web Speech has no IPA parameter. Only use a known dictionary homophone
+  // for an isolated ambiguous word. Prefer actual matching clips when present.
+  function homophone(word,reading){
+    if(word==="read")return Phones.sameReading(reading,"rɛd")?"red":Phones.sameReading(reading,"riːd")?"reed":"";
+    if(word==="bass" && Phones.sameReading(reading,"beɪs"))return "base";
+    if(word==="lead")return Phones.sameReading(reading,"lɛd")?"led":Phones.sameReading(reading,"liːd")?"leed":"";
+    return "";
+  }
+  // Speech synthesis has no per-token IPA field. Use the original UTF-16
+  // coordinates even when the selected text omits the noun or time cue.
+  // Equal-length hints affect only the local utterance, never a card,
+  // highlight, recording/cache key, outgoing text or resume boundary.
+  function spokenLine(text,context){
+    const {sentence,start,end}=context||{sentence:text,start:0,end:text.length};
+    if(typeof sentence!=="string" || !Number.isSafeInteger(start) || !Number.isSafeInteger(end) ||
+      start<0 || end>sentence.length || end<=start || sentence.slice(start,end)!==text)return "";
+    if(!/\b(?:minute|lead|read|bass)\b/i.test(text))return text;
+    const parts=[];
+    let cursor=0;
+    for(const [at,facts] of WordContext.readings(sentence)){
+      if(at<start || facts.end>end)continue;
+      const left=at-start,right=facts.end-start;
+      const word=lower(text.slice(left,right));
+      // Tested installed English voices often read even a complete noun
+      // phrase as the unit of time. Give only the adjective a speech cue.
+      const cue=word==="minute"?(Phones.sameReading(facts.ipa,"maɪˈnuːt")?"mynoot":""):
+        homophone(word,facts.ipa);
+      if(!cue || cue.length>word.length)continue;
+      parts.push(text.slice(cursor,left),cue.padEnd(word.length));
+      cursor=right;
+    }
+    return parts.length?parts.join("")+text.slice(cursor):text;
+  }
   function systemText(job){
     if(job.unit || job.sequence || job.frame?.unconfirmed)return "";
+    if(job.speech!==undefined)return job.speech;
     const f=job.frame;
-    let text=job.source?.sentence||f?.word;
+    const text=job.source?.sentence||f?.word;
     if(!text)return "";
-    if(!job.source){
-      if(lower(text)==="read"){
-        const sound=eqSound(f.ipa);
-        if(![eqSound("rɛd"),eqSound("riːd")].includes(sound))return "";
-        text=sound===eqSound("rɛd")?"red":"reed";
-      }else if(lower(text)==="bass"){
-        if(eqSound(f.ipa)!==eqSound("beɪs"))return "";
-        text="base";
-      }else if(/^(live|lead|wind|tear|bow|record|close|present|use|content|minute)$/i.test(text))return "";
-    }
-    return text;
+    return heteronym(text)?homophone(lower(text),f?.ipa):job.source?spokenLine(text):text;
+  }
+  function selectionAudio(text,context){
+    const selected=typeof text==="string"?text:"";
+    const job={speech:spokenLine(selected,context)};
+    const safe=ranges(selected).length>=2 && !!job.speech;
+    return {canSpeak:safe && !!localVoice() && !!window.SpeechSynthesisUtterance,
+      speak:(valid,events)=>safe && speakSystem(job,valid,events)};
   }
   function speakSystem(job,valid,events=null){
-    if(!valid() || !window.SpeechSynthesisUtterance)return false;
+    if(!valid() || document.hidden || !window.SpeechSynthesisUtterance)return false;
     const text=systemText(job),choices=localVoices();
     if(!text || !choices.length)return false;
     const offset=events?.offset>0 && events.offset<text.length?events.offset:0;
@@ -483,16 +581,17 @@
       u.voice=selected;u.lang=selected.lang;u.rate=.91;
       let started=0;
       const current=()=>valid() && utterance===u;
-      const finish=(failed,cancel=false)=>{
+      const finish=(failed,cancel=false,interrupted=false)=>{
         if(!current())return;
         clearTimeout(systemTimer);utterance=null;
-        u.onstart=u.onboundary=u.onend=u.onerror=null;
+        u.onstart=u.onboundary=u.onend=u.onerror=u.onpause=null;
         if(cancel)try{speechSynthesis.cancel();}catch{}
         // A second installed voice may be available if the default was removed.
         // Do not replay anything once reading has begun.
-        if(failed && !started && !index && choices[1])return attempt(1);
+        if(failed && !interrupted && !started && !index && choices[1])return attempt(1);
         job.button?.classList.remove("s-speaking");
-        if(events)return events.end(failed);
+        if(events)return events.end(failed,interrupted);
+        if(interrupted)return status("朗读被中断，请轻点重听",true);
         if(failed){systemRetry=true;status("朗读未启动，请检查本机英语声音",true);}
         else status("系统朗读");
       };
@@ -508,7 +607,8 @@
           events.boundary(e.charIndex+offset);
       };
       u.onend=()=>finish(!started || performance.now()-started<55);
-      u.onerror=()=>finish(true);
+      u.onpause=()=>finish(true,true,true);
+      u.onerror=e=>finish(true,true,!!started || ["interrupted","canceled","audio-busy"].includes(e?.error));
       try{
         preparePlayback();
         utterance=u;systemRetry=false;
@@ -532,14 +632,40 @@
   }
   function silence() {
     ++ticket;clearInterval(watch);clearTimeout(systemTimer);systemRetry=false;waiting=false;
+    if(context)context.onstatechange=null;
     if(utterance){
-      utterance.onstart=utterance.onboundary=utterance.onend=utterance.onerror=null;utterance=null;
+      utterance.onstart=utterance.onboundary=utterance.onend=utterance.onerror=utterance.onpause=null;utterance=null;
       try{speechSynthesis.cancel();}catch{}
     }
     if(node){node.onended=null;try{node.stop();}catch{}node.disconnect();node=null;}
     repeat=null;
     status("");
     document.querySelectorAll(".s-speaking").forEach(el=>el.classList.remove("s-speaking"));
+  }
+  function sameWordAudio(f,entry){
+    if(!f || f.unconfirmed)return false;
+    if(f.ipa && entry.ipa)return Phones.sameReading(f.ipa,entry.ipa);
+    if(!heteronym(f.word))return true;
+    // Some old cards have no IPA. Reuse a take only when the same card,
+    // unique source occurrence and its own gloss independently agree.
+    if(!f.localSense || f.choice || entry.id!==f.source.id || !entry.sentence ||
+      entry.sentence!==f.source.sentence || !entry.meaning ||
+      ranges(entry.sentence).filter(m=>lower(m[0])===lower(f.word)).length!==1)return false;
+    return f.meaning.split(/[、，]/).some(t=>t.length>=2 && t===entry.meaning);
+  }
+  function needsDemo(f,v){
+    if(!f || f.unconfirmed)return false;
+    // The current natural renderer returns identical PCM for both readings
+    // of close and both of use. Only one ending is right in each such pair.
+    // Do not let a matching IPA label bless the wrong cached consonant.
+    if(v==="ryan" || v==="aiden")return lower(f.word)==="close" && Phones.sameReading(f.ipa,"kloʊz") ||
+      lower(f.word)==="use" && Phones.sameReading(f.ipa,"juːs");
+    return v==="heart" && lower(f.word)==="use" && Phones.sameReading(f.ipa,"juːz");
+  }
+  async function wordDemo(sound){
+    if(!Phones.audio(sound))await Phones.ready;
+    const data=await Phones.bytes(sound);
+    return data?{data,label:"Heart · 整词示范"}:null;
   }
   function publicPath(f,v,source) {
     if(!window.caches || !window.LibraryAssets)return;
@@ -551,8 +677,14 @@
     }
     if(!f?.entry)return;
     const w=f.entry;
-    if(w.senses?.length>1 || (f.ipa && w.ipa && eqSound(f.ipa)!==eqSound(w.ipa)) ||
-       /^(bass|read|live|lead|wind|tear|bow|record|close|present|use)$/i.test(f.word) && (!f.ipa||!w.ipa))return;
+    if(w.senses?.length>1 || !sameWordAudio(f,w) || needsDemo(f,v))return;
+    if(heteronym(f.word)){
+      // Public clips are rendered from their own text and context, not from
+      // the IPA on the displayed card. Require both sources to agree.
+      const hits=ranges(w.context||"").filter(m=>lower(m[0])===lower(f.word));
+      if(hits.length!==1 || !Phones.sameReading(f.ipa,WordContext.analyze(w.context,
+        hits[0].index,hits[0].index+hits[0][0].length).ipa))return;
+    }
     return LibraryAssets.clip(w.word,v,w,"word");
   }
   async function publicBytes(f,v,source) {
@@ -565,18 +697,19 @@
     if(path.endsWith("?h="+hash))return data;
   }
   function storedAudio(f,v,source){
-    if(PrivateStore.has(source?.media?.[v]))return source.media[v];
+    if(!source && needsDemo(f,v))return;
+    const saved=source?.media?.[v];
+    if(saved && (!saved.voice || saved.voice===v) && PrivateStore.has(saved))return saved;
     for(const r of PrivateStore.list()){
+      // A take is scoped to a particular card, field and voice. A different
+      // card may contain the same text with an unrelated original recording.
+      if(r.id!==(source||f.source).id)continue;
       if(source){
-        const field=r.kind==="sentence" && r.text===source.sentence?"text":
-          r.sentence && r.sentence===source.sentence?"sentence":"";
-        const m=r.audio[field]?.[v];
-        if(field && PrivateStore.has(m))return m;
-      }else if(r.kind==="word" && lower(r.text)===lower(f.word) &&
-        (!f.ipa || !r.ipa || eqSound(r.ipa)===eqSound(f.ipa)) &&
-        (r.id===f.source.id && (!r.sentence || r.sentence===f.source.sentence) ||
-         (r.ipa && eqSound(r.ipa)===eqSound(f.ipa))) && PrivateStore.has(r.audio.text[v])){
-        return r.audio.text[v];
+        const m=r.audio[source.scope]?.[v];
+        if(r[source.scope]===source.sentence && m?.voice===v && PrivateStore.has(m))return m;
+      }else if(r.kind==="word" && lower(r.text)===lower(f.word) && sameWordAudio(f,r)){
+        const m=r.audio.text[v];
+        if(m?.voice===v && PrivateStore.has(m))return m;
       }
     }
   }
@@ -590,12 +723,16 @@
     const source=isolated?null:sourceOf(r,scope);
     const job={source,frame:f,voice:v};
     const safe=!f?.unconfirmed && !!tokens.length;
+    const m=r.audio[scope]?.[v];
+    const demoOnly=needsDemo(f,v);
+    const safeClip=(!m?.voice || m.voice===v) && (!isolated || !demoOnly && sameWordAudio(f,r));
     const spec={voice:v,text,ipa:f?.ipa||""};
     const sound=f?.sound.sound;
-    const wordSample=safe && !!sound && Phones.audio(sound);
+    const wordSample=safe && !!sound && (!phonesReady || Phones.audio(sound));
     const local=safe && storedAudio(f,v,source);
     const path=safe && publicPath(f,v,source);
     const read=async()=>{
+      if(demoOnly)return wordDemo(sound);
       if(local){
         const data=await PrivateStore.snapshot(local).catch(()=>null);
         if(data)return {data,label:name(v)+" · 收藏录音"};
@@ -608,12 +745,9 @@
         const hit=await PrivateStore.studySound(spec,false).catch(()=>null);
         if(hit)return {data:hit.data,label:name(v)+" · 本机缓存"};
       }
-      if(wordSample){
-        const data=await Phones.bytes(sound).catch(()=>null);
-        if(data)return {data,label:"Heart · 整词示范"};
-      }
+      if(wordSample)return wordDemo(sound);
     };
-    return {read,possible:!!(local || path || wordSample || safe && PrivateStore.studyAvailable(spec)!==false),
+    return {read,safeClip,possible:!!(local || path || wordSample || safe && PrivateStore.studyAvailable(spec)!==false),
       canSpeak:safe && !!systemText(job) && !!localVoice() && !!window.SpeechSynthesisUtterance,
       speak:(valid,events)=>safe && speakSystem(job,valid,events)};
   }
@@ -630,7 +764,12 @@
   }
   async function resolveAudio(job,valid) {
     const {unit,frame:f,source,voice:v}=job;
-    if(!source && f?.unconfirmed)throw Error("uncertain");
+    if(!source && f?.unconfirmed || source && heteronym(source.sentence))throw Error("uncertain");
+    if(!unit && !job.sequence && !source && needsDemo(f,v)){
+      const demo=await wordDemo(f.sound.sound);
+      if(!demo)throw Error("demo");
+      return demo;
+    }
     if(job.sequence) {
       await Phones.ready;
       const data=await Promise.all(job.sequence.map(x=>Phones.bytes(x.sound)));
@@ -652,28 +791,38 @@
       const bytes=await publicBytes(f,v,source).catch(()=>null);
       if(bytes)return {data:bytes,label:label+" · 词库离线"};
     }
-    const cached=await PrivateStore.studySound(spec,false);
+    // The packaged pronunciation remains usable if this optional cache fails.
+    const cached=await PrivateStore.studySound(spec,false).catch(()=>null);
     if(cached)return {data:cached.data,label:label+" · 离线"};
     if(!valid())throw Error();
     if(!unit && !source && f.sound.sound && !Phones.audio(f.sound.sound))await Phones.ready;
     const sample=!unit && !source && f.sound.sound && Phones.audio(f.sound.sound);
-    if(sample && (v==="heart" || !PrivateStore.paired || navigator.onLine===false))
-      return {data:await Phones.bytes(f.sound.sound),label:v==="heart"?"Heart · 整词示范":"Heart 示范 · "+name(v)+" 未缓存"};
+    // Existing matching takes still win. The current Aiden renderer cannot
+    // produce these two readings on demand, so don't repeat the failed request.
+    const unavailable=sample && v==="aiden" && ["M AY0 N UW1 T","K AA1 N T EH0 N T"].includes(f.sound.sound);
+    if(sample && (v==="heart" || !PrivateStore.paired || navigator.onLine===false || unavailable))
+      return {data:await Phones.bytes(f.sound.sound),label:v==="heart"?"Heart · 整词示范":"Heart 示范 · "+name(v)+(unavailable?" 暂缺":" 未缓存")};
     if(!valid())throw Error();
     if(!PrivateStore.paired || navigator.onLine===false || away() && !unit && localVoice()){
       if(sample)return {data:await Phones.bytes(f.sound.sound),label:"Heart · 整词示范"};
       throw Error("offline");
     }
     status("正在向 Mac 请求 "+label+"…");
+    let demoTimer;
     try {
-      // The caller bounds the whole operation. A slow recording may still fill
-      // the private cache for next time, but can never interrupt a fallback.
-      const result=await PrivateStore.studySound(spec,true,sample?3700:!unit && localVoice()?1700:8000);
+      // When an exact recorded demo exists, do not send a slow homograph
+      // to the OS voice. The requested take may finish caching for replay.
+      const take=PrivateStore.studySound(spec,true,sample?3700:!unit && localVoice()?1700:8000);
+      const result=sample?await Promise.race([take,new Promise(done=>{
+        demoTimer=setTimeout(()=>done(null),480);
+      })]):await take;
+      if(!result && sample && valid())return wordDemo(f.sound.sound);
+      if(!result)throw Error("canceled");
       return {data:result.data,label:label+" · "+result.origin};
     } catch(e) {
       if(sample && valid())return {data:await Phones.bytes(f.sound.sound),label:"Heart 示范 · "+name(v)+" 暂不可用",retry:true};
       throw e;
-    }
+    }finally{clearTimeout(demoTimer);}
   }
   function pauseOther(){
     if(window.Today?.active)suspend?.();
@@ -686,18 +835,19 @@
     const turn=ticket,valid=()=>turn===ticket && !document.hidden;
     repeat=job;
     preparePlayback();
-    if((manual || impatient || directSpeech(job)) && speakSystem(job,valid))return;
+    const word=!!job.frame?.word && !job.unit && !job.sequence;
+    const demo=word && job.frame.sound?.sound && Phones.audio(job.frame.sound.sound);
+    if(!demo && (manual || impatient || directSpeech(job)) && speakSystem(job,valid))return;
     try {
       if(!context || context.state==="closed")context=new (window.AudioContext||window.webkitAudioContext)();
       if(context.state!=="running")context.resume().catch(()=>{});
     } catch {if(!speakSystem(job,valid))status("请轻点喇叭重试",true);return;}
-    const word=!!job.frame?.word && !job.unit && !job.sequence;
-    const fast=word && !!systemText(job) && !!localVoice();
+    const fast=word && !demo && !!systemText(job) && !!localVoice();
     const owner=context,loading=()=>valid() && waiting;
     waiting=true;
     job.button?.classList.add("s-speaking");
     const prepare=async()=>{
-        const {data,label,retry}=await resolveAudio(job,loading);
+        const {data,label,retry}=await (demo && impatient?wordDemo(job.frame.sound.sound):resolveAudio(job,loading));
         if(!loading())return;
         const parts=Array.isArray(data)?data:[data];
         const buffers=await Promise.all(parts.map(bytes=>owner.decodeAudioData(bytes.slice(0))));
@@ -718,10 +868,15 @@
       if(!valid())return;
       waiting=false;
       clearInterval(watch);
+      const interrupted=!!node;
+      owner.onstatechange=null;
       if(node){node.onended=null;try{node.stop();}catch{}node.disconnect();node=null;}
       job.button?.classList.remove("s-speaking");
+      if(interrupted)return status("播放被中断，请轻点重听",true);
+      if(e.message==="demo")return status("这项示范音尚未载入，请稍后重试",true);
       if(!["uncertain","missing"].includes(e.message) && speakSystem(job,valid))return;
-      status(e.message==="uncertain"?"读法未确定，可听原句":e.message==="missing"?"暂无单独示范，可听整词":
+      const uncertain=job.frame?.word && isTerm(job.frame)?"读法未确定，可展开语境拓展选义":"读法未确定，可听原句";
+      status(e.message==="uncertain"?uncertain:e.message==="missing"?"暂无单独示范，可听整词":
         e.message==="offline"?"暂无匹配的本机英语朗读或缓存，可连接 Mac 重试":"暂未取到发音，可检查 Mac 后重试",!["uncertain","missing"].includes(e.message));
     };
     // Bound storage, the home renderer, decoding and resume together. A word
@@ -741,8 +896,11 @@
       current.onended=()=>{
         if(!valid() || node!==current)return;
         if(owner.currentTime-start+.09<buffer.duration)return fail(Error("early"));
-        clearInterval(watch);
+        clearInterval(watch);owner.onstatechange=null;
         job.button?.classList.remove("s-speaking");current.disconnect();node=null;
+      };
+      owner.onstatechange=()=>{
+        if(valid() && node===current && owner.state!=="running")fail(Error("interrupted"));
       };
       current.start();
       status(label,!!retry);
@@ -803,7 +961,7 @@
     const multi=ranges(source.sentence).length>1;
     const statusLabel=excerpt?"例句":multi?"原句":"单词";
     const savedInsight=f.insight||(!f.word && source.parent);
-    const stamp=savedInsight?'<div class="l-snapshot"><small>'+esc(savedInsight.provider)+' · 收藏时</small>'+
+    const stamp=savedInsight?'<div class="l-snapshot"><small>'+esc(savedInsight.provider==="Local"?"本机":savedInsight.provider)+' · 收藏时</small>'+
       '<p>'+esc(savedInsight.pattern)+' · '+esc(savedInsight.meaning)+'</p>'+
       (savedInsight.usage?'<p>'+esc(savedInsight.usage)+'</p>':"")+'</div>':"";
     const original=source.parent && !(parent && parent.start===source.parent.start && parent.source.sentence===source.parent.sentence)?
@@ -817,8 +975,10 @@
     const meaning=f.word?'<div class="s-gloss">'+
       (f.phrase?'<div class="s-phrase" lang="en">'+esc(f.phrase)+'</div>':"")+
       (f.meaning?'<div>'+(["词典","词库"].includes(f.origin)?'<small>'+f.origin+'义</small> ':"")+esc(f.meaning)+'</div>':
-        '<div class="s-foot">词典暂未收录，可展开语境拓展。</div>')+
-      (f.note?'<p>'+esc(f.note)+'</p>':"")+'</div>':
+        f.unconfirmed?"":'<div class="s-foot">词典暂未收录，可展开语境拓展。</div>')+
+      (f.note?'<p>'+esc(f.note)+'</p>':"")+
+      (f.previous?'<p>已按本句更正。收藏时为「'+esc(f.previous.meaning||"未判定")+'」'+
+        (f.previous.ipa?" /"+esc(ipa(f.previous.ipa))+"/":"")+'，原记录已保留。</p>':"")+'</div>':
       source.translation?button("show","切换例句译文",f.reveal?esc(source.translation):"显示译文",'class="s-reveal"'):"";
     const content=term+'<div role="alert" id="s-error"></div>'+meaning+
       stamp+original+(f.word?detail(f,"practice","拆开练发音","wave",practice)+
@@ -875,6 +1035,16 @@
     draw(false,true);get("s-line").scrollTop=line;revealTarget();
     if(info)status(info.replace(/重试$/,""),info.endsWith("重试"));
   }
+  function hydrate(f){
+    if(!root || top()!==f || !f?.word || f.unconfirmed || f.sound.ipa || f.starred)return;
+    const sound=Phones.lookup(f.word,f.reading);
+    if(!sound?.ipa && !sound?.meaning)return;
+    if(!f.meaning && !f.snapshot && !f.choice){
+      f.meaning=sound.meaning||"";f.pos||=sound.pos||"";f.sense||=f.meaning;
+    }
+    f.sound=sound;f.ipa||=sound.ipa;
+    redraw();
+  }
   function display(f,push=false,play=true) {
     if(!f)return;
     pauseOther();silence();
@@ -910,14 +1080,7 @@
     draw(true);
     if(play)readWord(f);
     // Hydrate a first tap made while the local dictionary is still unpacking.
-    if(f.word && !f.sound.ipa)Phones.ready.then(()=>{
-      if(top()!==f || !root || f.tab || f.starred)return;
-      const richer=analyze(f.source,f.start);
-      if(!richer || (!richer.sound.ipa && !richer.meaning))return;
-      if(!f.meaning){f.meaning=richer.meaning;f.pos=richer.pos;f.sense=richer.sense;}
-      f.sound=richer.sound;f.ipa||=richer.ipa;
-      redraw();
-    }).catch(()=>{});
+    if(f.word && !f.sound.ipa)Phones.ready.then(()=>hydrate(f)).catch(()=>{});
   }
   function close(restore=true) {
     silence();
@@ -988,10 +1151,7 @@
     if(act==="retry"){
       const job=repeat;
       if(job){
-        Phones.retry().then(()=>{if(root && top()===f && f?.word && !f.sound.ipa){
-          const refreshed=analyze(f.source,f.start);
-          if(refreshed?.sound.ipa)display(refreshed);
-        }}).catch(()=>{});
+        Phones.retry().then(()=>hydrate(f)).catch(()=>{});
         audition(job,systemRetry);
       }
       return;
@@ -1093,7 +1253,7 @@
   document.addEventListener("visibilitychange",()=>{if(document.hidden)background();});
   window.addEventListener("pagehide",background);
   window.Reader={words,example,icon,close,silence,openSaved,saved,references,passage,openText,
-    preparePlayback,todayAudio,
+    preparePlayback,todayAudio,selectionAudio,wordCorrection,
     get canReadLocally(){return !!localVoice() && !!window.SpeechSynthesisUtterance;},
     set(row,scope,pause,after){origin=row?{row,source:sourceOf(row,scope)}:null;suspend=pause;notifyClose=after;},
     get active(){return !!root;}};

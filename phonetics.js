@@ -6,6 +6,9 @@
   const spelling = word => word.toLowerCase().replace(/[’‘ʼ＇]/g,"'").replace(/[‑‐]/g,"-");
   const ipaKey = ipa => ipa.replace(/[\/\[\].\sː:]/g,"").replaceAll("ɹ","r").replaceAll("ɡ","g")
     .replaceAll("ɜr","ɝ").replaceAll("ər","ɚ").replace(/e(?!ɪ)/g,"ɛ");
+  // The same comparison is used for pronunciation selection and audio reuse.
+  // Primary stress is part of a reading, even when the vowels happen to match.
+  const sameReading=(a,b)=>!!a && !!b && ipaKey(a)===ipaKey(b);
   const symbols = {
     AA:"ɑ",AE:"æ",AH:"ʌ",AO:"ɔ",AW:"aʊ",AY:"aɪ",B:"b",CH:"tʃ",D:"d",DH:"ð",
     EH:"ɛ",ER:"ɝ",EY:"eɪ",F:"f",G:"ɡ",HH:"h",IH:"ɪ",IY:"iː",JH:"dʒ",K:"k",
@@ -26,6 +29,23 @@
     it:["IH1 T|IH0 T","代词","它、这件事"],yesterday:["Y EH1 S T ER0 D EY2|Y EH1 S T ER0 D IY0","副词","昨天"],
     "well-known":["W EH1 L N OW1 N","形容词","知名的"],"high-quality":["HH AY2 K W AA1 L AH0 T IY0","形容词","高质量的"],
     "guitar":["G IH0 T AA1 R","名词","吉他"],music:["M Y UW1 Z IH0 K","名词","音乐"],
+    // Keep variant selection available even on the first tap, before the
+    // compressed dictionary is ready. These are whole CMU variants, not
+    // respellings for an operating-system voice.
+    lead:["L EH1 D|L IY1 D","名词、动词或形容词","铅、带领或主要的"],
+    live:["L AY1 V|L IH1 V","形容词或动词","现场的、生活"],
+    wind:["W AY1 N D|W IH1 N D","动词或名词","缠绕、风"],
+    record:["R AH0 K AO1 R D|R EH1 K ER0 D|R IH0 K AO1 R D","名词或动词","记录、唱片或录制"],
+    close:["K L OW1 S|K L OW1 Z","形容词或动词","近的、关闭"],
+    use:["Y UW1 S|Y UW1 Z","名词或动词","用途、使用"],
+    minute:["M IH1 N AH0 T|M AY0 N UW1 T|M AY0 N Y UW1 T","名词或形容词","分钟、细微的"],
+    content:["K AA1 N T EH0 N T|K AH0 N T EH1 N T","名词或形容词","内容、满意的"],
+    turn:["T ER1 N","动词或名词","转动、转弯"],
+    turns:["T ER1 N Z","动词或名词","转动、转弯","turn"],
+    turned:["T ER1 N D","动词","转动、转弯","turn"],
+    turning:["T ER1 N IH0 NG","动词或名词","转动、转弯","turn"],
+    down:["D AW1 N","副词","向下"],up:["AH1 P","副词","向上"],
+    cutting:["K AH1 T IH0 NG","动词","切、剪","cut"],
     am:["AE1 M","动词","是、处于","be"],are:["AA1 R|ER0","动词","是、处于","be"],
     is:["IH1 Z|IH0 Z","动词","是、处于","be"],be:["B IY1|B IY0","动词","是、成为"],
     "can't":["K AE1 N T","缩写","不能（cannot）"],"won't":["W OW1 N T","缩写","不会（will not）"],
@@ -273,13 +293,15 @@
     const meanings=gloss(word);
     const options=variants?variants.split("|").map(sequence):[];
     const target=ipaKey(String(reading||""));
-    const bare=s=>s.replace(/[ˈˌ]/g,"");
-    const chosen=target ? options.find(r=>ipaKey(r.ipa)===target) ||
-      (!/[ˈˌ]/.test(target) && options.find(r=>bare(ipaKey(r.ipa))===target)) : options[0];
+    let chosen=target ? options.find(r=>ipaKey(r.ipa)===target) : options[0];
+    if(!chosen && target && !/[ˈˌ]/.test(target)){
+      const matches=options.filter(r=>ipaKey(r.ipa).replace(/[ˈˌ]/g,"")===target);
+      if(matches.length===1)chosen=matches[0];
+    }
     if(!chosen)return meanings?{...meanings,ipa:"",groups:[],syllables:[],sound:""}:null;
     const info=describe(word,chosen);
     if(key==="bass")return {...info,pos:"名词",meaning:info.ipa==="beɪs"?"低音、贝斯":"鲈鱼"};
     return {...meanings,...info};
   }
-  window.Phones={lookup,gloss,audio,bytes,ready:prepare(),retry:prepare};
+  window.Phones={lookup,gloss,sameReading,audio,bytes,ready:prepare(),retry:prepare};
 })();

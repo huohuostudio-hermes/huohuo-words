@@ -1,12 +1,12 @@
 {
-  "v": "3.6.1",
+  "v": "3.7.0",
   "notes": [
-    "语境拓展取消本机次数和金额上限。主动拓展时由 DeepSeek 按量计费。",
-    "从当前图标更新，已保存的密钥会自动沿用，无需重新填写。"
+    "点词和提示会结合邻近搭配、宾语和分句，区分主音与铅、调音量与拒绝等用法。",
+    "在「我的收集」点「单句循环」重听原句。选中连续几个词后点「循环听」，使用本机英语朗读选段。"
   ],
   "worker": "845f1c07c794620767a7b6f17a518e40dfaa72de3a657a5407a8fea1a03d7a9f",
   "files": {
-    "index.html": "ae49822705eac543e65956c3eb8ba84ac22d8e79364619b96387fce5fb2f595a",
+    "index.html": "4504e06572efedbdbfab0bb427d579067ec5d5e171968a320b86186651faec66",
     "manifest.json": "2dc41218c0fd9c11b2e23f9ba9b0040383cb46a0ceab19bca0e95204c1ce3421",
     "icon-180.png": "509ad5ab45d9f764e7fad05e534ce08eb402362afd10b481125633d27452aa1f",
     "icon-192.png": "30fae5484a88f154cc9ffe5f0f54aa50b590426d71de76de565ebb89022f725e",
@@ -14,20 +14,20 @@
     "public-data.js": "1476f34c09f14539b28bdd05a5cab86ed6bc62dc383f8406637b32ce69dee962",
     "progress.js": "d184bc7c2f799b482e474bcf001806204248fd56a8226fa24ccdb3b23dd5dc80",
     "private-store.js": "fa3f136ca660ce1e841b3fd798d2ba2fc2289ba2066a6763b81fbcad99768366",
-    "today.js": "066f428c6fc6758c4ce1a2f20553d9a60039e46ed026c1d7d49899ce7ad0ce43",
-    "today.css": "94d3440511b9195ecd413d9890466ac22e3c69d7b7e9aed8f9e2b5c8c5bd5047",
+    "today.js": "3754e0e2c2f2d52fc1c9b3099f8ed9a9a3787d7535aa2403ee4cc9d7df261e6b",
+    "today.css": "1bd3c6b8e150de902fe0a27a6a3bdea632b9e80e697e50f2a506c6eae858e89c",
     "voice-cache.js": "77bc5f81d567e071b9279550ca63cec679aa2eec82fe9b0be769d497241f609a",
     "full-backup.js": "ea6a7ce0f06b563151ff65ab55618a94ba5def395c5a5df218ee6e4f4364b5e3",
     "updates.js": "10e5a1d4766cc573c3e7cdbf03beaa08604c367db333fcf69520047e1a6abb86",
-    "lesson-schema.js": "80074d9323e0398e86dd688a8dfb3e1411c50f31f0e3989d9290635963991673",
+    "lesson-schema.js": "eeb8c6b796c9856101c2b7a5576d6094264181c3a82e3d7ee43d5e10e1fdb2b0",
     "deepseek.js": "c288aa0575468bdf76ca87b4aaf3c8f26ec82da097a52d0e82fcb32fd1989522",
     "learning.js": "1f897379042a8391ce43ed2e1abc9439401d7094e8ab604fff48f95626f68664",
-    "study.js": "d26e6fd789066f5c7de6eedf8dda36cd56789e6b39660332231f508079c96894",
+    "study.js": "49e7f91a50ad13d34c6ac12e92298a1cfeddf4465d174566f5f61fdee87beb54",
     "study.css": "5504fa0e4c8e608d2325e6a5e0cc64c9e03d55c4ebc60f4dfae04cccc0b1cd02",
-    "context.js": "5a56f0b5fbe99e402d5e82cae5a9d7c2c7f5a387de1491f0510c2a5da8ea5fd3",
-    "phonetics.js": "9fb192c4a4f00c5276bf7323fa93fc76a2f7851c80f499ea42096e8a505dac96",
+    "context.js": "48f9ad12f421568acc870a722fce090b8894ed42e3b76047cbef8a6fd4b0d2a0",
+    "phonetics.js": "1a5699009130b43fb4d8f31e192e160aa108831dba6865c955510e4374e80463",
     "phones/dictionary.bin": "6c823c56b27877f9e06ad19c2db4e3d19cb524016a16fb97c7dc5d079cbf16ef",
-    "phones/samples.bin": "32d1adbc2921e612ddf9a149c33fa90bbe4dad34096e3ffff5245e4b172dd8a1",
+    "phones/samples.bin": "d999dfcdd394e12f6032503d85c12b211dedcb9c906a307830ddaa9efb11e4a2",
     "phones/credits.html": "0ebc4e215e2e998fc0d466b641c6f555531c58b8c54b9be12d290790946a4bef"
   }
 }
