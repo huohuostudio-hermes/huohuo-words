@@ -50,7 +50,32 @@ const close=()=>$("sheet").close();
 $("close").onclick=close;
 $("sheet").addEventListener("close",()=>{$("manual").value="";});
 $("help").onclick=() => show("guide","在 Safari 开始阅读");
-$("refresh").onclick=()=>location.reload();
+// A tab that was already open during installation may have no content script.
+// Give Userscripts a new document once on return. Never repeat on an ordinary tab switch.
+let installing=false,away=false,connection="waiting",checks=[];
+const stopChecks=()=>{for(const id of checks)clearTimeout(id);checks=[];};
+const isStandalone=()=>navigator.standalone||matchMedia("(display-mode: standalone)").matches;
+function reconnect(){
+  close();
+  if(state){tab("prefs");return;}
+  stopChecks();
+  const url=new URL("./read.html",location.href);
+  url.searchParams.set("connect",String(Date.now()));
+  url.hash="prefs";
+  location.replace(url.href);
+}
+$("refresh").onclick=reconnect;
+$("guide").querySelector("a[href$='.user.js']").addEventListener("click",()=>{
+  installing=!state;away=false;
+});
+// The previous HTML can still be in Safari's HTTP cache for one navigation.
+if(!$("linkTitle")){
+  const title=create("h2"),hint=create("p"),retry=button("重新连接","primary wide",reconnect);
+  title.id="linkTitle";hint.id="linkHint";retry.id="reconnect";
+  const guide=$("setup");guide.className="minor";guide.textContent="第一次使用？查看安装步骤";
+  $("prefsIntro").replaceChildren(title,hint,retry,guide);
+}
+$("reconnect").onclick=reconnect;
 function urlFor(input,search=false){
   const q=input.trim();
   if(!q||q.length>2048||/[\u0000-\u001f\\]/.test(q))return;
@@ -141,6 +166,27 @@ $("secret").oninput=()=>{$("apply").textContent=$("secret").value.trim()?"授权
 function send(action,params={}){
   document.dispatchEvent(new CustomEvent("hh-read-v1",{detail:JSON.stringify({action,...params})}));
 }
+function checkConnection(){
+  if(state||document.hidden||isStandalone())return;
+  stopChecks();
+  if(connection!=="storage")connection="waiting";
+  paint();
+  // These messages read local settings only. Never resend Save or any API request.
+  for(const delay of [900,2800,5400])checks.push(setTimeout(()=>{
+    if(!state&&!document.hidden)send("hello");
+  },delay));
+  checks.push(setTimeout(()=>{
+    if(state||connection==="storage")return;
+    if(!document.hidden&&location.search==="?connect=1"){reconnect();return;}
+    connection="silent";paint();
+  },8000));
+  send("hello");
+}
+function restore(){
+  if(document.hidden)return;
+  if(!state&&installing&&away){installing=false;reconnect();return;}
+  if(!state)checkConnection();
+}
 $("apply").onclick=()=>{
   const code=$("secret").value.trim();
   if(code&&!/^sk-[a-z0-9_-]{20,128}$/i.test(code)){toast("请核对 DeepSeek 专用密钥");return;}
@@ -151,17 +197,25 @@ $("apply").onclick=()=>{
 $("remove").onclick=()=>{if(confirm("移除脚本保存的阅读密钥？火火英语库的原密钥不受影响。"))send("remove");};
 function paint(){
   const active=!!state?.active,ready=!!state?.allow?.length;
-  $("stateName").textContent=!state?"安装脚本":!ready?"选择网站":active?"已配置 AI":"听读已连接";
+  const standalone=isStandalone();
+  const [status,title,hint]=standalone?["用 Safari 打开","请在 Safari 打开阅读设置","主屏幕图标里无法连接扩展。点「网页」复制入口，在 Safari 里粘贴打开。"]:
+    connection==="storage"?["读取失败","已连上脚本，读取设置或摘录失败","请点「重新连接」。如果仍然失败，请保留脚本和网站数据，记录这条提示。"]:
+    connection==="silent"?["未连接","还没收到脚本回应","如果 Userscripts 里已经有「火火英语 · 沉浸阅读」，请点「重新连接」，无需重装。"]:
+    ["正在连接","正在连接火火脚本","请稍等几秒，连上后会自动显示阅读方式。"];
+  $("stateName").textContent=!state?status:!ready?"选择网站":active?"已配置 AI":"听读已连接";
+  $("linkTitle").textContent=title;$("linkHint").textContent=hint;
+  $("reconnect").hidden=standalone||connection==="waiting";
+  $("setup").hidden=standalone||connection==="storage";
   $("dot").classList.toggle("on",ready);$("notice").hidden=ready;
-  $("noticeTitle").textContent=state?"选择要阅读的网站":"第一次使用？";
-  $("noticeBody").textContent=state?"开启评论点读、收藏和 AI 翻译。":"在 Safari 启用火火脚本，边刷边翻译。";
-  $("noticeBtn").textContent=state?"去设置":"安装指引";
-  if(navigator.standalone||matchMedia("(display-mode: standalone)").matches){
+  $("noticeTitle").textContent=state?"选择要阅读的网站":title;
+  $("noticeBody").textContent=state?"开启评论点读、收藏和 AI 翻译。":connection==="waiting"?"已安装请稍候，首次使用请看安装指引。":hint;
+  $("noticeBtn").textContent=state?"去设置":connection==="waiting"?"安装指引":"去连接";
+  if(standalone){
     $("notice").hidden=false;$("noticeTitle").textContent="在 Safari 中阅读";
     $("noticeBody").textContent="复制入口网址，在 Safari 打开才能启用网页脚本。";
     $("noticeBtn").textContent="复制入口";
     $("noticeBtn").onclick=async()=>{try{await navigator.clipboard.writeText(new URL("./read.html",location.href).href);toast("网址已复制");}catch{$("noticeBody").textContent=new URL("./read.html",location.href).href;}};
-  }else $("noticeBtn").onclick=()=>state?tab("prefs"):$("help").click();
+  }else $("noticeBtn").onclick=()=>state||connection!=="waiting"?tab("prefs"):$("help").click();
 }
 function selection(){
   const items=[];
@@ -178,7 +232,7 @@ function drawClips(){
   const list=$("clips");list.replaceChildren();const rows=state?.items||[];$("saveActions").hidden=!rows.length;
   if(!rows.length){const box=create("article");
     box.append(create("b",state?"暂时没有摘录":"在 Safari 连接火火脚本"),create("p",state?"点评论或单词卡上的星标，就会出现在这里。":"启用脚本后，可把评论中的单词、短语和原句送到「我的收集」。"));
-    if(!state)box.append(button("查看安装步骤","minor",()=>$("help").click()));
+    if(!state)box.append(button("查看连接状态","minor",()=>tab("prefs")));
     list.append(box);return;
   }
   for(const item of rows){
@@ -208,20 +262,36 @@ function tab(name,writing=true){
   if(which==="saved")drawClips();if(which==="prefs")loadForm();else $("secret").value="";
   scrollTo(0,0);
 }
-$("state").onclick=()=>state?tab("prefs"):$("help").click();
+$("state").onclick=()=>tab("prefs");
 $("setup").onclick=()=>$("help").click();
 document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>tab(b.dataset.tab));
 window.onhashchange=()=>tab(location.hash.slice(1),false);
 document.addEventListener("hh-result-v1",e=>{
   try{
-    const data=JSON.parse(e.detail);if(data.error){toast(data.error);return;}
+    const data=JSON.parse(e.detail);
+    if(data.error){
+      if(state){toast(data.error);return;}
+      stopChecks();connection="storage";paint();return;
+    }
+    if(!Array.isArray(data.value?.allow)||!Array.isArray(data.value?.items))return;
+    stopChecks();installing=false;
     const first=!state;
     state=data.value;paint();drawClips();
+    if(first&&$("sheet").open&&!$("guide").hidden)close();
     if(first||data.message)loadForm();
     if(data.message)toast(data.message);if(data.updated)tab("web");
   }catch{toast("请更新火火脚本后重试");}
 });
 tiles();recent();paint();tab(location.hash.slice(1),false);
-send("hello");window.addEventListener("pageshow",()=>{send("hello");recent();});
-window.addEventListener("pagehide",()=>{$("secret").value="";});
+checkConnection();
+window.addEventListener("pageshow",e=>{
+  if(e.persisted)restore();
+  if(state)send("hello");
+  recent();
+});
+document.addEventListener("visibilitychange",()=>{
+  if(document.hidden){stopChecks();if(installing)away=true;}
+  else restore();
+});
+window.addEventListener("pagehide",()=>{stopChecks();if(installing)away=true;$("secret").value="";});
 })();

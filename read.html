@@ -10,12 +10,12 @@
 <title>火火英语 · 沉浸阅读</title>
 <link rel="icon" href="./icon-180.png">
 <link rel="stylesheet" href="read.css">
-<script src="read.js" defer></script>
+<script src="read.js?v=4.0.1" defer></script>
 </head>
 <body>
 <div id="root">
 <header><a class="brand" href="./index.html" aria-label="返回火火英语库"><img src="icon-180.png" width="35" height="35" alt="">火火英语</a>
-<button class="status" id="state"><span id="dot"></span><span id="stateName">连接脚本</span></button>
+<button class="status" id="state"><span id="dot"></span><span id="stateName" role="status">正在连接</span></button>
 <button class="round" id="help" aria-label="使用说明" data-icon="help"></button></header>
 <main>
 <section id="web">
@@ -34,7 +34,11 @@
 </section>
 <section id="prefs" hidden>
 <h1>阅读设置</h1>
-<div id="prefsIntro"><p>用 Safari 打开这页并启用火火脚本，即可设置网页翻译。</p><button class="primary" id="setup">查看安装步骤</button></div>
+<div id="prefsIntro">
+<div role="status"><h2 id="linkTitle">正在连接火火脚本</h2><p id="linkHint">请稍等几秒，连上后会自动显示阅读方式。</p></div>
+<button class="primary wide" id="reconnect" hidden>重新连接</button>
+<button class="minor" id="setup">第一次使用？查看安装步骤</button>
+</div>
 <div id="formBox" hidden>
 <div class="box">
 <h2>阅读方式</h2>
@@ -61,11 +65,11 @@
 <dialog id="sheet"><div class="sheetHead"><h2 id="sheetTitle"></h2><button class="round" data-icon="close" aria-label="关闭" id="close"></button></div>
 <div id="guide" hidden>
 <ol><li><b>安装 Userscripts</b><p>从 <a href="https://apps.apple.com/cn/app/userscripts/id1463298887" target="_blank" rel="noopener noreferrer">App Store 获取 Userscripts</a> 并打开一次。回到 Safari，在页面菜单的「管理扩展」里打开它。</p></li>
-<li><b>在 Safari 安装火火脚本</b><p>允许扩展访问本页。点下方按钮，在脚本页打开 Safari 页面菜单 → Userscripts → 安装，然后返回本页刷新。也可将文件存到 Userscripts 指定目录。</p>
+<li><b>在 Safari 安装火火脚本</b><p>允许 Userscripts 访问本网站。点下方按钮，看到代码后打开 Safari 页面菜单 → Userscripts → 黄色的「Tap to install」→「Install」。看到绿色提示后点蓝色 ✓，回到这个标签页。已经装过就跳过这一步。</p>
 <a class="primary" href="./huohuo.user.js" target="_blank" rel="noopener noreferrer">打开火火脚本</a></li>
 <li><b>选择网站和发音</b><p>只允许访问火火和想阅读的网站。去设置选声线、阅读模式和翻译站点。翻译需单独配置 DeepSeek，发音和摘录可先用。</p></li>
 </ol>
-<button id="refresh" class="soft wide">我已安装，刷新检测</button>
+<button id="refresh" class="soft wide">我已安装，连接脚本</button>
 <p class="fine">适用于 Safari 网页。YouTube 若提示切换 App，请取消。长按站点图标可以复制网址，粘贴到 Safari 地址栏直接前往。自定义网址只导航，不会自动发送内容。</p></div>
 <div id="addForm" hidden><input id="addName" maxlength="16" placeholder="网站名称" aria-label="网站名称"><input id="addUrl" type="url" placeholder="https://" aria-label="网站地址" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="1024"><button class="primary wide" id="addOk">保存网站</button></div>
 <div id="copyForm" hidden><p>复制下方全部摘录，到原图标的「我的收集 → 导入摘录」粘贴。</p><textarea id="manual" readonly aria-label="摘录内容"></textarea></div>
