@@ -1,8 +1,8 @@
 // ==UserScript==
 // @name         火火英语 · 沉浸阅读
 // @namespace    huohuostudio.hermes.read
-// @version      4.0.0
-// @description  在公开评论下显示双语，点词查义、听原声、收藏原句。
+// @version      4.0.3
+// @description  火火 4.0.3 · Safari 直连设置、评论双语、查词、发音与收藏。
 // @match        https://huohuostudio-hermes.github.io/huohuo-words/read.html*
 // @match        https://m.youtube.com/*
 // @match        https://www.youtube.com/*
@@ -23,12 +23,13 @@
 // @grant        GM.listValues
 // @grant        GM.xmlHttpRequest
 // @inject-into  content
-// @run-at       document-end
-// @noframes
+// @run-at       document-start
 // ==/UserScript==
 (async () => {
 "use strict";
-if (window.top!==window || location.protocol!=="https:" || location.port || typeof GM==="undefined") return;
+// Check the actual window before any DOM or storage access. Some managers
+// otherwise decide whether to deliver the script using a supplied frame ID.
+if (window.top!==window || location.protocol!=="https:" || location.port) return;
 const root="https://huohuostudio-hermes.github.io/huohuo-words/";
 const home=root+"read.html";
 const sites={"m.youtube.com":"YouTube","www.youtube.com":"YouTube","youtube.com":"YouTube",
@@ -37,6 +38,9 @@ const sites={"m.youtube.com":"YouTube","www.youtube.com":"YouTube","youtube.com"
 const site=sites[location.hostname];
 const topPage=location.origin+location.pathname===home;
 if(!topPage && !site)return;
+const readyDOM=()=>document.readyState!=="loading"?Promise.resolve():new Promise(resolve=>{
+  document.addEventListener("DOMContentLoaded",resolve,{once:true});
+});
 const configKey="read-prefs-1",keyName="read-api-1",prefix="read-item-";
 const clean=(s,max)=>typeof s==="string"?s.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u202a-\u202e\u2066-\u2069]/g,"").trim().slice(0,max):"";
 const prefs=v=>({voice:["ryan","aiden","heart"].includes(v?.voice)?v.voice:"ryan",
@@ -56,11 +60,116 @@ async function getItems(){
   return items.sort((a,b)=>b.at-a.at);
 }
 if(topPage){
-  // Page messages terminate here. No credential, callback URL or user text is sent
-  // to the third-party document. GM values are private to this script, not a keychain.
-  const reply=data=>document.dispatchEvent(new CustomEvent("hh-result-v1",{detail:JSON.stringify(data)}));
-  let queue=Promise.resolve();
+  // Script-owned status survives a failed settings read or a page that cannot
+  // receive CustomEvent.detail. No tokens, filenames or exception text here.
+  const here=()=>window.top===window&&location.origin+location.pathname===home;
+  if(document.readyState==="loading")await readyDOM();
+  if(!here()||document.querySelector("#hh-reader-status"))return;
+  const status=document.createElement("p");
+  status.id="hh-reader-status";status.className="fine";status.setAttribute("role","status");
+  const heading=document.querySelector("#prefs h1");
+  if(heading)heading.after(status);
+  else document.body?.prepend(status);
+  const note=s=>{status.textContent="火火脚本 4.0.3 · "+s;};
+  note("已启动，正在读取设置");
+  const reply=data=>{
+    if(!here())return;
+    try{document.dispatchEvent(new CustomEvent("hh-result-v1",{detail:JSON.stringify(data)}));}catch{}
+  };
+  const problem=msg=>{note(msg);reply({error:msg});};
+  if(typeof GM==="undefined"||typeof GM.getValue!=="function"||typeof GM.setValue!=="function"){
+    problem("Userscripts 存储未就绪。请先打开一次 Userscripts App。");return;
+  }
+  function bounded(task,ms){
+    let timer;
+    const limit=new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error("storage")),ms);});
+    return Promise.race([task,limit]).finally(()=>clearTimeout(timer));
+  }
+  let queue=Promise.resolve(),reading=false,revision=0,last=null,items=[],direct=null;
+  // A slow or failed listValues call must not prevent settings, voice or
+  // translation from working. An old response cannot restore a deleted clip.
+  async function refreshItems(stamp){
+    try{
+      const next=await bounded(getItems(),6500);
+      if(!here()||stamp!==revision)return;
+      items=next;
+      if(items.length||last.items.length){
+        last={...last,items};
+        reply({value:last});
+      }
+    }catch{
+      if(here()&&stamp===revision)note("设置已连接。暂时无法读取摘录，原摘录已保留。");
+    }
+  }
+  // Use the same trusted first-party settings controls if the browser does not
+  // deliver events between the isolated extension and the page. No page event
+  // carries the credential. No other website gets this setup form.
+  function directSettings(value){
+    const source=document.querySelector("#prefs #formBox");
+    if(!source||!source.hidden||direct||!here())return;
+    const panel=source.cloneNode(true);
+    const fields={};
+    for(const el of [panel,...panel.querySelectorAll("[id]")]){
+      fields[el.id]=el;el.id="hh-direct-"+el.id;
+    }
+    const {modes,voice,model,grants,apply,account,authBox,secret,remove}=fields;
+    if(!modes||!voice||!model||!grants||!apply||!account||!authBox||!secret||!remove)return;
+    panel.querySelector('label[for="secret"]')?.setAttribute("for",secret.id);
+    secret.value="";
+    let mode=value.mode;
+    const select=m=>{
+      mode=m;
+      for(const b of modes.querySelectorAll("[data-mode]"))b.setAttribute("aria-pressed",String(b.dataset.mode===mode));
+    };
+    for(const b of modes.querySelectorAll("[data-mode]"))b.addEventListener("click",()=>select(b.dataset.mode));
+    const load=v=>{
+      voice.value=v.voice;model.value=v.model;select(v.mode);
+      secret.value="";authBox.hidden=v.active;remove.hidden=!v.active;
+      account.textContent=v.active?"已设置阅读密钥。":"自动双语和查词需要专用 DeepSeek 密钥。";
+      grants.replaceChildren();
+      for(const name of new Set(Object.values(sites))){
+        const label=document.createElement("label"),check=document.createElement("input");
+        check.type="checkbox";check.value=name;check.checked=v.allow.includes(name);
+        label.append(name,check);grants.append(label);
+      }
+    };
+    apply.addEventListener("click",()=>{
+      if(!here())return;
+      const allow=[...grants.querySelectorAll("input:checked")].map(c=>c.value);
+      const code=secret.value.trim();
+      if(code&&!validKey(code)){account.textContent="请核对 DeepSeek 阅读密钥。";secret.focus();return;}
+      if((code||last.active)&&allow.length&&!confirm("允许在 "+allow.join("、")+" 使用 DeepSeek？"+(mode==="dual"?"将自动发送可见评论或正文与相关标题。":"点按翻译或查词时发送相关文本。")+"按 API 用量计费。"))return;
+      secret.value="";run({action:"settings",allow,voice:voice.value,model:model.value,mode,code});
+    });
+    remove.addEventListener("click",()=>{if(here()&&confirm("只移除火火脚本的阅读密钥？"))run({action:"remove"});});
+    window.addEventListener("pagehide",()=>{secret.value="";});
+    document.addEventListener("visibilitychange",()=>{if(document.hidden)secret.value="";});
+    document.addEventListener("click",e=>{if(e.target.closest?.("[data-tab]"))secret.value="";},true);
+    const intro=document.querySelector("#prefsIntro");
+    // The 4.0.2 page can otherwise retry once and destroy an in-progress form.
+    const url=new URL(location.href);
+    if(url.searchParams.has("entry")||url.search==="?connect=1"){
+      url.searchParams.delete("entry");url.searchParams.delete("connect");
+      try{history.replaceState(history.state,"",url.href);}catch{}
+    }
+    const badge=document.querySelector("#stateName"),notice=document.querySelector("#notice");
+    const sync=()=>{
+      if(!here()||!source.hidden)return;
+      if(intro&&!intro.hidden)intro.hidden=true;
+      if(notice&&!notice.hidden)notice.hidden=true;
+      if(badge&&badge.textContent!=="直连设置")badge.textContent="直连设置";
+    };
+    const observer=new MutationObserver(sync);
+    if(intro)observer.observe(intro,{attributes:true,attributeFilter:["hidden"]});
+    if(notice)observer.observe(notice,{attributes:true,attributeFilter:["hidden"]});
+    if(badge)observer.observe(badge,{childList:true});
+    sync();
+    panel.hidden=false;source.before(panel);
+    direct={panel,load,observer};
+    load(value);note("直连设置已就绪");
+  }
   async function handle(data){
+    if(!here())return;
     let message="",updated=false;
     if(data.action==="settings"){
       const v=prefs(data);
@@ -77,9 +186,29 @@ if(topPage){
     }else if(data.action==="delete"&&/^[a-f0-9]{64}$/.test(data.id)){
       await GM.deleteValue(prefix+data.id); message="摘录已移除";
     }else if(data.action!=="hello")return;
-    reply({value:{...await settings(),active:validKey(await GM.getValue(keyName,"")),items:await getItems()},message,updated});
+    const [options,active]=await bounded(Promise.all([settings(),Promise.resolve(GM.getValue(keyName,"")).then(validKey)]),4200);
+    if(!here())return;
+    const stamp=++revision;
+    last={...options,active,items};
+    note(message||"已连接");
+    reply({value:last,message,updated});
+    if(!document.querySelector("#formBox")?.hidden){
+      if(direct){direct.observer.disconnect();direct.panel.remove();direct=null;}
+    }else if(!direct)directSettings(last);
+    else{
+      if(message)direct.load(last);
+      note(message||"直连设置已就绪");
+      if(updated)document.querySelector('[data-tab="web"]')?.click();
+    }
+    void refreshItems(stamp);
   }
-  const run=data=>{queue=queue.then(()=>handle(data)).catch(()=>reply({error:"无法读取脚本存储。请检查 Userscripts 的网站权限。"}));};
+  const run=data=>{
+    const hello=data.action==="hello";
+    if(hello&&reading)return;
+    if(hello)reading=true;
+    queue=queue.then(()=>handle(data)).catch(()=>problem(hello?"Userscripts 读取设置失败，请打开一次 Userscripts App 再回来。":"设置未确认，请重新打开阅读设置核对。"))
+      .finally(()=>{if(hello)reading=false;});
+  };
   document.addEventListener("hh-read-v1",event=>{
     try{
       const data=JSON.parse(event.detail);
@@ -97,6 +226,9 @@ if(topPage){
   run({action:"hello"});
   return;
 }
+if(typeof GM==="undefined")return;
+if(document.readyState==="loading")await readyDOM();
+if(window.top!==window||sites[location.hostname]!==site)return;
 const config=await settings();
 const canRun=config.allow.includes(site);
 const enabled=canRun && await GM.getValue("enabled:"+site,true)!==false;
