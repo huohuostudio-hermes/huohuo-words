@@ -1,15 +1,17 @@
 {
-  "v": "4.0.1",
+  "v": "4.0.2",
   "notes": [
-    "Safari 阅读设置会等待脚本启动，连接成功后自动显示阅读方式。已安装的火火脚本可以继续使用。",
-    "连接超时或读取设置出错时，页面会显示对应提示和重新连接按钮。"
+    "新增 Safari 阅读连接入口。先确认阅读页面已更新，再自动打开设置，原来的火火脚本可以继续用。",
+    "如果其他火火英语库页面正在使用，入口会提示先保留学习进度，再继续连接。"
   ],
-  "worker": "6b0abc7b529af89b18f7034cf38505aac0dd8af725d8fb56da0103f69cd5f54f",
+  "worker": "085d610d7ae144377c43ae255cfb113472ba801cce5b165fa327bf21853d218a",
   "files": {
-    "read.html": "84ae32bf4839c3462ca94433492f013a4ec3c9f40a4ee00047bccda45e61aaa0",
+    "connect.html": "e040a84061e1f5ee9aed564448cef634fff359254c43d9e21bc17d53c1fedc59",
+    "connect.js": "10a4bdee8aab42a677bb4aba549041340a9a7b66b1d8c16d3cfca9fe629d3344",
+    "read.html": "b299f96c2d7dd0f0adc0723c15d26a763d23505d1115b958d42587051383f39b",
     "read.css": "3a092c6c32305c7f9ae2311b0912885dc8b4415f3ff28bd28654f9cf2e0d8a80",
-    "read.js": "7cf46ccc4bb231e6dedbe1f5a613d14316169babe6952773e706c6af9eade7ca",
-    "index.html": "be09771639330d9f580b4d8671f869760d5a4fac6293858cfc3454f9b3538430",
+    "read.js": "10ddb0fb011af8b8e9ce74aea71768be3b5c635931b3284ea4671ac52579e40e",
+    "index.html": "3c91424441fde9e99f89a1e42d8d1f7f9810376c59b194eea90b943cbc1f66c8",
     "manifest.json": "2dc41218c0fd9c11b2e23f9ba9b0040383cb46a0ceab19bca0e95204c1ce3421",
     "icon-180.png": "509ad5ab45d9f764e7fad05e534ce08eb402362afd10b481125633d27452aa1f",
     "icon-192.png": "30fae5484a88f154cc9ffe5f0f54aa50b590426d71de76de565ebb89022f725e",

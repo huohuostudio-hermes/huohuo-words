@@ -1,6 +1,6 @@
 "use strict";
 // Recompute via tools/stamp.py. Only a verified, complete shell can become active.
-const MANIFEST_SHA = "a978689709ce6d2066f59e97885066b96460bbc71147c2a783c45ac8998f2d7e";
+const MANIFEST_SHA = "e5ab49a04c13b4760fddd7830fd785acb63ae8e93509034ce9ecef038f71141b";
 const ROOT = new URL(self.registration.scope);
 const PREFIX = "huohuo-shell-v3:" + ROOT.pathname + ":";
 const SHELL = PREFIX + MANIFEST_SHA;
@@ -54,11 +54,19 @@ self.addEventListener("activate", e => e.waitUntil((async () => {
   await self.clients.claim();
 })()));
 self.addEventListener("message", e => {
-  if (e.data?.type !== "APPLY_WHEN_IDLE") return;
+  const reader=e.data?.type==="APPLY_READER_WHEN_IDLE";
+  if (!reader && e.data?.type !== "APPLY_WHEN_IDLE") return;
   e.waitUntil((async () => {
     const pages = (await self.clients.matchAll({type:"window",includeUncontrolled:true}))
       .filter(c => c.url.startsWith(ROOT.href));
-    if (pages.length === 1 && pages[0].id === e.source?.id) {
+    const path=c=>new URL(c.url).pathname.slice(ROOT.pathname.length);
+    // The connection page can coexist with old reader tabs and the installation
+    // screen. Never force an update over an open library or reload another tab.
+    const safe=reader?
+      pages.some(c=>c.id===e.source?.id&&path(c)==="connect.html")&&
+      pages.every(c=>["read.html","connect.html","huohuo.user.js"].includes(path(c))):
+      pages.length===1&&pages[0].id===e.source?.id;
+    if (safe) {
       e.ports[0]?.postMessage("ok");
       await self.skipWaiting();
     } else e.ports[0]?.postMessage("deferred");
@@ -124,6 +132,8 @@ self.addEventListener("fetch", e => {
   const file = u.pathname.slice(ROOT.pathname.length);
   if (/^audio\/[a-f0-9]{16}\.mp3$/.test(file)) {
     e.respondWith(sound(req,u).catch(unavailable));
+  } else if(file==="connect.html" || file==="connect.js"){
+    e.respondWith(fetch(req,{cache:"no-store"}).then(r=>r.ok?r:shell(req,file)).catch(()=>shell(req,file)));
   } else if (learning.test(file) || file === "" || file === "index.html" || file === "read.html" || /^(icon-(180|192|512)\.png|manifest\.json|[\w-]+\.(js|css))$/.test(file)
       && !["words.js","sw.js"].includes(file)) {
     e.respondWith(shell(req,file).catch(unavailable));

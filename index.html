@@ -2887,10 +2887,10 @@ function setDailyInput(v){
 function exportData(){return Today.backup();}
 function importData(){return Today.restore();}
 function updateApp(btn){return AppUpdates.manual(btn);}
-const APP_VERSION="4.0.1";
+const APP_VERSION="4.0.2";
 const APP_NOTES=[
-  "Safari 阅读设置会等待脚本启动，连接成功后自动显示阅读方式。已安装的火火脚本可以继续使用。",
-  "连接超时或读取设置出错时，页面会显示对应提示和重新连接按钮。"
+  "新增 Safari 阅读连接入口。先确认阅读页面已更新，再自动打开设置，原来的火火脚本可以继续用。",
+  "如果其他火火英语库页面正在使用，入口会提示先保留学习进度，再继续连接。"
 ];
 function renderNotes(notes){
   const arr=(notes||[]).filter(n=>n);

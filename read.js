@@ -167,8 +167,12 @@ function send(action,params={}){
   document.dispatchEvent(new CustomEvent("hh-read-v1",{detail:JSON.stringify({action,...params})}));
 }
 function checkConnection(){
-  if(state||document.hidden||isStandalone())return;
+  if(state||isStandalone())return;
   stopChecks();
+  // In a newly opened Safari tab, the script's first reply can precede this
+  // listener while WebKit still reports the document hidden. Ask once now;
+  // postpone retries until visible. No translation request is involved.
+  if(document.hidden){send("hello");return;}
   if(connection!=="storage")connection="waiting";
   paint();
   // These messages read local settings only. Never resend Save or any API request.
@@ -177,7 +181,7 @@ function checkConnection(){
   },delay));
   checks.push(setTimeout(()=>{
     if(state||connection==="storage")return;
-    if(!document.hidden&&location.search==="?connect=1"){reconnect();return;}
+    if(!document.hidden&&(location.search==="?connect=1"||new URLSearchParams(location.search).has("entry"))){reconnect();return;}
     connection="silent";paint();
   },8000));
   send("hello");
@@ -200,7 +204,7 @@ function paint(){
   const standalone=isStandalone();
   const [status,title,hint]=standalone?["用 Safari 打开","请在 Safari 打开阅读设置","主屏幕图标里无法连接扩展。点「网页」复制入口，在 Safari 里粘贴打开。"]:
     connection==="storage"?["读取失败","已连上脚本，读取设置或摘录失败","请点「重新连接」。如果仍然失败，请保留脚本和网站数据，记录这条提示。"]:
-    connection==="silent"?["未连接","还没收到脚本回应","如果 Userscripts 里已经有「火火英语 · 沉浸阅读」，请点「重新连接」，无需重装。"]:
+    connection==="silent"?["未连接","新版已打开，脚本还没回应","点 Safari 地址栏左边的页面菜单，选 Userscripts。若提示需要权限，允许访问此网站，再点蓝色 ✓ 和下方「重新连接」。已安装的脚本无需重装。"]:
     ["正在连接","正在连接火火脚本","请稍等几秒，连上后会自动显示阅读方式。"];
   $("stateName").textContent=!state?status:!ready?"选择网站":active?"已配置 AI":"听读已连接";
   $("linkTitle").textContent=title;$("linkHint").textContent=hint;
