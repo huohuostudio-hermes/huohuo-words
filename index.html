@@ -2887,10 +2887,10 @@ function setDailyInput(v){
 function exportData(){return Today.backup();}
 function importData(){return Today.restore();}
 function updateApp(btn){return AppUpdates.manual(btn);}
-const APP_VERSION="3.7.0";
+const APP_VERSION="4.0.0";
 const APP_NOTES=[
-  "点词和提示会结合邻近搭配、宾语和分句，区分主音与铅、调音量与拒绝等用法。",
-  "在「我的收集」点「单句循环」重听原句。选中连续几个词后点「循环听」，使用本机英语朗读选段。"
+  "首页新增沉浸阅读。用 Safari 打开网站，在评论下看双语、点词发音和摘录。网站内功能需先安装火火脚本。",
+  "我的收集可以导入网页摘录，保留英文原句和中文释义，继续点词、听读和复习。"
 ];
 function renderNotes(notes){
   const arr=(notes||[]).filter(n=>n);

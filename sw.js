@@ -1,6 +1,6 @@
 "use strict";
 // Recompute via tools/stamp.py. Only a verified, complete shell can become active.
-const MANIFEST_SHA = "da988c078c89256326862e9e2d611270bc87ace6ed0caac7a748325950b4da32";
+const MANIFEST_SHA = "42ec66fbd6343f4c4f700cfc5248daccb7b523c8b377032894e3ae43ce500242";
 const ROOT = new URL(self.registration.scope);
 const PREFIX = "huohuo-shell-v3:" + ROOT.pathname + ":";
 const SHELL = PREFIX + MANIFEST_SHA;
@@ -124,7 +124,7 @@ self.addEventListener("fetch", e => {
   const file = u.pathname.slice(ROOT.pathname.length);
   if (/^audio\/[a-f0-9]{16}\.mp3$/.test(file)) {
     e.respondWith(sound(req,u).catch(unavailable));
-  } else if (learning.test(file) || file === "" || file === "index.html" || /^(icon-(180|192|512)\.png|manifest\.json|[\w-]+\.(js|css))$/.test(file)
+  } else if (learning.test(file) || file === "" || file === "index.html" || file === "read.html" || /^(icon-(180|192|512)\.png|manifest\.json|[\w-]+\.(js|css))$/.test(file)
       && !["words.js","sw.js"].includes(file)) {
     e.respondWith(shell(req,file).catch(unavailable));
   }

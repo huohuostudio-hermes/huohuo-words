@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f8f8ff" media="(prefers-color-scheme: light)">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>火火英语 · 沉浸阅读</title>
+<link rel="icon" href="./icon-180.png">
+<link rel="stylesheet" href="read.css">
+<script src="read.js" defer></script>
+</head>
+<body>
+<div id="root">
+<header><a class="brand" href="./index.html" aria-label="返回火火英语库"><img src="icon-180.png" width="35" height="35" alt="">火火英语</a>
+<button class="status" id="state"><span id="dot"></span><span id="stateName">连接脚本</span></button>
+<button class="round" id="help" aria-label="使用说明" data-icon="help"></button></header>
+<main>
+<section id="web">
+<div class="hero"><h1>打开网页<br><em>沉浸读英语</em></h1>
+<form role="search" id="go"><span data-icon="search"></span><input aria-label="输入网址或搜索内容" id="address" placeholder="搜索或输入网址" type="search" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" maxlength="2048"><button class="send" data-icon="go" aria-label="前往"></button></form></div>
+<div class="topic"><h2>常用网站</h2><button id="edit">编辑</button></div>
+<div id="sites"></div>
+<div id="notice" hidden><div><strong id="noticeTitle"></strong><p id="noticeBody"></p></div><button id="noticeBtn"></button></div>
+<div id="recentBox" hidden><div class="topic"><h2>最近打开</h2><button id="clear">清空</button></div><div id="recent"></div></div>
+</section>
+<section id="saved" hidden>
+<h1>阅读摘录</h1><p class="lead">保留评论原句，带回火火英语继续学。</p>
+<div id="saveActions" hidden><div class="pair"><button id="import" class="primary">导入 Safari 英语库</button><button id="copy" class="soft">复制给原图标</button></div>
+<p class="fine">主屏幕上的火火英语有独立的收藏。复制后，打开原图标，在「我的收集」中点「导入摘录」并粘贴。</p></div>
+<div id="clips"></div>
+</section>
+<section id="prefs" hidden>
+<h1>阅读设置</h1>
+<div id="prefsIntro"><p>用 Safari 打开这页并启用火火脚本，即可设置网页翻译。</p><button class="primary" id="setup">查看安装步骤</button></div>
+<div id="formBox" hidden>
+<div class="box">
+<h2>阅读方式</h2>
+<div class="seg" id="modes"><button data-mode="dual">自动双语</button><button data-mode="tap">点按翻译</button><button data-mode="word">只查单词</button></div>
+<label>词库发音<select id="voice"><option value="ryan">Ryan</option><option value="aiden">Aiden</option><option value="heart">Heart</option></select></label>
+<p class="fine">命中公开词库时使用所选声线。未收录的词和新评论用系统英语朗读，实际来源在播放时显示。</p>
+</div>
+<div class="box">
+<h2>在线翻译</h2>
+<label>DeepSeek<select id="model"><option value="deepseek-v4-pro">V4 Pro</option><option value="deepseek-flash">Flash</option></select></label>
+<p id="account" class="fine"></p>
+<div id="authBox"><label class="sr" for="secret">独立阅读密钥</label><input id="secret" type="password" autocomplete="new-password" autocapitalize="off" spellcheck="false" maxlength="160" placeholder="粘贴专用 DeepSeek API 密钥">
+<p class="fine">请只用可单独撤销的阅读密钥。它会保存在 Userscripts 的脚本存储中，未加密。不会读取或改写原英语库的密钥。可随时移除。</p></div>
+<button class="danger" id="remove" hidden>停用并移除阅读密钥</button>
+</div>
+<div class="box"><h2>允许翻译的网站</h2><p class="fine">只勾选你希望开启的站点。自动双语会把可见的评论或正文、相关标题发送给 DeepSeek，点词会发送单词和所在句子，按 API 用量计费。请勿在私人内容中开启。</p><div id="grants"></div></div>
+<button id="apply" class="primary wide">保存设置</button>
+<p class="fine">设置在下次打开或刷新对应网页后完整生效。</p>
+</div>
+</section>
+</main>
+<nav aria-label="主导航"><button data-tab="web"><span data-icon="globe"></span>网页</button><button data-tab="saved"><span data-icon="book"></span>摘录</button><a href="./index.html"><span data-icon="fire"></span>英语库</a><button data-tab="prefs"><span data-icon="tune"></span>设置</button></nav>
+</div>
+<dialog id="sheet"><div class="sheetHead"><h2 id="sheetTitle"></h2><button class="round" data-icon="close" aria-label="关闭" id="close"></button></div>
+<div id="guide" hidden>
+<ol><li><b>安装 Userscripts</b><p>从 <a href="https://apps.apple.com/cn/app/userscripts/id1463298887" target="_blank" rel="noopener noreferrer">App Store 获取 Userscripts</a> 并打开一次。回到 Safari，在页面菜单的「管理扩展」里打开它。</p></li>
+<li><b>在 Safari 安装火火脚本</b><p>允许扩展访问本页。点下方按钮，在脚本页打开 Safari 页面菜单 → Userscripts → 安装，然后返回本页刷新。也可将文件存到 Userscripts 指定目录。</p>
+<a class="primary" href="./huohuo.user.js" target="_blank" rel="noopener noreferrer">打开火火脚本</a></li>
+<li><b>选择网站和发音</b><p>只允许访问火火和想阅读的网站。去设置选声线、阅读模式和翻译站点。翻译需单独配置 DeepSeek，发音和摘录可先用。</p></li>
+</ol>
+<button id="refresh" class="soft wide">我已安装，刷新检测</button>
+<p class="fine">适用于 Safari 网页。YouTube 若提示切换 App，请取消。长按站点图标可以复制网址，粘贴到 Safari 地址栏直接前往。自定义网址只导航，不会自动发送内容。</p></div>
+<div id="addForm" hidden><input id="addName" maxlength="16" placeholder="网站名称" aria-label="网站名称"><input id="addUrl" type="url" placeholder="https://" aria-label="网站地址" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="1024"><button class="primary wide" id="addOk">保存网站</button></div>
+<div id="copyForm" hidden><p>复制下方全部摘录，到原图标的「我的收集 → 导入摘录」粘贴。</p><textarea id="manual" readonly aria-label="摘录内容"></textarea></div>
+<div id="options" hidden></div>
+</dialog>
+<div id="toast" role="status"></div>
+</body></html>

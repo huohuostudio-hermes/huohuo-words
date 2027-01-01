@@ -162,3 +162,18 @@ header .brandsub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .t-home-text small,.t-feedback button{font-size:11px}
 }
 @media (prefers-reduced-motion:reduce){.t-view *,.t-home{transition:none!important;animation:none!important}}
+
+/* A small doorway to the Safari reader, adjacent to the existing library. */
+#t-reading{display:flex;align-items:center;gap:9px;min-height:46px;background:#191818;color:var(--text);font-size:15px;font-weight:600;
+  border:1px solid var(--border);border-radius:14px;padding:5px 14px;margin:0 0 12px;text-decoration:none}
+#t-reading svg{color:var(--accent2);flex:none}
+#t-reading small{font-size:12px;font-weight:400;color:var(--muted);margin-left:auto}
+#t-reading:active{background:#272425}
+#t-read-preview{margin:6px 0;color:var(--accent2)}
+#t-read-preview>div{max-height:34dvh;overflow:auto}
+#t-read-preview p{font-size:16px;line-height:1.4;color:var(--text);margin:12px 0 0;padding-top:10px;border-top:1px solid var(--line)}
+#t-read-preview small{display:block;color:var(--soft);margin-top:4px}
+#t-read-replace[hidden]{display:none}
+.t-read-actions{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.t-read-actions #t-query{margin:0;min-width:0;flex:1}
+.t-read-actions button{flex:none;min-height:44px;padding:0 3px}

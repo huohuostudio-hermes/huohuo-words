@@ -980,7 +980,10 @@
       (f.previous?'<p>已按本句更正。收藏时为「'+esc(f.previous.meaning||"未判定")+'」'+
         (f.previous.ipa?" /"+esc(ipa(f.previous.ipa))+"/":"")+'，原记录已保留。</p>':"")+'</div>':
       source.translation?button("show","切换例句译文",f.reveal?esc(source.translation):"显示译文",'class="s-reveal"'):"";
-    const content=term+'<div role="alert" id="s-error"></div>'+meaning+
+    const reading=!f.word && source.note?.startsWith("网页摘录 · ")?'<div class="s-gloss">'+
+      (source.phrase?'<div lang="en" class="s-phrase">'+esc(source.phrase)+'</div>':"")+
+      esc(source.meaning)+'<p>'+esc(source.note)+'</p></div>':"";
+    const content=term+'<div role="alert" id="s-error"></div>'+reading+meaning+
       stamp+original+(f.word?detail(f,"practice","拆开练发音","wave",practice)+
         detail(f,"examples","语境拓展","quotes",examples)+detail(f,"depth","深入了解","hint",deep):
         '<p class="s-foot">轻点上方英文，继续查词。</p>')+
@@ -1098,7 +1101,7 @@
   }
   function openSaved(item) {
     if(item.type==="word")display(analyze(item,item.start,item));
-    else display({source:item,word:"",scroll:0});
+    else display({source:item,word:"",scroll:0,snapshot:item});
   }
   function select(target,inspect=false) {
     if(!target?.isConnected || !window.getSelection()?.isCollapsed)return;

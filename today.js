@@ -78,7 +78,14 @@
       ${items.length?`<button id="t-resume" onclick="Today.open()" aria-label="${current?"继续播放":"开始播放"}"><span class="t-home-play">${icon("play",20)}</span></button>`:""}`;
   }
   function home() {
-    return `<div class="t-home" id="t-home">${summary()}</div>`;
+    if(location.hash==="#read-import")queueMicrotask(acceptReadingHandoff);
+    const standalone=navigator.standalone || matchMedia("(display-mode: standalone)").matches;
+    return `<div class="t-home" id="t-home">${summary()}</div>
+      <a id="t-reading" href="./read.html"${standalone?' target="_blank" rel="noopener"':""}>
+        <svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round">
+          <path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/><path d="M5 9h4m-4 4h4m6-4h4m-4 4h4"/>
+        </svg>沉浸阅读<small>${standalone?"请在 Safari 打开":"网页双语 · 点词精读"}</small>${icon("right",16)}
+      </a>`;
   }
   function refresh(what) {
     if (by("t-home") && (what==="data" || what==="device")) by("t-home").innerHTML=summary();
@@ -829,6 +836,103 @@
       <button class="t-icon" aria-label="${back==="library"?"返回列表":"返回首页"}" id="t-back" data-action="${back}">${icon("arrow")}</button>
       <b>我的收集</b>${right}</div>`;
   }
+  // Both kinds of handoff require the same explicit confirmation. No clipboard
+  // access, link dereferencing, API requests, or changes to Mac-synced cards.
+  const readingImport='<button class="t-link" id="t-read-import" data-action="read-import">导入摘录</button>';
+  const readPrefix="网页摘录 · ";
+  const excerpt=r=>typeof r.note==="string" && r.note.startsWith(readPrefix);
+  function decodeReading(raw) {
+    const invalid=()=>{throw Error("摘录格式有误。请在沉浸阅读的收藏中重新复制。");};
+    if(raw.length>1000000)throw Error("摘录过长，请分批导入。");
+    let payload;
+    try{payload=JSON.parse(raw);}catch{invalid();}
+    if(payload?.kind!=="huohuo-reading-v1" || !Array.isArray(payload.items) || !payload.items.length) invalid();
+    if(payload.items.length>500)throw Error("一次最多导入 500 条摘录。");
+    const clean=(value="",max)=>{
+      if(typeof value!=="string" || value.length>max || /[\x00-\x08\x0b\x0c\x0e-\x1f\u202a-\u202e\u2066-\u2069]/.test(value))invalid();
+      return value.trim();
+    };
+    const key=(sentence,target)=>JSON.stringify([sentence.trim().replace(/\s+/g," "),target.toLowerCase()]);
+    const seen=new Set(Reader.saved().map(s=>key(s.sentence,s.word||(excerpt(s)?s.phrase:""))));
+    const fresh=[];
+    for(const data of payload.items) {
+      if(!data || typeof data!=="object")invalid();
+      const text=clean(data.text,4000),translation=clean(data.zh,4000),target=clean(data.word,160);
+      const meaning=clean(data.meaning,500),site=clean(data.site,64)||"沉浸阅读";
+      if(!text || (data.at!=null && (!Number.isSafeInteger(data.at)||data.at<1||data.at>8640000000000000)))invalid();
+      const k=key(text,target);
+      if(seen.has(k))continue;
+      seen.add(k);
+      // A study word points at exactly one LessonSchema token. Keep longer
+      // expressions as replayable examples with their own phrase and gloss.
+      const hit=target && LessonSchema.ranges(text).find(m=>m[0].toLowerCase()===target.toLowerCase());
+      const word=hit?hit[0]:"",start=hit?hit.index:0;
+      fresh.push({
+        id:crypto.randomUUID(),at:Math.min(data.at||Date.now(),Date.now()),type:word?"word":"example",
+        scope:"example",media:{},sentence:text,translation,word,meaning,start,end:start+word.length,
+        note:readPrefix+site,phrase:word?"":target,sense:"",ipa:"",lemma:"",pos:""
+      });
+    }
+    return {fresh,total:payload.items.length};
+  }
+  function importReading(prefill="") {
+    const box=dialog("导入网页摘录",`<p class="t-muted">从沉浸阅读的收藏中复制摘录，粘贴到这里。只追加新内容，保留原有收藏。</p>
+      <textarea class="t-input" name="extract" aria-label="网页摘录" autocomplete="off" spellcheck="false" autocorrect="off" autocapitalize="off" placeholder="长按粘贴摘录"></textarea>
+      <div id="t-read-preview" role="status"></div><button type="button" class="t-link" id="t-read-replace" hidden>重新粘贴</button>`,"确认导入",form=>{
+      const {fresh}=decodeReading(form.elements.extract.value);
+      if(!fresh.length)throw Error("摘录已收藏，无需再次导入。");
+      const candidate={...progress,listening:{...progress.listening,study:[...fresh,...Reader.saved()]}};
+      let saved=false;
+      try{ProgressGuard.compose(candidate);saved=ProgressGuard.save(candidate);}catch{}
+      if(!saved)throw Error("未能保存，原有收藏仍在。请检查空间或重新打开。");
+      progress.listening=candidate.listening;
+      navigator.storage?.persist?.().catch(()=>{});
+      collection();
+    });
+    const area=box.querySelector("textarea"),info=box.querySelector("#t-read-preview"),ok=box.querySelector("#t-submit");
+    const replace=box.querySelector("#t-read-replace"),hint=box.querySelector(".t-muted");
+    replace.onclick=()=>{
+      area.hidden=hint.hidden=false;
+      replace.hidden=true;
+      area.value="";
+      area.oninput();
+      area.focus();
+    };
+    area.value=prefill;
+    area.oninput=()=>{
+      box.querySelector(".t-error").textContent="";
+      ok.disabled=true;
+      if(!area.value.trim()){info.textContent="";return;}
+      try{
+        const {fresh,total}=decodeReading(area.value);
+        info.textContent=fresh.length?`新增 ${fresh.length} 条${total>fresh.length?"，跳过 "+(total-fresh.length)+" 条重复摘录":""}`:"全部摘录已收藏。";
+        const list=document.createElement("div");
+        for(const item of fresh){
+          const row=document.createElement("p");
+          row.textContent=item.word || item.phrase || item.sentence;
+          const context=document.createElement("small");
+          context.textContent=[item.note.slice(readPrefix.length),item.meaning||item.translation].filter(Boolean).join(" · ");
+          row.append(context);list.append(row);
+        }
+        info.append(list);
+        area.hidden=hint.hidden=true;
+        replace.hidden=false;
+        ok.disabled=!fresh.length;
+      }catch(e){info.textContent=e.message;}
+    };
+    area.oninput();
+  }
+  function acceptReadingHandoff() {
+    if(location.hash!=="#read-import" || !by("t-home") || by("lock")?.style.display==="flex")return;
+    let data="";
+    try{
+      data=sessionStorage.getItem("huohuo-reading-import")||"";
+      sessionStorage.removeItem("huohuo-reading-import");
+    }catch{}
+    history.replaceState(history.state,"",location.pathname+location.search);
+    if(!document.querySelector("dialog[open]"))importReading(data);
+  }
+  window.addEventListener("hashchange",acceptReadingHandoff);
   function emptyCollection() {
     return `<section class="panel t-empty"><div class="t-halo">${icon("sound",32)}</div>
       <h2>${store.fault?"私人收藏暂时无法打开":"还没有收藏"}</h2>
@@ -841,15 +945,18 @@
     Reader.set(null,"text",freeze,backToSource);
     const items=store.list(), saved=Reader.saved();
     if(!items.length && !saved.length){
-      by("main").innerHTML=`<div class="t-view" id="today-view">${heading("back")}${emptyCollection()}</div>`;
+      by("main").innerHTML=`<div class="t-view" id="today-view">${heading("back",readingImport)}${emptyCollection()}</div>`;
       return;
     }
     // Keep the same input while data arrives so typing and iOS focus survive.
     if(!by("t-list")){
       by("main").innerHTML=`<div class="t-view" id="today-view">
         ${heading("back",'<button class="t-link" id="t-continue" data-action="continue"></button>')}
-        <input type="search" placeholder="查单词、句子或中文" id="t-query" aria-label="查我的收集" class="t-input"
-          autocomplete="off" autocapitalize="none" spellcheck="false">
+        <div class="t-read-actions">
+          <input type="search" placeholder="查单词、句子或中文" id="t-query" aria-label="查我的收集" class="t-input"
+            autocomplete="off" autocapitalize="none" spellcheck="false">
+          ${readingImport}
+        </div>
         <div id="t-list"></div></div>`;
     }
     const resume=by("t-continue"),query=by("t-query"),list=by("t-list");
@@ -861,7 +968,7 @@
     const update=()=>{
       moreObserver?.disconnect();
       const term=query.value.trim().toLocaleLowerCase();
-      const matches=term?entries.filter(r=>[r.text,r.word,r.sentence,r.meaning,r.lemma,r.translation,r.parent?.word,r.insight?.meaning]
+      const matches=term?entries.filter(r=>[r.text,r.word,r.sentence,r.meaning,r.lemma,r.translation,r.parent?.word,r.insight?.meaning,r.phrase,excerpt(r)?r.note:""]
         .some(x=>x?.toLocaleLowerCase().includes(term))):entries;
       list.textContent=matches.length?"":"没有找到收藏";
       let offset=0;
@@ -872,9 +979,9 @@
           const record=r.starredAt!=null;
           b.className="t-row "+(record?"t-record":"s-saved");
           b.dataset.type=record?r.kind:r.type;
-          const title=record?r.text:r.word||r.sentence;
+          const title=record?r.text:r.word||(excerpt(r)&&r.phrase)||r.sentence;
           const context=title!==r.sentence?r.sentence:"";
-          b.innerHTML=`<span lang="en">${esc(title)}${context?`<small>${esc(context)}</small>`:""}</span>${icon(record?"play":"right",17)}`;
+          b.innerHTML=`<span lang="en">${esc(title)}${excerpt(r)?`<small>${esc(r.note)}</small>`:""}${context?`<small>${esc(context)}</small>`:""}</span>${icon(record?"play":"right",17)}`;
           b.onclick=()=>record?open(true,r.id):Reader.openSaved(r);
           list.append(b);
         }
@@ -1000,6 +1107,7 @@
         if(confirm("解除这台 Mac 的配对？已下载的收藏还会留在本机。"))await store.disconnect();
         return;
       case "import":return fromFile();
+      case "read-import":return importReading();
       case "back":return switchTab("study");
       case "library":return collection(listPosition);
       case "continue":return open();
